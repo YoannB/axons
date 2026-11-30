@@ -83,9 +83,9 @@
         "problemsEmpty": "No se detectaron problemas.",
         "terminalLines": [
             "npm run demo",
-            "Leyendo la configuración…",
-            "Preparando los 6 idiomas…",
-            "Generando las páginas estáticas…",
+            "Leyendo la configuración...",
+            "Preparando los 6 idiomas...",
+            "Generando las páginas estáticas...",
             "Listo: secuencia simulada, sin llamada a la IA."
         ]
     },
@@ -156,7 +156,7 @@
             },
             {
                 "q": "¿Cómo añado una nueva acción de IA?",
-                "a": "Coloca un archivo en capabilities/agents/ (o una carpeta capabilities/skills/<id>/) y llama a POST /api/run con { prompt, agentId?, skillId?, inputs? }. La ruta se mantiene fina: composición, cuota, tiempo de espera y errores viven en lib/ai (run → composeRun + runPrompt)."
+                "a": "Coloca un archivo en capabilities/agents/ (o una carpeta capabilities/skills/<id>/) y llama a POST /api/run con { prompt, agentId?, skillId?, inputs? }. La ruta se mantiene fina: composición, cuota, tiempo de espera y errores viven en lib/ai (run -> composeRun + runPrompt)."
             },
             {
                 "q": "¿El sitio es indexable por Google?",
@@ -198,7 +198,7 @@
         "successPrefix": "Respuesta de la IA: "
     },
     "common": {
-        "loading": "Cargando…",
+        "loading": "Cargando...",
         "close": "Cerrar",
         "newTab": "(nueva pestaña)"
     },
@@ -214,7 +214,7 @@
                 {
                     "heading": "Editor del sitio",
                     "body": [
-                        "El presente sitio web es editado por {editorName}, empresario individual que opera bajo el nombre comercial {tradeName}, inscrito con el número SIREN {siren} (código APE {apeCode} – Programación informática), registrado en el registro nacional de empresas, cuyo domicilio social está situado en {address}. Empresa individual sin capital social; actividad declarada el {declaredDate}.",
+                        "El presente sitio web es editado por {editorName}, empresario individual que opera bajo el nombre comercial {tradeName}, inscrito con el número SIREN {siren} (código APE {apeCode} - Programación informática), registrado en el registro nacional de empresas, cuyo domicilio social está situado en {address}. Empresa individual sin capital social; actividad declarada el {declaredDate}.",
                         "Director de la publicación: {publicationDirector}. Contacto: {contactEmail}."
                     ]
                 },
@@ -261,7 +261,7 @@
                 {
                     "heading": "Responsable del tratamiento",
                     "body": [
-                        "El responsable del tratamiento es {editorName}, empresario individual que opera bajo el nombre comercial {tradeName}, inscrito con el número SIREN {siren} (código APE {apeCode} – Programación informática), registrado en el registro nacional de empresas, con domicilio social situado en {address}.",
+                        "El responsable del tratamiento es {editorName}, empresario individual que opera bajo el nombre comercial {tradeName}, inscrito con el número SIREN {siren} (código APE {apeCode} - Programación informática), registrado en el registro nacional de empresas, con domicilio social situado en {address}.",
                         "Contacto: {contactEmail}. Para cualquier cuestión relacionada con la protección de datos, puede utilizar esta dirección de correo electrónico."
                     ]
                 },
@@ -474,7 +474,7 @@
     },
     "meta": {
         "home": {
-            "title": "Axons — el boilerplate Next.js para tus agentes de IA",
+            "title": "Axons - el boilerplate Next.js para tus agentes de IA",
             "description": "Una base Next.js 16 moderna, rápida y optimizada para SEO para crear aplicaciones de IA multilingües, desplegables en Netlify."
         }
     },
@@ -489,6 +489,6 @@
         "policy": "Política de privacidad de Disqus",
         "show": "Mostrar los comentarios",
         "always": "Mostrar siempre los comentarios",
-        "loading": "Cargando los comentarios…"
+        "loading": "Cargando los comentarios..."
     }
 }

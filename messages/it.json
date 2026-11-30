@@ -83,9 +83,9 @@
         "problemsEmpty": "Nessun problema rilevato.",
         "terminalLines": [
             "npm run demo",
-            "Lettura della configurazione…",
-            "Preparazione delle 6 lingue…",
-            "Generazione delle pagine statiche…",
+            "Lettura della configurazione...",
+            "Preparazione delle 6 lingue...",
+            "Generazione delle pagine statiche...",
             "Fatto: sequenza simulata, nessuna chiamata all'IA."
         ]
     },
@@ -156,7 +156,7 @@
             },
             {
                 "q": "Come aggiungo una nuova azione IA?",
-                "a": "Inserisci un file in capabilities/agents/ (o una cartella capabilities/skills/<id>/) e chiama POST /api/run con { prompt, agentId?, skillId?, inputs? }. La rotta resta sottile: composizione, quota, timeout ed errori vivono in lib/ai (run → composeRun + runPrompt)."
+                "a": "Inserisci un file in capabilities/agents/ (o una cartella capabilities/skills/<id>/) e chiama POST /api/run con { prompt, agentId?, skillId?, inputs? }. La rotta resta sottile: composizione, quota, timeout ed errori vivono in lib/ai (run -> composeRun + runPrompt)."
             },
             {
                 "q": "Il sito è indicizzabile da Google?",
@@ -198,7 +198,7 @@
         "successPrefix": "Risposta dell'IA: "
     },
     "common": {
-        "loading": "Caricamento…",
+        "loading": "Caricamento...",
         "close": "Chiudi",
         "newTab": "(nuova scheda)"
     },
@@ -214,7 +214,7 @@
                 {
                     "heading": "Editore del sito",
                     "body": [
-                        "Il presente sito web è edito da {editorName}, imprenditore individuale che opera sotto l'insegna {tradeName}, registrato con il numero SIREN {siren} (codice APE {apeCode} – Programmazione informatica), iscritto al registro nazionale delle imprese, con sede legale situata {addressKind, select, city {a {address}} other {in {address}}}. Impresa individuale senza capitale sociale; attività dichiarata il {declaredDate}.",
+                        "Il presente sito web è edito da {editorName}, imprenditore individuale che opera sotto l'insegna {tradeName}, registrato con il numero SIREN {siren} (codice APE {apeCode} - Programmazione informatica), iscritto al registro nazionale delle imprese, con sede legale situata {addressKind, select, city {a {address}} other {in {address}}}. Impresa individuale senza capitale sociale; attività dichiarata il {declaredDate}.",
                         "Direttore della pubblicazione: {publicationDirector}. Contatto: {contactEmail}."
                     ]
                 },
@@ -261,7 +261,7 @@
                 {
                     "heading": "Titolare del trattamento",
                     "body": [
-                        "Il titolare del trattamento è {editorName}, imprenditore individuale che opera sotto l'insegna {tradeName}, registrato con il numero SIREN {siren} (codice APE {apeCode} – Programmazione informatica), iscritto al registro nazionale delle imprese, con sede legale situata {addressKind, select, city {a {address}} other {in {address}}}.",
+                        "Il titolare del trattamento è {editorName}, imprenditore individuale che opera sotto l'insegna {tradeName}, registrato con il numero SIREN {siren} (codice APE {apeCode} - Programmazione informatica), iscritto al registro nazionale delle imprese, con sede legale situata {addressKind, select, city {a {address}} other {in {address}}}.",
                         "Contatto: {contactEmail}. Per qualsiasi questione relativa alla protezione dei dati, puoi utilizzare questo indirizzo e-mail."
                     ]
                 },
@@ -421,7 +421,7 @@
                             "when": ["consent"]
                         },
                         {
-                            "text": "Finché non presti il tuo accordo, vengono depositati solo i cookie strettamente necessari. La tua scelta è ricordata e può essere modificata in qualsiasi momento tramite il link “Cookie” nel footer.",
+                            "text": "Finché non presti il tuo accordo, vengono depositati solo i cookie strettamente necessari. La tua scelta è ricordata e può essere modificata in qualsiasi momento tramite il link \"Cookie\" nel footer.",
                             "when": ["consent"]
                         }
                     ]
@@ -443,7 +443,7 @@
                     "heading": "Le tue scelte",
                     "body": [
                         {
-                            "text": "Puoi accettare o rifiutare i cookie non essenziali in qualsiasi momento tramite il banner o la pagina “Cookie”.",
+                            "text": "Puoi accettare o rifiutare i cookie non essenziali in qualsiasi momento tramite il banner o la pagina \"Cookie\".",
                             "when": ["consent"]
                         },
                         "Puoi anche configurare il tuo browser per bloccare o eliminare i cookie; alcune funzionalità del sito potrebbero quindi non funzionare correttamente."
@@ -474,7 +474,7 @@
     },
     "meta": {
         "home": {
-            "title": "Axons — il boilerplate Next.js per i tuoi agenti IA",
+            "title": "Axons - il boilerplate Next.js per i tuoi agenti IA",
             "description": "Una base Next.js 16 moderna, veloce e pronta per la SEO per creare app IA multilingue, distribuibili su Netlify."
         }
     },
@@ -489,6 +489,6 @@
         "policy": "Informativa sulla privacy di Disqus",
         "show": "Mostra i commenti",
         "always": "Mostra sempre i commenti",
-        "loading": "Caricamento dei commenti…"
+        "loading": "Caricamento dei commenti..."
     }
 }

@@ -66,7 +66,7 @@
         "themeSub": "Selon votre système",
         "counterLabel": "Affichage du compteur",
         "counterRemaining": "{count} appels restants",
-        "copyLabel": "Copier dans le presse‑papier",
+        "copyLabel": "Copier dans le presse-papier",
         "copyCopied": "Copié !",
         "testAi": "Tester l'IA",
         "resetDone": "Limiteur réinitialisé.",
@@ -83,9 +83,9 @@
         "problemsEmpty": "Aucun problème détecté.",
         "terminalLines": [
             "npm run demo",
-            "Lecture de la configuration…",
-            "Préparation des 6 langues…",
-            "Génération des pages statiques…",
+            "Lecture de la configuration...",
+            "Préparation des 6 langues...",
+            "Génération des pages statiques...",
             "Terminé : séquence simulée, aucun appel IA."
         ]
     },
@@ -128,7 +128,7 @@
         }
     },
     "features": {
-        "multilang": "Multi‑langues",
+        "multilang": "Multi-langues",
         "multilangSub": "FR, EN, ES, DE, IT, PT",
         "theme": "Mode clair / sombre",
         "themeSub": "Selon votre système",
@@ -137,29 +137,29 @@
         "storage": "Stockage local",
         "storageSub": "Vos données sont locales",
         "security": "Sécurisé",
-        "securitySub": "Protection anti‑bots"
+        "securitySub": "Protection anti-bots"
     },
     "faq": {
         "title": "Questions fréquentes",
         "items": [
             {
-                "q": "Qu'est‑ce qu'Axons ?",
+                "q": "Qu'est-ce qu'Axons ?",
                 "a": "Un boilerplate Next.js 16 / React 19 orienté SEO et IA, déployable sur Netlify, avec une bibliothèque de composants isolée (Material UI) et un branchement OpenRouter via Route Handler."
             },
             {
-                "q": "L'IA est‑elle payante ?",
+                "q": "L'IA est-elle payante ?",
                 "a": "Le modèle par défaut est un modèle gratuit OpenRouter (openrouter/free). Un quota quotidien limite les appels côté navigateur ; les erreurs sont remontées en toast pour relancer facilement."
             },
             {
-                "q": "Mes données partent‑elles quelque part ?",
+                "q": "Mes données partent-elles quelque part ?",
                 "a": "Non. Le thème, le consentement cookies et le compteur quotidien sont stockés localement (cookie + localStorage). La clé OpenRouter reste côté serveur et n'est jamais exposée au navigateur."
             },
             {
                 "q": "Comment ajouter une nouvelle action IA ?",
-                "a": "Déposez un fichier dans capabilities/agents/ (ou un dossier capabilities/skills/<id>/), puis appelez POST /api/run avec { prompt, agentId?, skillId?, inputs? }. La route reste fine : composition, quota, timeout et erreurs vivent dans lib/ai (run → composeRun + runPrompt)."
+                "a": "Déposez un fichier dans capabilities/agents/ (ou un dossier capabilities/skills/<id>/), puis appelez POST /api/run avec { prompt, agentId?, skillId?, inputs? }. La route reste fine : composition, quota, timeout et erreurs vivent dans lib/ai (run -> composeRun + runPrompt)."
             },
             {
-                "q": "Le site est‑il indexable par Google ?",
+                "q": "Le site est-il indexable par Google ?",
                 "a": "Oui : rendu serveur, URLs localisées, métadonnées, hreflang, sitemap XML et plan du site HTML sont fournis."
             }
         ]
@@ -198,7 +198,7 @@
         "successPrefix": "Réponse de l'IA : "
     },
     "common": {
-        "loading": "Chargement…",
+        "loading": "Chargement...",
         "close": "Fermer",
         "newTab": "(nouvel onglet)"
     },
@@ -214,7 +214,7 @@
                 {
                     "heading": "Éditeur du site",
                     "body": [
-                        "Le présent site est édité par {editorName}, entrepreneur individuel exerçant sous l'enseigne {tradeName}, immatriculé sous le numéro SIREN {siren} (code APE {apeCode} – Programmation informatique), inscrit au registre national des entreprises, dont le siège est situé {addressKind, select, city {à {address}} other {{address}}}. Entreprise individuelle sans capital social ; activité déclarée le {declaredDate}.",
+                        "Le présent site est édité par {editorName}, entrepreneur individuel exerçant sous l'enseigne {tradeName}, immatriculé sous le numéro SIREN {siren} (code APE {apeCode} - Programmation informatique), inscrit au registre national des entreprises, dont le siège est situé {addressKind, select, city {à {address}} other {{address}}}. Entreprise individuelle sans capital social ; activité déclarée le {declaredDate}.",
                         "Directeur de la publication : {publicationDirector}. Contact : {contactEmail}."
                     ]
                 },
@@ -261,7 +261,7 @@
                 {
                     "heading": "Responsable de traitement",
                     "body": [
-                        "Le responsable du traitement est {editorName}, entrepreneur individuel exerçant sous l'enseigne {tradeName}, immatriculé sous le numéro SIREN {siren} (code APE {apeCode} – Programmation informatique), inscrit au registre national des entreprises, dont le siège est situé {addressKind, select, city {à {address}} other {{address}}}.",
+                        "Le responsable du traitement est {editorName}, entrepreneur individuel exerçant sous l'enseigne {tradeName}, immatriculé sous le numéro SIREN {siren} (code APE {apeCode} - Programmation informatique), inscrit au registre national des entreprises, dont le siège est situé {addressKind, select, city {à {address}} other {{address}}}.",
                         "Contact : {contactEmail}. Pour toute question relative à la protection des données, vous pouvez utiliser cette adresse e-mail."
                     ]
                 },
@@ -474,7 +474,7 @@
     },
     "meta": {
         "home": {
-            "title": "Axons — le boilerplate Next.js pour vos agents IA",
+            "title": "Axons - le boilerplate Next.js pour vos agents IA",
             "description": "Un socle Next.js 16 moderne, rapide et SEO pour créer des applications IA multilingues, déployables sur Netlify."
         }
     },
@@ -489,6 +489,6 @@
         "policy": "Politique de confidentialité de Disqus",
         "show": "Afficher les commentaires",
         "always": "Toujours afficher les commentaires",
-        "loading": "Chargement des commentaires…"
+        "loading": "Chargement des commentaires..."
     }
 }

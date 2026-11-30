@@ -13,7 +13,7 @@
         "badge": "Your AI assistant, ready in one click",
         "titleLead": "The Next.js boilerplate for your",
         "rotating": ["AI agents", "SEO sites", "Next.js apps", "OpenRouter demos"],
-        "subtitle": "A modern, fast and SEO foundation to easily build web apps with AI. Ready‑to‑use components, multilingual, deployable on Netlify.",
+        "subtitle": "A modern, fast and SEO foundation to easily build web apps with AI. Ready-to-use components, multilingual, deployable on Netlify.",
         "ctaDemo": "See the demo",
         "ctaPlan": "Sitemap",
         "scrollCue": "Scroll down",
@@ -61,7 +61,7 @@
         "bcSection": "Section",
         "bcPage": "Page",
         "langLabel": "Language selector",
-        "langCurrent": "{name} (auto‑detected)",
+        "langCurrent": "{name} (auto-detected)",
         "themeLabel": "Light / dark mode",
         "themeSub": "According to your system",
         "counterLabel": "Counter display",
@@ -83,9 +83,9 @@
         "problemsEmpty": "No problems detected.",
         "terminalLines": [
             "npm run demo",
-            "Reading the configuration…",
-            "Preparing the 6 locales…",
-            "Generating static pages…",
+            "Reading the configuration...",
+            "Preparing the 6 locales...",
+            "Generating static pages...",
             "Done: simulated sequence, no AI call."
         ]
     },
@@ -99,18 +99,18 @@
         "videoCaption": "Learn to build modern apps with Next.js 16",
         "articlesTitle": "Why choose {site}?",
         "why": [
-            "An ultra‑performant Next.js 16 foundation",
+            "An ultra-performant Next.js 16 foundation",
             "Optimized and multilingual SEO (6 languages)",
             "Reusable UI components (Material UI)",
             "Simple AI integration (OpenRouter)",
-            "One‑click deploy on Netlify"
+            "One-click deploy on Netlify"
         ],
         "ctaTitle": "Ready to start?",
         "ctaText": "Explore the components and test the AI now to see what you can build!",
         "ctaButton": "Test the AI",
         "a1": {
             "title": "Next.js 16: the complete tutorial (2026)",
-            "summary": "Learn how to build a full‑stack app with Next.js 16 in 13 concrete steps: App Router, RSC, Server Actions, Turbopack, PPR, Prisma, Auth.js and deployment.",
+            "summary": "Learn how to build a full-stack app with Next.js 16 in 13 concrete steps: App Router, RSC, Server Actions, Turbopack, PPR, Prisma, Auth.js and deployment.",
             "source": "YouTube",
             "duration": "12 min"
         },
@@ -122,7 +122,7 @@
         },
         "a3": {
             "title": "Next.js 16: Complete tutorial",
-            "summary": "A complete guide to master Next.js 16 and its 2026 features: stable 16.3.x, coordinated CVE security hardening, cache, images and EU‑sovereign hosting.",
+            "summary": "A complete guide to master Next.js 16 and its 2026 features: stable 16.3.x, coordinated CVE security hardening, cache, images and EU-sovereign hosting.",
             "source": "Tech Insider",
             "duration": "10 min"
         }
@@ -137,7 +137,7 @@
         "storage": "Local storage",
         "storageSub": "Your data stays local",
         "security": "Secured",
-        "securitySub": "Anti‑bot protection"
+        "securitySub": "Anti-bot protection"
     },
     "faq": {
         "title": "Frequently asked questions",
@@ -152,11 +152,11 @@
             },
             {
                 "q": "Does my data go anywhere?",
-                "a": "No. Theme, cookie consent and the daily counter are stored locally (cookie + localStorage). The OpenRouter key stays server‑side and is never exposed to the browser."
+                "a": "No. Theme, cookie consent and the daily counter are stored locally (cookie + localStorage). The OpenRouter key stays server-side and is never exposed to the browser."
             },
             {
                 "q": "How do I add a new AI action?",
-                "a": "Drop a file in capabilities/agents/ (or a folder capabilities/skills/<id>/), then call POST /api/run with { prompt, agentId?, skillId?, inputs? }. The route stays thin: composition, quota, timeout and errors live in lib/ai (run → composeRun + runPrompt)."
+                "a": "Drop a file in capabilities/agents/ (or a folder capabilities/skills/<id>/), then call POST /api/run with { prompt, agentId?, skillId?, inputs? }. The route stays thin: composition, quota, timeout and errors live in lib/ai (run -> composeRun + runPrompt)."
             },
             {
                 "q": "Is the site indexable by Google?",
@@ -198,7 +198,7 @@
         "successPrefix": "AI reply: "
     },
     "common": {
-        "loading": "Loading…",
+        "loading": "Loading...",
         "close": "Close",
         "newTab": "(new tab)"
     },
@@ -214,7 +214,7 @@
                 {
                     "heading": "Site publisher",
                     "body": [
-                        "This website is published by {editorName}, a sole trader operating under the trade name {tradeName}, registered under SIREN number {siren} (APE code {apeCode} – Computer programming), listed in the national register of enterprises, with registered office {addressKind, select, city {in {address}} other {at {address}}}. Sole proprietorship without share capital; activity declared on {declaredDate}.",
+                        "This website is published by {editorName}, a sole trader operating under the trade name {tradeName}, registered under SIREN number {siren} (APE code {apeCode} - Computer programming), listed in the national register of enterprises, with registered office {addressKind, select, city {in {address}} other {at {address}}}. Sole proprietorship without share capital; activity declared on {declaredDate}.",
                         "Publication director: {publicationDirector}. Contact: {contactEmail}."
                     ]
                 },
@@ -261,7 +261,7 @@
                 {
                     "heading": "Data controller",
                     "body": [
-                        "The data controller is {editorName}, a sole trader operating under the trade name {tradeName}, registered under SIREN number {siren} (APE code {apeCode} – Computer programming), listed in the national register of enterprises, with registered office {addressKind, select, city {in {address}} other {at {address}}}.",
+                        "The data controller is {editorName}, a sole trader operating under the trade name {tradeName}, registered under SIREN number {siren} (APE code {apeCode} - Computer programming), listed in the national register of enterprises, with registered office {addressKind, select, city {in {address}} other {at {address}}}.",
                         "Contact: {contactEmail}. For any question regarding data protection, you may use this e-mail address."
                     ]
                 },
@@ -474,7 +474,7 @@
     },
     "meta": {
         "home": {
-            "title": "Axons — the Next.js boilerplate for your AI agents",
+            "title": "Axons - the Next.js boilerplate for your AI agents",
             "description": "A modern, fast, SEO-ready Next.js 16 foundation for multilingual AI web apps, deployable on Netlify."
         }
     },
@@ -489,6 +489,6 @@
         "policy": "Disqus privacy policy",
         "show": "Show comments",
         "always": "Always show comments",
-        "loading": "Loading comments…"
+        "loading": "Loading comments..."
     }
 }

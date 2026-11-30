@@ -49,7 +49,7 @@ Ein ungültiger Header (fehlendes Feld, falsches Datum, doppelter Slug) lässt d
 - eine vorgerenderte Seite pro Sprache, mit übersetzter URL;
 - `hreflang`-Links zwischen den Übersetzungen und eine kanonische URL pro Sprache;
 - einen Eintrag in `sitemap.xml` und schema.org-Daten vom Typ `BlogPosting`;
-- einen Platz in der Liste und im Block „Neueste Artikel“ der Startseite.
+- einen Platz in der Liste und im Block "Neueste Artikel" der Startseite.
 
 Fehlt einer Sprache noch die Übersetzung, zeigt die Liste den Artikel in einer anderen Sprache mit einem Hinweis an und verlinkt auf seine Original-URL. Es entsteht keine doppelte Seite.
 
