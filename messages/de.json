@@ -83,9 +83,9 @@
         "problemsEmpty": "Keine Probleme gefunden.",
         "terminalLines": [
             "npm run demo",
-            "Konfiguration wird gelesen…",
-            "Die 6 Sprachen werden vorbereitet…",
-            "Statische Seiten werden erzeugt…",
+            "Konfiguration wird gelesen...",
+            "Die 6 Sprachen werden vorbereitet...",
+            "Statische Seiten werden erzeugt...",
             "Fertig: simulierte Sequenz, kein KI-Aufruf."
         ]
     },
@@ -156,7 +156,7 @@
             },
             {
                 "q": "Wie füge ich eine neue KI-Aktion hinzu?",
-                "a": "Lege eine Datei in capabilities/agents/ ab (oder einen Ordner capabilities/skills/<id>/) und rufe POST /api/run mit { prompt, agentId?, skillId?, inputs? } auf. Die Route bleibt schlank: Komposition, Kontingent, Timeout und Fehler liegen in lib/ai (run → composeRun + runPrompt)."
+                "a": "Lege eine Datei in capabilities/agents/ ab (oder einen Ordner capabilities/skills/<id>/) und rufe POST /api/run mit { prompt, agentId?, skillId?, inputs? } auf. Die Route bleibt schlank: Komposition, Kontingent, Timeout und Fehler liegen in lib/ai (run -> composeRun + runPrompt)."
             },
             {
                 "q": "Ist die Website für Google indexierbar?",
@@ -198,7 +198,7 @@
         "successPrefix": "KI-Antwort: "
     },
     "common": {
-        "loading": "Laden…",
+        "loading": "Laden...",
         "close": "Schließen",
         "newTab": "(neuer Tab)"
     },
@@ -214,7 +214,7 @@
                 {
                     "heading": "Herausgeber der Website",
                     "body": [
-                        "Diese Website wird von {editorName} herausgegeben, einem Einzelunternehmer, der unter der Geschäftsbezeichnung {tradeName} tätig ist, eingetragen unter der SIREN-Nummer {siren} (APE-Code {apeCode} – Softwareprogrammierung), im nationalen Unternehmensregister registriert, mit Sitz in {address}. Einzelunternehmen ohne Gesellschaftskapital; Tätigkeit erklärt am {declaredDate}.",
+                        "Diese Website wird von {editorName} herausgegeben, einem Einzelunternehmer, der unter der Geschäftsbezeichnung {tradeName} tätig ist, eingetragen unter der SIREN-Nummer {siren} (APE-Code {apeCode} - Softwareprogrammierung), im nationalen Unternehmensregister registriert, mit Sitz in {address}. Einzelunternehmen ohne Gesellschaftskapital; Tätigkeit erklärt am {declaredDate}.",
                         "Verantwortlich für die Veröffentlichung: {publicationDirector}. Kontakt: {contactEmail}."
                     ]
                 },
@@ -261,7 +261,7 @@
                 {
                     "heading": "Verantwortlicher",
                     "body": [
-                        "Verantwortlicher für die Verarbeitung ist {editorName}, Einzelunternehmer, der unter der Geschäftsbezeichnung {tradeName} tätig ist, eingetragen unter der SIREN-Nummer {siren} (APE-Code {apeCode} – Softwareprogrammierung), registriert im nationalen Unternehmensregister, mit Sitz in {address}.",
+                        "Verantwortlicher für die Verarbeitung ist {editorName}, Einzelunternehmer, der unter der Geschäftsbezeichnung {tradeName} tätig ist, eingetragen unter der SIREN-Nummer {siren} (APE-Code {apeCode} - Softwareprogrammierung), registriert im nationalen Unternehmensregister, mit Sitz in {address}.",
                         "Kontakt: {contactEmail}. Für Fragen zum Datenschutz können Sie diese E-Mail-Adresse verwenden."
                     ]
                 },
@@ -408,7 +408,7 @@
                             "when": ["ads", "!gtm"]
                         },
                         {
-                            "text": "Kommentar-Cookies (Disqus): Der Kommentarbereich wird erst nach einem Klick auf „Kommentare anzeigen“ oder Ihrer Zustimmung zu den Kommentaren von Disqus, einem Drittanbieterdienst, geladen; Disqus kann dann eigene Cookies setzen, die in seiner Datenschutzerklärung beschrieben sind (https://disqus.com/privacy-policy/). Eine Ablehnung verhindert nie das Lesen der Inhalte.",
+                            "text": "Kommentar-Cookies (Disqus): Der Kommentarbereich wird erst nach einem Klick auf \"Kommentare anzeigen\" oder Ihrer Zustimmung zu den Kommentaren von Disqus, einem Drittanbieterdienst, geladen; Disqus kann dann eigene Cookies setzen, die in seiner Datenschutzerklärung beschrieben sind (https://disqus.com/privacy-policy/). Eine Ablehnung verhindert nie das Lesen der Inhalte.",
                             "when": ["comments"]
                         }
                     ]
@@ -421,7 +421,7 @@
                             "when": ["consent"]
                         },
                         {
-                            "text": "Bis Sie Ihre Zustimmung erteilen, werden nur strikt erforderliche Cookies gesetzt. Ihre Wahl wird gespeichert und kann jederzeit über den Link „Cookies“ im Footer geändert werden.",
+                            "text": "Bis Sie Ihre Zustimmung erteilen, werden nur strikt erforderliche Cookies gesetzt. Ihre Wahl wird gespeichert und kann jederzeit über den Link \"Cookies\" im Footer geändert werden.",
                             "when": ["consent"]
                         }
                     ]
@@ -443,7 +443,7 @@
                     "heading": "Ihre Entscheidungen",
                     "body": [
                         {
-                            "text": "Sie können nicht essenzielle Cookies jederzeit über das Banner oder die Seite „Cookies“ akzeptieren oder ablehnen.",
+                            "text": "Sie können nicht essenzielle Cookies jederzeit über das Banner oder die Seite \"Cookies\" akzeptieren oder ablehnen.",
                             "when": ["consent"]
                         },
                         "Sie können Ihren Browser auch so konfigurieren, dass Cookies blockiert oder gelöscht werden; einige Funktionen der Website funktionieren dann möglicherweise nicht korrekt."
@@ -474,7 +474,7 @@
     },
     "meta": {
         "home": {
-            "title": "Axons — das Next.js-Boilerplate für deine KI-Agenten",
+            "title": "Axons - das Next.js-Boilerplate für deine KI-Agenten",
             "description": "Eine moderne, schnelle und SEO-fähige Next.js-16-Basis für mehrsprachige KI-Web-Apps, auf Netlify deploybar."
         }
     },
@@ -489,6 +489,6 @@
         "policy": "Datenschutzerklärung von Disqus",
         "show": "Kommentare anzeigen",
         "always": "Kommentare immer anzeigen",
-        "loading": "Kommentare werden geladen…"
+        "loading": "Kommentare werden geladen..."
     }
 }

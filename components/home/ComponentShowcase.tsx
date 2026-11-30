@@ -44,7 +44,7 @@ export function ComponentShowcase() {
     const { call: runCall } = useAiCall("/api/run", RUN_BODY);
     // Wait time shown on the pending buttons (free models can queue for many seconds).
     const elapsed = useElapsedSeconds(useAiPendingSince());
-    const waited = pending && elapsed > 0 ? ` · ${t("elapsed", { seconds: elapsed })}` : "";
+    const waited = pending && elapsed > 0 ? ` - ${t("elapsed", { seconds: elapsed })}` : "";
     const [text, setText] = useState("");
     const [msg, setMsg] = useState("");
     const [dialog, setDialog] = useState(false);

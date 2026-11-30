@@ -28,7 +28,7 @@ import { normalizeSiteUrl } from "../lib/site-url";
 
 export const SITE_NAME = "Axons";
 /** Root metadata fallbacks (pages set their own localized title/description). */
-export const DEFAULT_TITLE = "Axons — Next.js AI/SEO boilerplate";
+export const DEFAULT_TITLE = "Axons - Next.js AI/SEO boilerplate";
 export const DEFAULT_DESCRIPTION = "Next.js 16 boilerplate for SEO and AI (OpenRouter), deployable on Netlify.";
 export const GITHUB_URL = "https://github.com/YoannB/axons";
 // Never ends with "/" (lib/site-url.ts): consumers append paths to it.
