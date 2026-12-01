@@ -204,6 +204,7 @@ http://localhost:3000
 | --------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `OPENROUTER_API_KEY`  | Yes for AI calls  | Secret key used by the server-side OpenRouter integration. Empty = the AI layer is off (see below). Needed at build time too.        |
 | `OPENROUTER_MODEL`    | No                | Optional override for the default OpenRouter model id.                                                                               |
+| `OPENROUTER_BASE_URL` | No (tests only)   | Points the server at the E2E fake OpenRouter (`playwright.config.ts` sets it). Never set it in a deployment.                         |
 | `AI_QUOTA_SECRET`     | Yes in production | HMAC secret (>= 32 chars) used to hash client IPs in the server quota. Missing in production = quota store treated as unavailable.   |
 | `AI_GLOBAL_DAILY_CAP` | No                | Total AI calls per quota day across all users (default `1000`).                                                                      |
 | `AI_RATE_PER_MIN`     | No                | Burst limit: AI calls per minute per IP (default `2`).                                                                               |
@@ -314,7 +315,8 @@ A site that already imported the Axons tags un-namespaced can clean up locally: 
 
 - `content/articles/writing-articles/`, `content/articles/architecture-tour/` and `public/articles/` (the demo articles and their image), or set `ARTICLES_ENABLED = false` in `constants/site.ts`;
 - the specs that check the demo content: the expected titles in `tests/e2e/articles.spec.ts` and the demo slugs in `tests/e2e/comments.spec.ts` (rewrite them for the site's own entries, or delete them with the section);
-- `mockups/` (the Axons mockups).
+- `mockups/` (the Axons mockups);
+- `capabilities/agents/json-demo.md` (the output-contract example) and `tests/e2e/api-run-output.spec.ts` which relies on it, unless the site keeps an agent with `output: json` to run that spec against.
 
 When this is done, `git grep -i axons` should only find what the site chose to keep (e.g. a credit).
 

@@ -2,6 +2,9 @@ import { expect, test } from "@playwright/test";
 import { aiButton, firstToast, mockHello, mockHelloSequence, mockHelloWithCounter, toastByText } from "./support/ai";
 import { usageCount } from "./support/storage";
 
+// Same value the app inlined at build (playwright.config.ts loads the .env* files like `next`).
+const LIMIT = Number(process.env.NEXT_PUBLIC_AI_DAILY_LIMIT ?? "0");
+
 test.describe("Home — AI call (client boundary)", () => {
     test("useful reply: pending guard, success toast, credit consumed", async ({ page }) => {
         const counter = await mockHelloWithCounter(page, {
@@ -141,5 +144,42 @@ test.describe("Home — AI call (client boundary)", () => {
         await expect(btn).toBeEnabled();
 
         expect(await usageCount(page)).toBe(1);
+    });
+
+    test("unusable reply (output contract broken): dedicated toast, credit not consumed", async ({ page }) => {
+        await mockHello(page, {
+            status: 502,
+            body: { error: { code: "unusable", message: "unusable output" }, quota: { remaining: 3 } },
+        });
+
+        await page.goto("/");
+
+        const btn = aiButton(page);
+
+        await btn.click();
+
+        await expect(toastByText(page, /could not be used/i)).toBeVisible();
+        await expect(btn).toBeEnabled();
+
+        // Server said 3 credits left (refunded): the counter follows it, nothing consumed.
+        expect(await usageCount(page)).toBe(Math.max(0, LIMIT - 3));
+    });
+
+    test("server quota.remaining wins over the local increment", async ({ page }) => {
+        await mockHello(page, {
+            body: { text: "E2E synced reply", quota: { remaining: 0 } },
+        });
+
+        await page.goto("/");
+
+        const btn = aiButton(page);
+
+        await btn.click();
+
+        await expect(toastByText(page, "E2E synced reply")).toBeVisible();
+
+        // One local call, but the server says no credit left today: the badge shows them all used.
+        expect(await usageCount(page)).toBe(LIMIT);
+        await expect(btn).toBeDisabled();
     });
 });
