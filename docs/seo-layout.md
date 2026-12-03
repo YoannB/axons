@@ -214,7 +214,9 @@ themes and in `fr` + `en`, and checks the keyboard path (skip link first, Enter 
 Escape on the language switcher). No rule is disabled; the only exclusions are third-party iframes
 (YouTube, Disqus), by selector. A new page type adds a line to its page list. A violation on a
 brand colour is a DESIGN decision (`PALETTE` / `styles/tokens.css`): report it, do not silently
-shift the palette.
+shift the palette. Example: the cyan `--accent-2` fails on the light backgrounds, so the
+brand word uses `--brand-accent` (`styles/tokens.css`), a darker cyan in the light theme only; a
+site changing its accent re-checks that token.
 
 axe catches roughly a third of the real problems. Manual checklist for a derived site (15 min,
 Windows, NVDA + Chrome or Firefox), on home, a listing, an entry and a legal page:
