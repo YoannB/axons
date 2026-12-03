@@ -7,7 +7,10 @@
         "privacy": "Datenschutz",
         "cookies": "Cookies",
         "github": "GitHub",
-        "menu": "Menü"
+        "menu": "Menü",
+        "mainLabel": "Hauptmenü",
+        "footerLabel": "Fußzeile",
+        "breadcrumbLabel": "Brotkrumen"
     },
     "hero": {
         "badge": "Dein KI-Assistent, bereit mit einem Klick",
@@ -180,7 +183,8 @@
             "analytics": "Reichweitenmessung",
             "ads": "Werbung",
             "comments": "Kommentare (Disqus, Drittanbieterdienst)"
-        }
+        },
+        "label": "Cookie-Einwilligung"
     },
     "theme": {
         "light": "Hell",
@@ -201,7 +205,9 @@
     "common": {
         "loading": "Laden...",
         "close": "Schließen",
-        "newTab": "(neuer Tab)"
+        "newTab": "(neuer Tab)",
+        "skipToContent": "Zum Inhalt springen",
+        "notifications": "Benachrichtigungen"
     },
     "pages": {
         "sitemap": {
