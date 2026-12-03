@@ -7,7 +7,10 @@
         "privacy": "Privacy",
         "cookies": "Cookie",
         "github": "GitHub",
-        "menu": "Menu"
+        "menu": "Menu",
+        "mainLabel": "Principale",
+        "footerLabel": "Piè di pagina",
+        "breadcrumbLabel": "Percorso di navigazione"
     },
     "hero": {
         "badge": "Il tuo assistente IA, pronto in un clic",
@@ -180,7 +183,8 @@
             "analytics": "Misurazione del pubblico",
             "ads": "Pubblicità",
             "comments": "Commenti (Disqus, servizio di terze parti)"
-        }
+        },
+        "label": "Consenso ai cookie"
     },
     "theme": {
         "light": "Chiaro",
@@ -201,7 +205,9 @@
     "common": {
         "loading": "Caricamento...",
         "close": "Chiudi",
-        "newTab": "(nuova scheda)"
+        "newTab": "(nuova scheda)",
+        "skipToContent": "Vai al contenuto",
+        "notifications": "Notifiche"
     },
     "pages": {
         "sitemap": {
