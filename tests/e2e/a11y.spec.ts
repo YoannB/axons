@@ -34,6 +34,8 @@ async function scan(page: Page) {
         impact: v.impact,
         help: v.help,
         nodes: v.nodes.slice(0, 5).map((n) => n.target.join(" ")),
+        // axe's own explanation for the first node (contrast ratio and colours, missing name...).
+        why: v.nodes[0]?.failureSummary,
     }));
     expect(report).toEqual([]);
 }
