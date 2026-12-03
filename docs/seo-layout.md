@@ -206,6 +206,8 @@ Target: WCAG 2.1 AA on everything axe-core can check. What the base guarantees:
 - The language switcher is a disclosure (button + list of buttons, `aria-expanded`,
   `aria-current` on the active language): Tab moves, Enter/Space picks, Escape closes and returns
   focus to the button. Do not give it `listbox`/`menu` roles without implementing arrow keys.
+- Article code blocks and wide tables scroll horizontally, so they are focusable (`tabIndex=0`,
+  `components/content/ArticleBody.tsx`): a keyboard user can scroll them.
 - `:focus-visible` ring everywhere, `prefers-reduced-motion` kill-switch (`styles/a11y.css`).
 
 Spec: `tests/e2e/a11y.spec.ts` runs `@axe-core/playwright` (tags `wcag2a`, `wcag2aa`, `wcag21a`,
