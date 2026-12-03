@@ -47,7 +47,7 @@ async function firstArticleUrl(page: Page, locale: string): Promise<string> {
 }
 
 for (const theme of THEMES) {
-    test.describe(`axe WCAG 2.1 AA — ${theme} theme`, () => {
+    test.describe(`axe WCAG 2.1 AA, ${theme} theme`, () => {
         // The demo follows the system theme on a first visit (initialThemeMode="system").
         test.use({ colorScheme: theme });
         test.beforeEach(async ({ page }) => {

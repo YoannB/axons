@@ -66,10 +66,14 @@ export function LanguageSwitcher() {
                 className="lang__btn"
                 aria-expanded={open}
                 aria-controls={open ? menuId : undefined}
-                aria-label={t("langLabel")}
                 onClick={() => setOpen((o) => !o)}
             >
-                <span className="lang__flag">{current.flag}</span>
+                {/* Accessible name = "<label> <CODE>": it CONTAINS the visible text (WCAG 2.5.3, axe
+                    label-content-name-mismatch), which an aria-label replacing "FR" did not. */}
+                <span className="sr-only">{t("langLabel")}</span>
+                <span className="lang__flag" aria-hidden="true">
+                    {current.flag}
+                </span>
                 <span>{current.code.toUpperCase()}</span>
                 <span className="lang__caret" aria-hidden="true">
                     ▾
@@ -85,7 +89,7 @@ export function LanguageSwitcher() {
                                 className={cn("lang__opt", l.code === locale && "is-active")}
                                 onClick={() => switchTo(l.code)}
                             >
-                                <span>{l.flag}</span>
+                                <span aria-hidden="true">{l.flag}</span>
                                 <span>{l.native}</span>
                             </button>
                         </li>
