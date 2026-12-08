@@ -44,6 +44,15 @@ export const PATHNAMES = {
         it: "/articoli/[slug]",
         pt: "/artigos/[slug]",
     },
+    // Listing page N >= 2 ([n] = the page number, the same in every locale; page 1 is "/articles").
+    "/articles/page/[n]": {
+        fr: "/articles/page/[n]",
+        en: "/articles/page/[n]",
+        es: "/articulos/pagina/[n]",
+        de: "/artikel/seite/[n]",
+        it: "/articoli/pagina/[n]",
+        pt: "/artigos/pagina/[n]",
+    },
     "/cookies": {
         fr: "/cookies",
         en: "/cookies",

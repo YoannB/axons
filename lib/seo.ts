@@ -14,6 +14,19 @@ const absolute = (pathname: string) => new URL(pathname, SITE_URL).toString();
 // Logical key of a collection ENTRY route ("/articles/[slug]", "/reminders/[slug]"…).
 export type EntryHref = Extract<keyof typeof routing.pathnames, `${string}/[slug]`>;
 
+// Logical key of a collection's listing page N >= 2 ("/articles/page/[n]"…).
+export type PageHref = Extract<keyof typeof routing.pathnames, `${string}/[n]`>;
+
+// Localized path of page `page` of a listing: the listing itself for page 1, else its page route.
+export function listingPagePath(href: LogicalHref, pageHref: PageHref | undefined, locale: string, page: number) {
+    if (page <= 1 || !pageHref) return getPathname({ locale, href });
+    // The union of page keys is narrowed to one key for the typed overloads of getPathname.
+    return getPathname({
+        locale,
+        href: { pathname: pageHref as "/articles/page/[n]", params: { n: String(page) } },
+    });
+}
+
 // Localized path of an entry translation of a collection (its slug differs per locale).
 export function entryPath(itemHref: EntryHref, locale: string, slug: string): string {
     // The union of entry keys is narrowed to one key for the typed overloads of getPathname.
@@ -82,6 +95,28 @@ export function pageMetadata(opts: {
     const own = Object.hasOwn(OG_PAGES, opts.href);
     const image = own ? { path: opts.href, alt: opts.title } : { path: "/", alt: SITE_NAME };
     return localizedMetadata({ ...opts, urls, image });
+}
+
+// Metadata of page N >= 2 of a collection listing: canonical = the page itself (never page 1, or
+// the older entries would stop being discovered), hreflang = the same page number in EVERY served
+// locale (listings include fallback entries, so each locale has the same number of pages), and
+// the listing's social image. Page 1 uses pageMetadata. docs/articles.md → Pagination.
+export function listingPageMetadata(opts: {
+    title: string;
+    /** Title of the listing itself (what the shared social image shows). */
+    listingTitle: string;
+    description: string;
+    href: LogicalHref;
+    pageHref: PageHref;
+    page: number;
+    locale: string;
+}): Metadata {
+    const urls: Record<string, string> = {};
+    for (const locale of routing.locales)
+        urls[locale] = absolute(listingPagePath(opts.href, opts.pageHref, locale, opts.page));
+    const own = Object.hasOwn(OG_PAGES, opts.href);
+    const image = own ? { path: opts.href, alt: opts.listingTitle } : { path: "/", alt: SITE_NAME };
+    return localizedMetadata({ title: opts.title, description: opts.description, locale: opts.locale, urls, image });
 }
 
 // Article (collection entry) metadata: hreflang lists ONLY the locales that really have a translation.

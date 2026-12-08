@@ -47,7 +47,8 @@ export function LanguageSwitcher() {
         // A dynamic route (translated article slug) takes its param from the page's hreflang
         // alternate for `code`, read at click time from <head> (lib/locale-switch.ts).
         const alternate = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${code}"]`);
-        const target = switchTarget(pathname, alternate?.href ?? null);
+        // A listing page route keeps the number of the current URL (lib/locale-switch.ts).
+        const target = switchTarget(pathname, alternate?.href ?? null, window.location.pathname);
         router.replace(target as Parameters<typeof router.replace>[0], { locale: code as ActiveLocale, scroll: false });
     };
 

@@ -32,9 +32,10 @@ test.describe("Articles", () => {
         await page.goto("/fr/articles");
         await ready(page);
         await expect(page.getByRole("heading", { level: 1, name: "Articles" })).toBeVisible();
-        // Newest first.
+        // Newest first; the E2E server lists 1 entry per page (tests/e2e/support/pagination.ts),
+        // so page 1 holds the newest one and the older one is on page 2 (articles-pagination.spec.ts).
         const titles = page.locator(".article-feed .article-teaser__title");
-        await expect(titles).toHaveText(["Écrire un article dans Axons", "L'architecture d'Axons en cinq minutes"]);
+        await expect(titles).toHaveText(["Écrire un article dans Axons"]);
 
         await titles.first().getByRole("link").click();
         await expect(page).toHaveURL(/\/fr\/articles\/ecrire-un-article$/);
@@ -50,10 +51,12 @@ test.describe("Articles", () => {
     });
 
     test("the default rules show no New and no Archive badge", async ({ page }) => {
-        await page.goto("/fr/articles");
-        await ready(page);
-        await expect(page.locator(".article-feed .article-teaser")).toHaveCount(2);
-        await expect(page.locator(".article-feed .entry-badge")).toHaveCount(0);
+        for (const url of ["/fr/articles", "/fr/articles/page/2"]) {
+            await page.goto(url);
+            await ready(page);
+            await expect(page.locator(".article-feed .article-teaser")).toHaveCount(1);
+            await expect(page.locator(".article-feed .entry-badge")).toHaveCount(0);
+        }
     });
 
     test("canonical, hreflang and JSON-LD of the article page", async ({ page }) => {

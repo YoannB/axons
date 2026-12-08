@@ -6,6 +6,7 @@ import {
     type CollectionConfig,
     type CollectionDefaults,
 } from "../lib/articles/collections";
+import { DEFAULT_PAGE_SIZE, validatePageSize } from "../lib/articles/pagination";
 import { resolveRules, validateRules, type ResolvedRules } from "../lib/articles/status";
 import {
     collectionHasComments,
@@ -107,6 +108,7 @@ export const ARTICLES_COLLECTION = {
     enabled: ARTICLES_ENABLED,
     href: "/articles",
     itemHref: "/articles/[slug]",
+    pageHref: "/articles/page/[n]",
     namespace: "pages.articles",
     schemaType: "BlogPosting",
 } as const satisfies CollectionConfig;
@@ -116,13 +118,18 @@ export const getCollection = (id: string): Collection => findCollection(COLLECTI
 // "New" / "Archive" badge rules and comments switch of EVERY collection; a collection's own value
 // wins. e.g. { newForDays: 90, archiveBefore: "2018-01-01" }. No rule => no badge
 // (docs/articles.md → New and archive badges). `comments: true` shows comments under the
-// non-archived entries, ACTIVE ONLY with a Disqus shortname (see COMMENTS below).
-export const COLLECTION_DEFAULTS: CollectionDefaults = { comments: true };
+// non-archived entries, ACTIVE ONLY with a Disqus shortname (see COMMENTS below). `pageSize`: entries
+// per listing page of the collections that declare a `pageHref` (docs/articles.md → Pagination).
+export const COLLECTION_DEFAULTS: CollectionDefaults = { comments: true, pageSize: DEFAULT_PAGE_SIZE };
 validateRules(COLLECTION_DEFAULTS, "COLLECTION_DEFAULTS");
+validatePageSize(COLLECTION_DEFAULTS.pageSize, "COLLECTION_DEFAULTS");
 validateCommentsSwitch(COLLECTION_DEFAULTS, "COLLECTION_DEFAULTS");
 /** Badge rules of a collection: its own newForDays / archiveBefore, else the site defaults. */
 export const collectionRules = (collection: CollectionConfig): ResolvedRules =>
     resolveRules(collection, COLLECTION_DEFAULTS);
+/** Entries per listing page of a collection: its own pageSize, else the site default. */
+export const collectionPageSize = (collection: CollectionConfig): number =>
+    collection.pageSize ?? COLLECTION_DEFAULTS.pageSize ?? DEFAULT_PAGE_SIZE;
 /** Routes of the disabled collections (nav and sitemap.xml skip them). */
 export const HIDDEN_HREFS: readonly string[] = hiddenHrefs(COLLECTIONS);
 export const ENABLED_COLLECTIONS = COLLECTIONS.filter((c) => c.enabled);

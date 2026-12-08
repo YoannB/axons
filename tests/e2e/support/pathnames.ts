@@ -7,3 +7,8 @@ export function localized(locale: string, href: string): string {
     if (entry === undefined) throw new Error(`Unknown logical route: ${href}`);
     return lp(locale, typeof entry === "string" ? entry : entry[locale]);
 }
+
+/** Served URL of page `n` of a listing page route (`pagePath("es", "/articles/page/[n]", 2)`). */
+export function pagePath(locale: string, href: string, n: number): string {
+    return localized(locale, href).replace("[n]", String(n));
+}

@@ -79,6 +79,10 @@ breaks the AI handlers, a too-narrow one leaks unlocalized traffic. This is the 
 `middleware.ts` (kept active for Netlify, see the divergence note above); the parked
 `proxy.ts.disabled` carries the same matcher for the day the adapter supports `proxy`.
 
+Besides next-intl, the middleware answers ONE rule itself: a paginated listing's `/<page segment>/1`
+is a 308 to the listing (docs/articles.md → Pagination), because a `redirect()` inside a page under
+`[locale]` runs after streaming started (HTTP 200). `proxy.ts.disabled` mirrors it.
+
 ## Site identity (one source per concern)
 
 The app is ONE plain Next.js app; nothing merges a second source into it. What makes the site
