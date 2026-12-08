@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { ARTICLES_ENABLED } from "../../constants/site";
 import { blockDisqus } from "./support/disqus";
 import { lp } from "./support/locale-path";
-import { localized } from "./support/pathnames";
+import { localized, pagePath } from "./support/pathnames";
 
 // Minimum accessibility (docs/seo-layout.md → Accessibility): axe-core, WCAG 2.0/2.1 A + AA rules,
 // on every public page type, in both themes and two locales. No rule is disabled: a failure is a
@@ -65,7 +65,11 @@ for (const theme of THEMES) {
                 ["sitemap", localized(locale, "/sitemap")],
                 ["404", lp(locale, "/this-page-does-not-exist")],
             ];
-            if (ARTICLES_ENABLED) pages.push(["articles list", localized(locale, "/articles")]);
+            // Page 2 exists because the E2E server lists 1 entry per page (support/pagination.ts).
+            if (ARTICLES_ENABLED) {
+                pages.push(["articles list", localized(locale, "/articles")]);
+                pages.push(["articles list page 2", pagePath(locale, "/articles/page/[n]", 2)]);
+            }
 
             for (const [name, url] of pages) {
                 test(`${locale} ${name}`, async ({ page }) => {

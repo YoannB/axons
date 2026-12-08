@@ -1,6 +1,7 @@
 import nextEnv from "@next/env";
 import { defineConfig, devices } from "@playwright/test";
 import { MOCK_OPENROUTER_PORT } from "./tests/e2e/support/mock-openrouter";
+import { E2E_PAGE_SIZE } from "./tests/e2e/support/pagination";
 
 // Same .env* resolution as `next` (process env wins over files), so specs see the SAME
 // NEXT_PUBLIC_* as the server under test (e.g. the default locale, tests/e2e/support/locale-path.ts).
@@ -40,7 +41,11 @@ export default defineConfig({
             url: "http://localhost:3000",
             reuseExistingServer: !process.env.CI,
             timeout: 120_000,
-            env: { OPENROUTER_BASE_URL: `http://127.0.0.1:${MOCK_OPENROUTER_PORT}/api/v1` },
+            // COLLECTION_PAGE_SIZE (tests only): a 2-page article listing out of the 2 demo articles.
+            env: {
+                OPENROUTER_BASE_URL: `http://127.0.0.1:${MOCK_OPENROUTER_PORT}/api/v1`,
+                COLLECTION_PAGE_SIZE: String(E2E_PAGE_SIZE),
+            },
         },
     ],
     projects: [

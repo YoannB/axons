@@ -5,9 +5,24 @@
 // supports proxy: rename proxy.ts.disabled -> proxy.ts and delete this file.
 // See docs/architecture.md (i18n/middleware/proxy divergence).
 import createMiddleware from "next-intl/middleware";
+import { NextResponse, type NextRequest } from "next/server";
+import { PATHNAMES } from "./i18n/pathnames";
 import { routing } from "./i18n/routing";
+import { firstPageRedirect, pageSegments } from "./lib/articles/pagination";
 
-export default createMiddleware(routing);
+const intl = createMiddleware(routing);
+const PAGE_SEGMENTS = pageSegments(PATHNAMES);
+
+// A listing's "/page/1" is its page 1: a REAL 308 to the listing, answered here because a
+// redirect() in the page would run after streaming started (client-side redirect, HTTP 200).
+// docs/articles.md → Pagination.
+export default function middleware(request: NextRequest) {
+    const target = firstPageRedirect(request.nextUrl.pathname, PAGE_SEGMENTS);
+    if (target === null) return intl(request);
+    const url = request.nextUrl.clone();
+    url.pathname = target;
+    return NextResponse.redirect(url, 308);
+}
 
 export const config = {
     // Same matcher as proxy.ts: excludes API, tRPC, _next, _vercel and
