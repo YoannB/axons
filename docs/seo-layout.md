@@ -253,13 +253,21 @@ Status: every `notFound()` under `[locale]` (unknown path through the catch-all,
 unknown slug, out-of-range `/page/N`) answers a REAL `404` + `robots: noindex`, because nothing
 streams before the page (see _Pre-hydration splash → Navigation_: never add a `loading.tsx` or a
 `<Suspense>` above such a page). e2e: `tests/e2e/http-status.spec.ts`.
-Limit (Next 16): a `notFound()` thrown before streaming gets an EMPTY HTML shell
-(`<html id="__next_error__">`, title and `noindex` in the head): the not-found UI is in the RSC
-payload and the browser renders it. A visitor WITHOUT JavaScript gets the 404 status and the
-title, not the page body; crawlers get what matters (404 + noindex). The root 404
-(`app/not-found.tsx`, paths no locale route serves) is static and readable without JS. Since that
-shell has no root layout, the head boot script never runs there: `SplashLoader` also adds `js` on
-mount, so the JS-only controls show on such a page. `tests/e2e/no-js.spec.ts` pins both.
+Limit (Next 16, accepted by the user in 0.22.0): a `notFound()` thrown before streaming gets an
+EMPTY HTML shell (`<html id="__next_error__">`, title and `noindex` in the head): the not-found UI
+is in the RSC payload and the browser renders it. A visitor WITHOUT JavaScript gets the 404 status
+and the title, not the page body; crawlers get what matters (404 + noindex). Why: the not-found UI
+is shown by a CLASS error boundary (`next/dist/client/components/http-access-fallback/
+error-boundary.js`, `getDerivedStateFromError`), and React's server renderer never uses error
+boundaries: an error with no `<Suspense>` above it fails the shell (`fatalError` in
+`next/dist/compiled/react-dom/cjs/react-dom-server.node.production.js`), and Next then sends its
+error shell with the 404 status (`next/dist/server/app-render/app-render.js`, `getErrorRSCPayload`).
+With a `<Suspense>` above (the former `loading.tsx`) the page area is client-rendered as well
+(`<!--$!-->`), with a 200: the 404 body was never server HTML. Every 404 goes this way, the root
+one included: `[locale]` matches any first segment (even `/file.xyz`, which the middleware skips),
+its layout calls `notFound()` and `app/not-found.tsx` renders in the browser. Since that shell has
+no root layout, the head boot script never runs there: `SplashLoader` also adds `js` on mount, so
+the JS-only controls show on such a page. `tests/e2e/no-js.spec.ts` pins the no-JS 404 contract.
 `components/ui/Terminal.tsx`: plain-text lines (never innerHTML) in a `role="log"` live region;
 `live={false}` (static content: a sample, a listing) renders a named `role="region"` with no
 `aria-live`, so nothing is announced.

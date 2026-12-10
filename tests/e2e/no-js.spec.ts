@@ -18,8 +18,6 @@ const PAGES = [
     { name: "articles page 2", path: pagePath("fr", "/articles/page/[n]", 2), articles: true },
     { name: "an article", path: "/fr/articles/visite-de-l-architecture", articles: true },
     { name: "a legal page", path: localized("fr", "/legal"), articles: false },
-    // The root 404 (a path no locale route serves, e.g. with a dot): a static, server-rendered page.
-    { name: "the root 404 page", path: "/no-such-file.xyz", articles: false },
 ];
 
 async function expectReadable(page: Page) {
@@ -39,17 +37,21 @@ test.describe("Without JavaScript", () => {
         });
     }
 
-    // A notFound() 404 under [locale] (unknown path, slug, page): Next answers it BEFORE streaming
-    // (real 404 status) with an EMPTY HTML shell (`<html id="__next_error__">`): the not-found UI
-    // only exists in the RSC payload and is rendered by the browser. Without JS the visitor gets
-    // the status, the title and noindex, not the page body (a Next 16 limit, the price of the real
-    // status). docs/seo-layout.md → Empty state / 404.
-    test("a notFound() 404: real status, title and noindex (its body needs JS)", async ({ page }) => {
-        const res = await page.goto(lp("fr", "/no-such-page-xyz"));
-        expect(res?.status()).toBe(404);
-        await expect(page).toHaveTitle(new RegExp(SITE_NAME));
-        await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
-    });
+    // Every 404 is a notFound() thrown during the render: under [locale] (unknown path through the
+    // catch-all, unknown slug, page), and even for a path like /file.xyz, which the middleware skips
+    // but the `[locale]` segment still matches (its layout calls notFound(): app/not-found.tsx).
+    // Next answers it BEFORE streaming (real 404 status) with an EMPTY HTML shell
+    // (`<html id="__next_error__">`): the not-found UI only exists in the RSC payload and is rendered
+    // by the browser. Without JS the visitor gets the status, the title and noindex, not the page
+    // body (a Next 16 limit, the price of the real status). docs/seo-layout.md → Empty state / 404.
+    for (const path of [lp("fr", "/no-such-page-xyz"), "/no-such-file.xyz"]) {
+        test(`404 ${path}: real status, title and noindex (its body needs JS)`, async ({ page }) => {
+            const res = await page.goto(path);
+            expect(res?.status()).toBe(404);
+            await expect(page).toHaveTitle(new RegExp(SITE_NAME));
+            await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
+        });
+    }
 
     test("the footer navigation works (plain links)", async ({ page }) => {
         await page.goto(localized("fr", "/legal"));
