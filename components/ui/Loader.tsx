@@ -1,5 +1,6 @@
 "use client";
 import { useTranslations } from "next-intl";
+import { JS_CLASS } from "@/lib/boot-script";
 import { useEffect } from "react";
 import { Logo } from "./Logo";
 
@@ -9,8 +10,14 @@ import { Logo } from "./Logo";
 // It is only hidden through the .is-leaving class (opacity + visibility + pointer-events),
 // the node staying in place but inert and out of the flow (position:fixed). This is idempotent,
 // so no cleanup is needed.
+//
+// It also (re)marks <html> with `js`: the boot script sets it before the first paint, but a page
+// whose HTML Next did not server-render (a notFound() 404: an empty error shell, the UI is rendered
+// in the browser, so the head script never ran) would otherwise keep the JS-only controls hidden.
+// Additive and idempotent, like `.is-leaving`.
 export function SplashLoader() {
     useEffect(() => {
+        document.documentElement.classList.add(JS_CLASS);
         document.getElementById("app-splash")?.classList.add("is-leaving");
     }, []);
     return null;

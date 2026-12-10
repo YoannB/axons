@@ -13,7 +13,7 @@
 ## Layout & authority
 
 - `app/layout.tsx` = TRUE ROOT: owns `<html>`/`<body>`, global metadata, the `globals.css`
-  import, the pre-hydration splash node, and the `beforeInteractive` boot script. Resolves
+  import, the pre-hydration splash node, and the inline boot script (`InlineScript`). Resolves
   localized `lang` via `getLocale()`.
 - `app/[locale]/layout.tsx` = SEGMENT: validates locale, `getMessages({ locale })`, mounts
   providers + chrome: Header + `<main>` + Footer, then CookieBanner/GtmScript/SplashLoader. MUST
@@ -39,11 +39,16 @@
 
 ## Boot-script placement (a recurring trap)
 
-The anti-FOUC / anti-banner-flash inline script MUST use `next/script` with
-`strategy="beforeInteractive"` AND live in the TRUE ROOT `app/layout.tsx`. Next only hoists
-`beforeInteractive` out of the hydratable tree at the root; in a segment layout (or under
-Turbopack dev at the wrong level) the `<script>` stays in the React tree and throws
-"Encountered a script tag while rendering React component". Its source is built by
+The anti-FOUC / anti-banner-flash script MUST run INLINE, while the browser parses the `<head>`,
+before the first paint and before any bundle: `components/ui/InlineScript.tsx` renders it as a
+plain `<script>` in the TRUE ROOT `app/layout.tsx` (the pattern of Next 16's guide
+`preventing-flash-before-hydration.md`). Do NOT use `next/script` `strategy="beforeInteractive"`
+for it: in the App Router its inline code is queued in `self.__next_s` and runs only once the
+Next runtime has loaded (after the first paint; never while the bundles are slow, which the splash
+safety net relies on: `tests/e2e/slow-js.spec.ts`). `InlineScript` is a Client Component whose
+`type` is `text/javascript` in the server HTML and `text/plain` on the client
+(`suppressHydrationWarning`): React never renders an executable `<script>` (no dev warning
+"Encountered a script tag while rendering React component"), and it never runs twice. Its source is built by
 `lib/boot-script.ts` (unit-tested by running the string in jsdom). It reads localStorage
 (JSON-decoded, as `writeLS` stores it) then the theme cookie, resolves `system` via matchMedia, sets `documentElement.dataset.theme`, adds
 `has-consent` when the consent cookie exists, and sets `lang` from the pathname for every

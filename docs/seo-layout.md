@@ -22,8 +22,9 @@ animation, so the glyph is recognizable at a glance.
 server markup, full-screen `position: fixed` (no layout shift). The splash is an assumed design
 choice (a mobile-app feel: the page appears whole, never piece by piece). Its contract:
 
-- **Only when JavaScript runs.** The boot script (`lib/boot-script.ts`, in the `<head>`, runs
-  before the first paint) adds `js` on `<html>`; `styles/ui/loader.css` shows `#app-splash` only
+- **Only when JavaScript runs.** The boot script (`lib/boot-script.ts`, an INLINE `<script>` in
+  the root `<head>` through `components/ui/InlineScript.tsx`, run by the browser while parsing,
+  before the first paint and before any bundle) adds `js` on `<html>`; `styles/ui/loader.css` shows `#app-splash` only
   under `html.js`. Without JS (a crawler, a blocked script) there is no splash: the content shows
   at once.
 - **Leaves on hydration**: `SplashLoader` adds `.is-leaving` (never removed; see
@@ -252,6 +253,13 @@ Status: every `notFound()` under `[locale]` (unknown path through the catch-all,
 unknown slug, out-of-range `/page/N`) answers a REAL `404` + `robots: noindex`, because nothing
 streams before the page (see _Pre-hydration splash → Navigation_: never add a `loading.tsx` or a
 `<Suspense>` above such a page). e2e: `tests/e2e/http-status.spec.ts`.
+Limit (Next 16): a `notFound()` thrown before streaming gets an EMPTY HTML shell
+(`<html id="__next_error__">`, title and `noindex` in the head): the not-found UI is in the RSC
+payload and the browser renders it. A visitor WITHOUT JavaScript gets the 404 status and the
+title, not the page body; crawlers get what matters (404 + noindex). The root 404
+(`app/not-found.tsx`, paths no locale route serves) is static and readable without JS. Since that
+shell has no root layout, the head boot script never runs there: `SplashLoader` also adds `js` on
+mount, so the JS-only controls show on such a page. `tests/e2e/no-js.spec.ts` pins both.
 `components/ui/Terminal.tsx`: plain-text lines (never innerHTML) in a `role="log"` live region;
 `live={false}` (static content: a sample, a listing) renders a named `role="region"` with no
 `aria-live`, so nothing is announced.
