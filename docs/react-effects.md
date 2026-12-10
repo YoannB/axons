@@ -6,6 +6,13 @@
   during render (e.g. `useTheme().effective`, resolved icon mode).
 - Subscribe to external stores with `useSyncExternalStore` (`hooks/use-store.ts`,
   `hooks/use-media-query.ts`), not Effect + setState.
+- Read the app store through a SELECTOR: `useAppSelector(s => s.field)` or a field hook
+  (`useThemeMode`, `useToasts`, `useAiPending`, `useVideoDismissed`...). The component then
+  re-renders only when that value changes (`Object.is`), not on every toast. The store replaces
+  only the fields it patches, so a selected field keeps its reference until it changes. A
+  selector returns a stored value or a primitive, NEVER a new object/array built per call
+  (`useSyncExternalStore` would loop): select fields one by one. `useAppState()` (the whole
+  snapshot, re-rendered on every change) stays for compatibility; do not use it in new code.
 - React to user intent in event handlers (`setMode`, `decide`, `call`, `switchTo`, reset).
 - Effects ONLY to synchronize an external system: a non-destructive DOM mutation
   (`documentElement.dataset.theme`), a third-party script append, or an

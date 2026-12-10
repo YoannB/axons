@@ -1,6 +1,7 @@
 import type { Page, Route } from "@playwright/test";
 
-const HELLO_URL = "**/api/hello";
+// Both showcase AI buttons post to /api/run; the specs click the greeting one (aiButton).
+const HELLO_URL = "**/api/run";
 
 export const AI_BTN_NAME = /Test the AI|Tester l.IA/i;
 

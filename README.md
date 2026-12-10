@@ -200,16 +200,16 @@ http://localhost:3000
 
 ### Server-only
 
-| Variable              | Required          | Purpose                                                                                                                              |
-| --------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `OPENROUTER_API_KEY`  | Yes for AI calls  | Secret key used by the server-side OpenRouter integration. Empty = the AI layer is off (see below). Needed at build time too.        |
-| `OPENROUTER_MODEL`    | No                | Optional override for the default OpenRouter model id.                                                                               |
-| `OPENROUTER_BASE_URL` | No (tests only)   | Points the server at the E2E fake OpenRouter (`playwright.config.ts` sets it). Never set it in a deployment.                         |
-| `AI_QUOTA_SECRET`     | Yes in production | HMAC secret (>= 32 chars) used to hash client IPs in the server quota. Missing in production = quota store treated as unavailable.   |
-| `AI_GLOBAL_DAILY_CAP` | No                | Total AI calls per quota day across all users (default `1000`).                                                                      |
-| `AI_RATE_PER_MIN`     | No                | Burst limit: AI calls per minute per IP (default `2`).                                                                               |
-| `AI_QUOTA_FAIL_MODE`  | No                | `closed` (default): answer `503` when the quota store is unavailable in production. `open`: let calls through. Always logged.        |
-| `FRAME_ANCESTORS`     | No                | Extra origins allowed to embed the site in an iframe (CSP `frame-ancestors`). Empty = same origin only. Invalid value = build error. |
+| Variable              | Required          | Purpose                                                                                                                                                  |
+| --------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OPENROUTER_API_KEY`  | Yes for AI calls  | Secret key used by the server-side OpenRouter integration. Empty = the AI layer is off (see below). Needed at build time too.                            |
+| `OPENROUTER_MODEL`    | No                | Site-wide default OpenRouter model id (default `openrouter/free`): every agent/skill without `model:` uses it. A paid model here makes those calls paid. |
+| `OPENROUTER_BASE_URL` | No (tests only)   | Points the server at the E2E fake OpenRouter (`playwright.config.ts` sets it). Never set it in a deployment.                                             |
+| `AI_QUOTA_SECRET`     | Yes in production | HMAC secret (>= 32 chars) used to hash client IPs in the server quota. Missing in production = quota store treated as unavailable.                       |
+| `AI_GLOBAL_DAILY_CAP` | No                | Total AI calls per quota day across all users (default `1000`).                                                                                          |
+| `AI_RATE_PER_MIN`     | No                | Burst limit: AI calls per minute per IP (default `2`).                                                                                                   |
+| `AI_QUOTA_FAIL_MODE`  | No                | `closed` (default): answer `503` when the quota store is unavailable in production. `open`: let calls through. Always logged.                            |
+| `FRAME_ANCESTORS`     | No                | Extra origins allowed to embed the site in an iframe (CSP `frame-ancestors`). Empty = same origin only. Invalid value = build error.                     |
 
 ### Legal / publisher information
 
@@ -518,13 +518,12 @@ Located in:
 ```text
 lib/ai/
 app/api/run/
-app/api/hello/
 ```
 
 The unified execution model is:
 
 ```text
-prompt + optional agent + optional skill
+prompt + agent + optional skill
 ```
 
 It is composed by `lib/ai/compose.ts`, orchestrated by `lib/ai/agent.ts`, and exposed through `app/api/run/route.ts`.
@@ -556,7 +555,7 @@ Axons uses one unified AI execution model.
 A call may contain:
 
 - a required `prompt`
-- an optional `agentId`
+- a required `agentId` (a declared agent: without one the route answers `400 invalid`, so it is never an open relay to the model)
 - an optional `skillId`
 - optional `inputs`
 - optional `includeResources`
@@ -564,17 +563,11 @@ A call may contain:
 Valid shapes:
 
 ```text
-prompt
 prompt + agent
-prompt + skill
 prompt + agent + skill
 ```
 
-Parameter precedence is by whole source, not per field:
-
-1. agent params if an agent is present,
-2. skill params otherwise,
-3. defaults otherwise.
+Parameters come from the agent (precedence by whole source). The model is the agent's `model:` when it declares one, otherwise the site-wide `OPENROUTER_MODEL`.
 
 ### Agents
 
@@ -589,7 +582,9 @@ capabilities/agents/<id>.md
 It provides:
 
 - a system prompt,
-- execution parameters such as model, temperature, max tokens, timeout.
+- execution parameters such as model (optional: `OPENROUTER_MODEL` otherwise), temperature, max tokens, timeout.
+
+The front matter is YAML (the same reader as the articles, `lib/frontmatter.ts`): quote a value that holds `: `, remember that ` #` starts a comment, and indent with spaces, never tabs. `npm run test` parses every file in `capabilities/`.
 
 Example:
 
@@ -597,7 +592,6 @@ Example:
 ---
 id: hello
 name: AI Greeting
-model: openrouter/free
 temperature: 0.7
 maxTokens: 1000
 timeoutMs: 25000
@@ -655,6 +649,7 @@ Adding a skill:
 ```json
 {
     "prompt": "...",
+    "agentId": "<agent id>",
     "skillId": "<id>",
     "inputs": {}
 }

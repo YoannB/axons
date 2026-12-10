@@ -35,12 +35,21 @@ const RUN_BODY = ({ locale, input }: AiCallCtx) => ({
     inputs: { locale, namespace: "showcase" }, // vars interpolated by the agent AND the skill
 });
 
+// The greeting buttons ("Test the AI" here and in ValueProps): the `hello` agent with a FIXED
+// prompt (the textarea is not sent), so every visitor gets the same kind of reply.
+const HELLO_PROMPT = "Greet the visitor.";
+export const HELLO_BODY = ({ locale }: AiCallCtx) => ({
+    prompt: HELLO_PROMPT,
+    agentId: "hello",
+    inputs: { locale },
+});
+
 export function ComponentShowcase() {
     const t = useTranslations("showcase");
     const store = useStore();
-    // Two calls of the SAME hook (invariant: one hook, different endpoint). pending/canCall
+    // Two calls of the SAME hook (invariant: one hook, one endpoint, different bodies). pending/canCall
     // are global: both buttons share the lock (one AI call at a time, on purpose).
-    const { call, pending, canCall } = useAiCall();
+    const { call, pending, canCall } = useAiCall("/api/run", HELLO_BODY);
     const { call: runCall } = useAiCall("/api/run", RUN_BODY);
     // Wait time shown on the pending buttons (free models can queue for many seconds).
     const elapsed = useElapsedSeconds(useAiPendingSince());
@@ -130,7 +139,7 @@ export function ComponentShowcase() {
                             variant="primary"
                             loading={pending}
                             disabled={!canCall}
-                            onClick={() => call(msg || undefined)}
+                            onClick={() => call()}
                             iconLeft={<Icon name="sparkles" size={16} animated />}
                         >
                             {t("testAi")}
