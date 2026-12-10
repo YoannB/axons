@@ -4,7 +4,8 @@
 
 One folder per article, one Markdown file per locale: `content/articles/<id>/<locale>.md`.
 `<id>` is the STABLE identifier (kebab-case, never shown in a URL, never translated). Each file
-opens with a YAML header closed by `---`:
+opens with a YAML header closed by `---` (read by `lib/frontmatter.ts`, the same reader as the AI
+capabilities):
 
 ```yaml
 ---

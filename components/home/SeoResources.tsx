@@ -5,7 +5,7 @@ import { AdSlot, Icon, Section } from "@/components/ui";
 import { AD_SIZES, HERO_VIDEO_ID, SEO_RESOURCES } from "@/constants/site";
 import { useDetachOnScroll } from "@/hooks/use-detach-on-scroll";
 import { useFooterClearance } from "@/hooks/use-footer-clearance";
-import { useAppState, useStore } from "@/hooks/use-store";
+import { useVideoDismissed, useStore } from "@/hooks/use-store";
 import { cn } from "@/lib/cn";
 import { useTranslations } from "next-intl";
 
@@ -59,7 +59,7 @@ function SeoVideo({ videoId }: { videoId: string }) {
     const tc = useTranslations("common"); // existing 'close' key => no messages edit needed
     const { sentinelRef, mode } = useDetachOnScroll();
     const store = useStore();
-    const { videoDismissed } = useAppState();
+    const videoDismissed = useVideoDismissed();
     const pinned = mode === "fixed" && !videoDismissed;
     // The pinned player rises above the footer instead of covering its links (bottom-right).
     useFooterClearance(pinned);

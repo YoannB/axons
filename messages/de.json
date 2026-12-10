@@ -151,7 +151,7 @@
             },
             {
                 "q": "Ist die KI kostenpflichtig?",
-                "a": "Das Standardmodell ist ein kostenloses OpenRouter-Modell (openrouter/free). Ein Tageskontingent begrenzt Browser-Aufrufe; Fehler werden als Toasts angezeigt, damit du einfach erneut versuchen kannst."
+                "a": "Das Standardmodell wird über OPENROUTER_MODEL festgelegt (standardmäßig openrouter/free, ein kostenloses OpenRouter-Modell); ein Agent kann sein eigenes wählen. Ein Tageskontingent begrenzt Browser-Aufrufe; Fehler werden als Toasts angezeigt, damit du einfach erneut versuchen kannst."
             },
             {
                 "q": "Gehen meine Daten irgendwohin?",
@@ -159,7 +159,7 @@
             },
             {
                 "q": "Wie füge ich eine neue KI-Aktion hinzu?",
-                "a": "Lege eine Datei in capabilities/agents/ ab (oder einen Ordner capabilities/skills/<id>/) und rufe POST /api/run mit { prompt, agentId?, skillId?, inputs? } auf. Die Route bleibt schlank: Komposition, Kontingent, Timeout und Fehler liegen in lib/ai (run -> composeRun + runPrompt)."
+                "a": "Lege eine Datei in capabilities/agents/ ab (und bei Bedarf einen Ordner capabilities/skills/<id>/) und rufe POST /api/run mit { prompt, agentId, skillId?, inputs? } auf: Der Agent ist Pflicht. Die Route bleibt schlank: Komposition, Kontingent, Timeout und Fehler liegen in lib/ai (run -> composeRun + runPrompt)."
             },
             {
                 "q": "Ist die Website für Google indexierbar?",

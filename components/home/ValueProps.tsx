@@ -3,12 +3,13 @@ import { Button, Card, Icon } from "@/components/ui";
 import { AI_ENABLED, SITE_NAME } from "@/constants/site";
 import { useAiCall } from "@/hooks/use-ai-call";
 import { useTranslations } from "next-intl";
+import { HELLO_BODY } from "./ComponentShowcase";
 
 // The CTA is wrapped in a neutral centered container (no MUI class is targeted
 // in styles/home/value-props.css: the adapter boundary forbids it).
 export function ValueProps() {
     const t = useTranslations("seo");
-    const { call, pending, canCall } = useAiCall();
+    const { call, pending, canCall } = useAiCall("/api/run", HELLO_BODY);
     const why = t.raw("why") as string[];
     return (
         <Card className="valueprops">

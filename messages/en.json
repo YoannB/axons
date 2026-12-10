@@ -151,7 +151,7 @@
             },
             {
                 "q": "Is the AI paid?",
-                "a": "The default model is a free OpenRouter model (openrouter/free). A daily quota limits browser calls; errors surface as toasts so you can retry easily."
+                "a": "The default model is set by OPENROUTER_MODEL (openrouter/free, a free OpenRouter model, unless you change it); an agent can pick its own. A daily quota limits browser calls; errors surface as toasts so you can retry easily."
             },
             {
                 "q": "Does my data go anywhere?",
@@ -159,7 +159,7 @@
             },
             {
                 "q": "How do I add a new AI action?",
-                "a": "Drop a file in capabilities/agents/ (or a folder capabilities/skills/<id>/), then call POST /api/run with { prompt, agentId?, skillId?, inputs? }. The route stays thin: composition, quota, timeout and errors live in lib/ai (run -> composeRun + runPrompt)."
+                "a": "Drop a file in capabilities/agents/ (and, if needed, a folder capabilities/skills/<id>/), then call POST /api/run with { prompt, agentId, skillId?, inputs? }: the agent is required. The route stays thin: composition, quota, timeout and errors live in lib/ai (run -> composeRun + runPrompt)."
             },
             {
                 "q": "Is the site indexable by Google?",

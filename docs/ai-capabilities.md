@@ -10,8 +10,8 @@ reply must raise the `empty` error toast, not an empty success toast. While a ca
 `aiPending` disables the button, blocks edits, and prevents re-clicks. The whole orchestration
 (pending guard, quota, increment, success/error toasts) lives in ONE hook,
 `hooks/use-ai-call.ts`, reused by every AI button — never duplicate it per component. The
-SERVER decides what a call costs (see the _Rate limit_ heading): every answer of `/api/run` and
-`/api/hello` carries `quota: { remaining }` when the server quota is enforced, and the hook
+SERVER decides what a call costs (see the _Rate limit_ heading): every answer of `/api/run`
+carries `quota: { remaining }` when the server quota is enforced, and the hook
 ALIGNS the browser counter on it (`syncUsage`), on success and on error alike. Without that
 field (fail-open, old server) the local fallback applies: `increment()` runs AFTER the `await`,
 after the `if (!reply)` guard and after `onSuccess` accepted the reply, so a thrown HTTP error
@@ -43,18 +43,31 @@ re-derive it. CI sets a placeholder key so the AI specs run; no spec reaches the
 
 `prompt` — the USER message, ALWAYS required and non-empty (the concrete task).
 
-`agent?` — OPTIONAL profile: a `## Agent profile` section in the SYSTEM message (its system
-prompt, placeholders substituted from `inputs`) AND it governs execution params
-(`model`/`temperature`/`maxTokens`/`timeoutMs`).
+`agent` — the profile, REQUIRED by `run()` and `/api/run`: a `## Agent profile` section in the
+SYSTEM message (its system prompt, placeholders substituted from `inputs`) AND it governs
+execution params (`model`/`temperature`/`maxTokens`/`timeoutMs`/`maxPromptChars`). Without an
+agent the route would be an open relay to the model (free prompt, default settings); with one,
+the site bounds what each call can cost.
 
 `skill?` — OPTIONAL method: `## Skill procedure` (placeholders substituted from `inputs`)
 plus `## Skill resources` (the directory's other files, serialized, FILTERABLE by
 `includeResources`).
 
-Valid shapes: prompt only / prompt+agent / prompt+skill / prompt+agent+skill. PARAM
-PRECEDENCE is BY WHOLE SOURCE, not per field: agent present → its params; else skill → its
-params; else DEFAULTS. (Per-field merging was rejected: an agent omitting `model` would
-silently override a skill's `model`.)
+Valid shapes at the HTTP edge: prompt+agent / prompt+agent+skill (no agent ⇒ `400 invalid`,
+before the quota). `composeRun` itself stays generic (it also composes prompt only / prompt+skill,
+for its unit tests). PARAM PRECEDENCE is BY WHOLE SOURCE, not per field: agent present → its
+params; else skill → its params; else `AGENT_DEFAULTS`. (Per-field merging was rejected: an agent
+omitting `model` would silently take a skill's `model`.)
+
+## Site default model — `OPENROUTER_MODEL`
+
+The model of a call is the source's `model:` when it declares one, else the SITE default:
+`OPENROUTER_MODEL` (server env, `SERVER_ENV.openrouterModel` in `lib/env-server.ts`, the ONLY
+place holding the `openrouter/free` fallback). The pure parsers leave `model` undefined when it
+is absent; `run()` passes `defaultModel: SERVER_ENV.openrouterModel` to `composeRun`. Never
+hardcode a model id anywhere else. The demo agents declare no `model:`, so they follow the env
+var. A paid model in `OPENROUTER_MODEL` makes every agent without `model:` paid: set a credit
+limit on the key (see the _Rate limit_ heading).
 
 `SkillDef.inputs`, populated from `metadata.inputs` with legacy top-level `inputs` accepted
 as fallback, are the NAMED variables the procedure interpolates (e.g. `locale`, `namespace`)
@@ -70,9 +83,12 @@ TOLERANT (a requested-but-missing relPath is ignored, never crashes the request)
 `lib/ai/output.ts` — PURE output contract (`parseOutputContract`, tolerant `extractJsonObject`,
 `checkOutput`) and request budget (`REQUEST_BUDGET_MS`, `modelTimeoutMs`).
 
-`lib/ai/parse-agent.ts`, `lib/ai/parse-skill.ts` — PURE frontmatter parsers (fail-fast).
-`parse-skill.ts` is metadata-aware: it reads the recommended `metadata:` block and still
-accepts legacy top-level fields as fallback. When both are present, `metadata` wins.
+`lib/ai/parse-agent.ts`, `lib/ai/parse-skill.ts` — PURE front matter parsers (fail-fast) on top
+of `lib/frontmatter.ts`, the ONE YAML front matter reader of the repo (shared with the
+articles). `parse-skill.ts` is metadata-aware: it reads the recommended `metadata:` block and
+still accepts legacy top-level fields as fallback. When both are present, `metadata` wins.
+`parse-agent.ts` holds `AGENT_DEFAULTS` (temperature/maxTokens/timeoutMs), imported by
+`composeRun`: one copy.
 
 `lib/ai/skill-pure.ts` — PURE `serializeSkillResources` / `validateSkillInputs`
 (pass-through of undeclared keys, required-key enforcement). No `server-only`, no `AiError`,
@@ -87,7 +103,9 @@ guaranteed by no client component importing this file.
 (timeout+signal, `generateText(messages)`, anchored `User Safety:` strip, truncation guard
 throwing ONLY on `finishReason === 'length'` — never on `content-filter` / `other` which may
 carry usable text — and error normalization with no re-wrapping of an already-normalized
-`AiError`; OpenRouter `reasoning: { effort: "low", exclude: true }` on every call, because
+`AiError`; a provider `429` maps to `busy` from the STRUCTURED status (`providerStatus` in
+`lib/ai/errors.ts`: `statusCode` of the SDK's `APICallError`, followed through `RetryError.lastError`
+and `cause`), never from words of the message; OpenRouter `reasoning: { effort: "low", exclude: true }` on every call, because
 reasoning models behind `openrouter/free` spend hidden tokens from `maxTokens` and can end on
 `length` with EMPTY text — keep `maxTokens` generous, it is a ceiling, not a cost). `run({ prompt, agentId?, skillId?, inputs?, includeResources?, request, logTag })`
 is the ORCHESTRATOR: load (fs) → validate → composeRun (pure) → runPrompt (timeout capped by
@@ -95,35 +113,57 @@ the request budget) → `checkOutput` (the agent's output contract; a broken rep
 `AiError('unusable', 502)`). Every
 load/validate/compose failure (bad/missing capability, empty prompt) maps to
 `AiError('invalid', 400)` HERE, before the network, so `runPrompt` only sees model failures.
-`runAgent` / `runSkill` / `buildSkillPayload` NO LONGER EXIST — do not reintroduce them.
+A missing `agentId` throws `AGENT_REQUIRED` there too (mapped to `invalid` 400), so no caller of
+`run` can bypass the agent rule. `runAgent` / `runSkill` / `buildSkillPayload` NO LONGER EXIST —
+do not reintroduce them.
 
 ## HTTP
 
-`app/api/run/route.ts` is THE entry; body `{ prompt (required), agentId?, skillId?, inputs?, includeResources? }`.
-The route owns HTTP concerns (best-effort rate limit, body parse, locale resolution, injecting
-`locale` into `inputs`); composition/network live in `lib/ai`.
+`app/api/run/route.ts` is THE ONLY AI entry; body `{ prompt (required), agentId (required),
+skillId?, inputs?, includeResources? }`. A missing or empty `agentId` answers `400` code
+`invalid` right after the body parse, BEFORE `reserveQuota` (no credit reserved, no `quota`
+field, no model call). The route owns HTTP concerns (best-effort rate limit, body parse, locale
+resolution, injecting `locale` into `inputs`); composition/network live in `lib/ai`.
 
-`app/api/hello/route.ts` is a LEGACY ADAPTER calling `run({ agentId:'hello', prompt:<fixed> })`
-so the showcase greeting button and the E2E mock (`**/api/hello`) keep working unchanged; its
-body still accepts `{ locale, input }` but `input` is ignored (the `input` field no longer
-exists on agents — see the _Agent contract_ heading below).
+The former `/api/hello` route is REMOVED (v0.23.0). The greeting buttons ("Test the AI" in the
+showcase and the SEO CTA) post `{ prompt: "Greet the visitor.", agentId: "hello", inputs: { locale } }`
+to `/api/run` (`HELLO_BODY`, `components/home/ComponentShowcase.tsx`); the E2E client specs mock
+`**/api/run`. `useAiCall(endpoint, buildBody, onSuccess?)` has no default body: every caller
+names its agent.
 
 ## Agent contract — `capabilities/agents/<id>.md`
 
-frontmatter delimited by `---` head AND tail; scalar pairs `key: value` (colon + space, else
-the line is ignored); `id` REQUIRED; `name` defaults to `id`; `model` defaults to
-`openrouter/free`; `temperature` / `maxTokens` / `timeoutMs` default to 0.7/300/25000 and MUST be
+YAML front matter delimited by `---` head AND tail (`lib/frontmatter.ts`, see the _Front matter
+is YAML_ heading); `key: value` scalars; `id` REQUIRED (a bare number is read as text); `name`
+defaults to `id`; `model` defaults to the site's `OPENROUTER_MODEL` (see the _Site default
+model_ heading); an empty value counts as absent; `temperature` / `maxTokens` / `timeoutMs` default to 0.7/300/25000 and MUST be
 finite (NaN/Infinity is an authoring error and throws, never silently defaults);
 `maxPromptChars` (default `DEFAULT_MAX_PROMPT_CHARS` = 8000, must be > 0) is the SERVER bound on
 the trimmed prompt: `composeRun` throws above it (no agent ⇒ the default applies), so `run` maps
 it to `AiError('invalid', 400)` before any network call and the reserved credit is refunded.
 Set it to the tool's client `maxLength` (the client bound is a convenience, a direct POST is
-not bounded by it); `output` (`text` default | `json`) and `outputFields` declare the OUTPUT
-CONTRACT (see the next heading); the body is
+not bounded by it); `output` (`text` default | `json`) and `outputFields` (`a, b` or a YAML list
+`[a, b]`) declare the OUTPUT CONTRACT (see the next heading); the body is
 the system prompt with `{locale}` (and any `{input}`-style) placeholders. The former
 `input: none|optional|required` field is REMOVED — in the unified model the prompt is always
 the user message and always required, so an "expects/doesn't expect a prompt" guard was dead
 and contradictory. Parser: `lib/ai/parse-agent.ts` (fail-fast, BOM/CRLF tolerant).
+
+## Front matter is YAML (agents, skills, articles)
+
+Since v0.23.0 agents and skills are read by the same YAML reader as the articles
+(`lib/frontmatter.ts`, the `yaml` library). The documented format is unchanged, but three
+authoring habits that the former line reader tolerated are now YAML errors or change meaning:
+
+- A value holding `: ` must be QUOTED: `description: "Step 1: read the file"`.
+- ` #` starts a COMMENT: `name: Tool #2` reads `Tool`. Quote the value to keep the `#`.
+- TABS are not allowed for indentation (use spaces, e.g. under `metadata:`).
+
+Also: a duplicated key, a line that is not `key: value`, or an unclosed `[` is an error; a list
+or object where one value is expected throws (`field "x" must be a single value`). Every error
+names the kind (`Invalid agent:` / `Invalid skill:`) and maps to `400 invalid` at request time.
+`tests/unit/capabilities-files.test.ts` parses every real capability file, so `npm run test`
+catches these before a visitor does.
 
 ## Output contract — `output` / `outputFields` (agents)
 
@@ -192,7 +232,7 @@ metadata:
 `metadata.model`, `metadata.temperature`, `metadata.maxTokens`, and `metadata.timeoutMs` are
 optional scalars. Defaults are:
 
-- `model`: `openrouter/free`
+- `model`: the site's `OPENROUTER_MODEL` (see the _Site default model_ heading)
 - `temperature`: `0.3`
 - `maxTokens`: `2000`
 - `timeoutMs`: `25000`
@@ -208,7 +248,8 @@ The body is the procedure, with `{placeholder}` substituted from caller-supplied
 Every other file in the directory is a RESOURCE loaded alongside the manifest.
 
 Adding a skill: drop `capabilities/skills/<id>/SKILL.md` (+ resources), then POST `/api/run`
-with `{ prompt, skillId, inputs }`; the route stays thin.
+with `{ prompt, agentId, skillId, inputs }` (a skill always runs under an agent); the route stays
+thin.
 
 Recommended example:
 
@@ -250,8 +291,7 @@ the fix is to ship the content as imported modules or via a tracked mechanism, N
 
 ## Rate limit
 
-Two server layers run BEFORE the model, in both `/api/run` and `/api/hello` (one shared
-counter, like the client quota):
+Two server layers run BEFORE the model, in `/api/run`:
 
 1. `hitRateLimit` (`lib/ai/rate-limit.ts`): free, in function memory, per instance. A cheap
    filter against naive floods, NOT a quota.
@@ -290,10 +330,10 @@ burst and daily share ONE per-IP record, so they are decided in one compare-and-
 Ordering: IP record, then global; a global refusal or failure refunds the IP credit. Denials
 answer `429` code `rate` with `Retry-After`.
 
-Browser alignment: the ticket records the IP's count after its reservation (`used`), and both
-routes add `quota: { remaining }` (`quotaField`, pure `remainingCredits`) to every answer (200,
+Browser alignment: the ticket records the IP's count after its reservation (`used`), and the
+route adds `quota: { remaining }` (`quotaField`, pure `remainingCredits`) to every answer (200,
 or error after the refund) and `{ remaining: 0 }` to a `rate` denial. No field on a burst
-denial, a store failure or fail-open (no ticket). It is INFORMATION ONLY: the browser sets its
+denial, a missing `agentId`, a store failure or fail-open (no ticket). It is INFORMATION ONLY: the browser sets its
 counter from it (`lib/usage.ts` `syncedUsage`), it cannot reserve or give back anything, and the
 server still decides every call. Behind a shared NAT or on two devices of one IP, the badge
 therefore shows the server's count, which is the one that will block.
@@ -343,7 +383,7 @@ Local runs and CI cannot prove the quota on Netlify Blobs. After each deploy tha
 2. Make ONE call that gets an unusable reply (an agent with `output: json` and a prompt that
    makes the model answer prose, or a free model that breaks the format): the `unusable` toast
    shows and the badge does NOT move.
-3. In the browser dev tools, the last `/api/run` (or `/api/hello`) response has
+3. In the browser dev tools, the last `/api/run` response has
    `quota.remaining`: the badge equals `limit - remaining`. In the function logs, the unusable
    call shows `[ai:<tag>] unusable output (...)` and no `[ai:quota] refund lost`.
 

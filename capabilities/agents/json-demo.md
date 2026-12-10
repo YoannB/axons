@@ -1,7 +1,6 @@
 ---
 id: json-demo
 name: JSON output demo
-model: openrouter/free
 temperature: 0.2
 maxTokens: 1000
 timeoutMs: 25000

@@ -1,5 +1,5 @@
 import { routing } from "@/i18n/routing";
-import { run } from "@/lib/ai/agent";
+import { AGENT_REQUIRED, run } from "@/lib/ai/agent";
 import { AiError, clientErrorPayload, statusFor } from "@/lib/ai/errors";
 import { REQUEST_BUDGET_MS } from "@/lib/ai/output";
 import { quotaDeniedResponse, quotaField, refundQuota, reserveQuota } from "@/lib/ai/quota";
@@ -10,7 +10,9 @@ export const runtime = "nodejs";
 // BEFORE the LLM; credit refunded (refundQuota) if run throws (including an `unusable` reply
 // that broke the agent's output contract) or the reply is empty. Every answer carries
 // `quota.remaining` when the quota is enforced, so the browser counter follows the server.
-// Body: { prompt (required), agentId?, skillId?, inputs?, includeResources? }.
+// Body: { prompt (required), agentId (required), skillId?, inputs?, includeResources? }.
+// No agentId => 400 `invalid` BEFORE the quota (no credit reserved, no model call): the route is
+// not an open relay, every call runs under a declared agent (model, maxTokens, prompt bound).
 // The route owns the HTTP concerns (rate limit, body parsing, locale resolution, merging the
 // locale into inputs); composition and network live in lib/ai (run -> composeRun +
 // runPrompt). Adding a capability = drop capabilities/agents/<id>.md or
@@ -31,7 +33,10 @@ export async function POST(request: Request) {
     }
 
     const prompt = typeof body.prompt === "string" ? body.prompt : "";
-    const agentId = typeof body.agentId === "string" ? body.agentId : undefined;
+    const agentId = typeof body.agentId === "string" ? body.agentId : "";
+    if (!agentId) {
+        return NextResponse.json(clientErrorPayload(new AiError("invalid", AGENT_REQUIRED, 400)), { status: 400 });
+    }
     const skillId = typeof body.skillId === "string" ? body.skillId : undefined;
     const includeResources = Array.isArray(body.includeResources)
         ? (body.includeResources as unknown[]).filter((x): x is string => typeof x === "string")
@@ -44,7 +49,7 @@ export async function POST(request: Request) {
     inputs.locale =
         reqLocale && (routing.locales as readonly string[]).includes(reqLocale) ? reqLocale : routing.defaultLocale;
 
-    const logTag = `run(${agentId ?? "-"}+${skillId ?? "-"})`;
+    const logTag = `run(${agentId}+${skillId ?? "-"})`;
     const gate = await reserveQuota(ip);
     if (!gate.ok) return quotaDeniedResponse(gate);
     try {

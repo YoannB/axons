@@ -10,9 +10,8 @@ import { useAiPending, useStore } from "./use-store";
 // endpoint ONLY (never create a second hook, see docs/ai-capabilities.md). No setState
 // in an effect (everything is event-driven).
 //
-// GENERALIZATION: the optional `buildBody` lets the SAME hook serve two
-// body contracts: the legacy agent format {locale,input} (default, => /api/hello) and the
-// unified format {prompt,agentId,skillId,inputs} (=> /api/run). pending/canCall come from
+// BODY: `buildBody` turns the call context (locale, optional user input) into the /api/run body
+// {prompt, agentId, skillId?, inputs?}; `agentId` is REQUIRED by the server. pending/canCall come from
 // the store's GLOBAL state, so any call in progress disables all AI buttons at once
 // (on purpose: a single AI call at a time in the app).
 //
@@ -35,11 +34,8 @@ import { useAiPending, useStore } from "./use-store";
 // changes on every render.
 export type AiCallCtx = { locale: string; input?: string };
 export function useAiCall(
-    endpoint = "/api/hello",
-    buildBody: (ctx: AiCallCtx) => unknown = ({ locale, input }) => ({
-        locale,
-        input,
-    }),
+    endpoint: string,
+    buildBody: (ctx: AiCallCtx) => unknown,
     onSuccess?: (reply: string) => boolean | void,
 ) {
     const store = useStore();

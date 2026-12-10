@@ -40,3 +40,15 @@ function publicMessage(code: AiErrorCode): string {
             return "failed";
     }
 }
+
+// HTTP status of a provider failure, read from the STRUCTURED error, never from its message
+// (a regex on the message also matched "generate" or "moderate"). The AI SDK throws an
+// `APICallError` carrying `statusCode`; after its retries it wraps the failures in a
+// `RetryError` whose `lastError` is the final one; other wrappers keep it in `cause`.
+// Duck-typed on purpose: this module stays pure and free of the `ai` package.
+export function providerStatus(e: unknown, depth = 0): number | undefined {
+    if (!e || typeof e !== "object" || depth > 5) return undefined;
+    const err = e as { statusCode?: unknown; lastError?: unknown; cause?: unknown };
+    if (typeof err.statusCode === "number") return err.statusCode;
+    return providerStatus(err.lastError, depth + 1) ?? providerStatus(err.cause, depth + 1);
+}

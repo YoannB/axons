@@ -151,7 +151,7 @@
             },
             {
                 "q": "¿La IA es de pago?",
-                "a": "El modelo predeterminado es un modelo gratuito de OpenRouter (openrouter/free). Una cuota diaria limita las llamadas desde el navegador; los errores se muestran como toasts para reintentar fácilmente."
+                "a": "El modelo predeterminado se define con OPENROUTER_MODEL (por defecto openrouter/free, un modelo gratuito de OpenRouter); un agente puede elegir el suyo. Una cuota diaria limita las llamadas desde el navegador; los errores se muestran como toasts para reintentar fácilmente."
             },
             {
                 "q": "¿Mis datos van a algún sitio?",
@@ -159,7 +159,7 @@
             },
             {
                 "q": "¿Cómo añado una nueva acción de IA?",
-                "a": "Coloca un archivo en capabilities/agents/ (o una carpeta capabilities/skills/<id>/) y llama a POST /api/run con { prompt, agentId?, skillId?, inputs? }. La ruta se mantiene fina: composición, cuota, tiempo de espera y errores viven en lib/ai (run -> composeRun + runPrompt)."
+                "a": "Coloca un archivo en capabilities/agents/ (y, si hace falta, una carpeta capabilities/skills/<id>/) y llama a POST /api/run con { prompt, agentId, skillId?, inputs? }: el agente es obligatorio. La ruta se mantiene fina: composición, cuota, tiempo de espera y errores viven en lib/ai (run -> composeRun + runPrompt)."
             },
             {
                 "q": "¿El sitio es indexable por Google?",

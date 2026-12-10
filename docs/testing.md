@@ -20,11 +20,19 @@ drawing): a site rewrites them, and a test pinning them would fail for no reason
 `tests/unit/site-identity.test.tsx`). Specs that check the DEMO content (article titles in
 `tests/e2e/articles.spec.ts`) are part of the demo and are rewritten with it.
 
+Client AI credit logic (the browser half of the quota) is unit-tested to 100% branch too, with a
+real store and a real React root in jsdom and only the boundary mocked: `lib/api.ts` (`fetch`
+stubbed, fake timers for the 30 s abort), `lib/store.ts`, `hooks/use-store.ts` (selectors:
+`tests/unit/use-store.test.tsx` counts re-renders), `hooks/use-daily-limiter.ts` and
+`hooks/use-ai-call.ts` (`postJson`, `next-intl` and the `constants/site.ts` switches mocked).
+`tests/unit/capabilities-files.test.ts` parses every REAL `capabilities/` file, so a YAML slip
+in an agent or a skill fails `npm run test`, not a visitor's call.
+
 ## IO & network — covered by E2E, not unit
 
 `loadSkill` (`lib/ai/skill-io.ts`), `run` (`lib/ai/agent.ts`), `runPrompt` (`lib/ai/agent.ts`),
 and the Route Handlers are NOT mocked in unit; they are covered by
-Playwright E2E with `page.route` mocking `/api/*` for client-boundary behavior (see
+Playwright E2E with `page.route` mocking `/api/run` for client-boundary behavior (see
 `tests/e2e/home-ai.spec.ts`), and by server-contract E2E using the Playwright `request` fixture for
 Route Handler validation before the network (see `tests/e2e/api-run.spec.ts`). Structural,
 persistence, and quality checks live in `tests/e2e/home.spec.ts`, `tests/e2e/home-persistence.spec.ts`,
