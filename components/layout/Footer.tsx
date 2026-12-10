@@ -1,5 +1,5 @@
 "use client";
-import { Logo } from "@/components/ui";
+import { Logo, NavPending } from "@/components/ui";
 import { BRAND_ACCENT_FROM, CONSENT_REQUIRED, GITHUB_LINK_ENABLED, GITHUB_URL, NAV, SITE_NAME } from "@/constants/site";
 import { useCookieConsent } from "@/hooks/use-consent";
 import { Link } from "@/i18n/routing";
@@ -21,6 +21,7 @@ export function Footer() {
                             {SITE_NAME.slice(0, BRAND_ACCENT_FROM)}
                             <b>{SITE_NAME.slice(BRAND_ACCENT_FROM)}</b>
                         </span>
+                        <NavPending />
                     </Link>
                     <p className="muted">{t("tagline")}</p>
                 </div>
@@ -28,6 +29,7 @@ export function Footer() {
                     {NAV.map((n) => (
                         <Link key={n.href} href={n.href as "/"}>
                             {tn(n.key.split(".")[1] as "home")}
+                            <NavPending />
                         </Link>
                     ))}
                 </nav>

@@ -3,8 +3,9 @@ import { SITE_NAME } from "@/constants/site";
 import { cn } from "@/lib/cn";
 import { useId } from "react";
 
-// The site's logo (accessible name = SITE_NAME). The `logo__*` classes are animated by
-// styles/ui/logo.css; the favicon is app/icon.svg.
+// The site's logo (accessible name = SITE_NAME). The `logo__*` classes are styled by
+// styles/ui/logo.css; the pulse moves by SMIL (<animateMotion> below); the favicon is app/icon.svg.
+// Redrawing it: keep it animated or ask first (docs/seo-layout.md → Replacing the logo).
 // `id` (useId: unique per rendered logo, stable between server and hydration) builds EVERY SVG id of
 // the drawing (gradient, mask, clipPath, filter), never a literal id: the splash, the header and a
 // loader may show the logo at the same time, and a duplicated id would make `url(#…)` resolve to

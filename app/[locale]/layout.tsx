@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
 const MAIN_ID = "main";
 
 // Segment layout: validates the locale, loads messages, sets up the providers and the chrome.
-// <html>/<body> and the beforeInteractive script live in app/layout.tsx (root).
+// <html>/<body> and the inline boot script live in app/layout.tsx (root).
 export function generateStaticParams() {
     return routing.locales.map((locale) => ({ locale }));
 }

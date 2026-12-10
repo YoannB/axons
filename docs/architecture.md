@@ -13,7 +13,7 @@
 ## Layout & authority
 
 - `app/layout.tsx` = TRUE ROOT: owns `<html>`/`<body>`, global metadata, the `globals.css`
-  import, the pre-hydration splash node, and the `beforeInteractive` boot script. Resolves
+  import, the pre-hydration splash node, and the inline boot script (`InlineScript`). Resolves
   localized `lang` via `getLocale()`.
 - `app/[locale]/layout.tsx` = SEGMENT: validates locale, `getMessages({ locale })`, mounts
   providers + chrome: Header + `<main>` + Footer, then CookieBanner/GtmScript/SplashLoader. MUST
@@ -23,8 +23,10 @@
 - Legal/sitemap pages = static Server Components (`params:{locale}`).
 - `app/[locale]/[...rest]/page.tsx` = catch-all calling `notFound()`: unknown paths under a
   locale render `app/[locale]/not-found.tsx` INSIDE the segment layout. Without it Next renders
-  its default 404 outside the layout (no providers, no SplashLoader) and the splash never
-  leaves. `app/not-found.tsx` (root) only serves paths matching no locale: language-neutral,
+  its default 404 outside the layout (no providers, no SplashLoader) and the splash only leaves at
+  `SPLASH.maxMs`. There is NO `app/[locale]/loading.tsx` (nor a `<Suspense>` above a page): it
+  would start streaming before `notFound()` runs and turn every 404 into a 200
+  (docs/seo-layout.md → Pre-hydration splash → Navigation). `app/not-found.tsx` (root) only serves paths matching no locale: language-neutral,
   the splash is hidden by CSS (`body:has(.root-not-found)`), never removed.
 - `app/[locale]/articles/**` = article listing + pages, fed by `content/articles/` (site
   content read through `lib/articles/source.ts`, NOT model-facing); see `docs/articles.md`.
@@ -37,15 +39,23 @@
 
 ## Boot-script placement (a recurring trap)
 
-The anti-FOUC / anti-banner-flash inline script MUST use `next/script` with
-`strategy="beforeInteractive"` AND live in the TRUE ROOT `app/layout.tsx`. Next only hoists
-`beforeInteractive` out of the hydratable tree at the root; in a segment layout (or under
-Turbopack dev at the wrong level) the `<script>` stays in the React tree and throws
-"Encountered a script tag while rendering React component". Its source is built by
+The anti-FOUC / anti-banner-flash script MUST run INLINE, while the browser parses the `<head>`,
+before the first paint and before any bundle: `components/ui/InlineScript.tsx` renders it as a
+plain `<script>` in the TRUE ROOT `app/layout.tsx` (the pattern of Next 16's guide
+`preventing-flash-before-hydration.md`). Do NOT use `next/script` `strategy="beforeInteractive"`
+for it: in the App Router its inline code is queued in `self.__next_s` and runs only once the
+Next runtime has loaded (after the first paint; never while the bundles are slow, which the splash
+safety net relies on: `tests/e2e/slow-js.spec.ts`). `InlineScript` is a Client Component whose
+`type` is `text/javascript` in the server HTML and `text/plain` on the client
+(`suppressHydrationWarning`): React never renders an executable `<script>` (no dev warning
+"Encountered a script tag while rendering React component"), and it never runs twice. Its source is built by
 `lib/boot-script.ts` (unit-tested by running the string in jsdom). It reads localStorage
 (JSON-decoded, as `writeLS` stores it) then the theme cookie, resolves `system` via matchMedia, sets `documentElement.dataset.theme`, adds
 `has-consent` when the consent cookie exists, and sets `lang` from the pathname for every
-SERVED locale (the list is serialized from `i18n/locales.ts` at build).
+SERVED locale (the list is serialized from `i18n/locales.ts` at build). First of all it adds `js`
+on `<html>` (JavaScript runs: the splash and the JS-only controls show) and, when `SPLASH.enabled`,
+arms the splash safety net (`splash-timeout` after `SPLASH.maxMs`; docs/seo-layout.md →
+Pre-hydration splash).
 
 ## Security headers
 
@@ -80,8 +90,9 @@ breaks the AI handlers, a too-narrow one leaks unlocalized traffic. This is the 
 `proxy.ts.disabled` carries the same matcher for the day the adapter supports `proxy`.
 
 Besides next-intl, the middleware answers ONE rule itself: a paginated listing's `/<page segment>/1`
-is a 308 to the listing (docs/articles.md → Pagination), because a `redirect()` inside a page under
-`[locale]` runs after streaming started (HTTP 200). `proxy.ts.disabled` mirrors it.
+is a 308 to the listing (docs/articles.md → Pagination): answered before any rendering, it stays a
+real 308 whatever streams in the page (a `redirect()` after streaming started degrades to a client
+redirect with HTTP 200). `proxy.ts.disabled` mirrors it.
 
 ## Site identity (one source per concern)
 

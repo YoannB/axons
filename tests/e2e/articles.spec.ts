@@ -76,9 +76,9 @@ test.describe("Articles", () => {
     });
 
     test("a slug from another language leads to the 404 page, not indexable", async ({ page }) => {
-        // Soft 404: app/[locale]/loading.tsx starts streaming before notFound() runs, so Next keeps
-        // the 200 status and adds robots noindex (same behavior as every page under [locale]).
-        await page.goto("/fr/articles/architecture-tour");
+        // A REAL 404 + robots noindex: nothing streams before notFound() under [locale].
+        const res = await page.goto("/fr/articles/architecture-tour");
+        expect(res?.status()).toBe(404);
         await expect(page.getByRole("heading", { level: 1, name: "404" })).toBeVisible();
         await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
         await expect(page.getByText("Nous avons fouillé tout le multivers")).toBeVisible();

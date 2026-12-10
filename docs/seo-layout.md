@@ -19,14 +19,39 @@ animation, so the glyph is recognizable at a glance.
 ## Pre-hydration splash
 
 `app/layout.tsx` renders `AppSplash` (`components/ui/AppSplash.tsx`) as `#app-splash`: plain
-server markup, painted before any script, full-screen `position: fixed` (no layout shift), hidden
-on hydration by `SplashLoader` through `.is-leaving` (never removed; see `docs/react-effects.md`).
-Its content is `SPLASH` (`constants/site.ts`):
+server markup, full-screen `position: fixed` (no layout shift). The splash is an assumed design
+choice (a mobile-app feel: the page appears whole, never piece by piece). Its contract:
 
+- **Only when JavaScript runs.** The boot script (`lib/boot-script.ts`, an INLINE `<script>` in
+  the root `<head>` through `components/ui/InlineScript.tsx`, run by the browser while parsing,
+  before the first paint and before any bundle) adds `js` on `<html>`; `styles/ui/loader.css` shows `#app-splash` only
+  under `html.js`. Without JS (a crawler, a blocked script) there is no splash: the content shows
+  at once.
+- **Leaves on hydration**: `SplashLoader` adds `.is-leaving` (never removed; see
+  `docs/react-effects.md`).
+- **Safety net**: the boot script also arms a `setTimeout(SPLASH.maxMs)` that adds
+  `splash-timeout` on `<html>`; the same fade then hides the splash even if hydration has not
+  happened (slow or stalled bundles). A JS timer, not a delayed CSS animation: the
+  `prefers-reduced-motion` rule shortens every animation, the safety net must not depend on it.
+  Both classes live on `<html>` (already written by the boot script, `suppressHydrationWarning`),
+  never on the React-owned splash node: a pre-hydration change there is a hydration mismatch.
+  React never resets them (no `className` on `<html>`), across client navigations too.
+- `html:not(.js)` also hides the controls that cannot act without JS (theme toggle, language
+  menu, burger, cookie banner and "Manage cookies" (no tracker can run without JS), the AI demo):
+  each rule sits in the file that owns the block (`docs/styles.md`). Storybook adds `js` on
+  `<html>` in `.storybook/preview.tsx` (stories show what a JS visitor sees).
+
+`SPLASH` (`constants/site.ts`, type and validation in `lib/splash.ts`):
+
+- `enabled` (`true`): `false` renders no splash at all (no node, no timer; `js` is still set).
 - `bar` (`true` in the demo): the `.loader__bar` progress bar.
 - `logo` (`false` in the demo): the REAL `Logo` with the `.splash-logo` class (120px,
-  `logoBreath` keyframes), above the bar. The grid
-  uses `place-content: center` so the two stay together in the middle.
+  `logoBreath` keyframes), above the bar. The grid uses `place-content: center` so the two stay
+  together in the middle.
+- `maxMs` (`3000`): the safety net, an integer >= 500 (`SPLASH_MIN_MS`) or the build fails.
+  3000 because derived sites animate their logo in the splash (a drawn pencil, an animated mark)
+  and the breath cycle is 2.6 s: 1 s would cut them; a normal mobile hydration rarely takes
+  longer, and beyond about 3 s a screen without content reads as a broken page.
 
 The splash logo is animated by its keyframes on `.splash-logo` (`styles/ui/loader.css`), the same
 way the header logo and the loader are styled: never redraw the logo in CSS (a mask or `::before` duplicating the paths). The global
@@ -34,8 +59,22 @@ way the header logo and the loader are styled: never redraw the logo in CSS (a m
 included; an SMIL `<animate*>` in the drawing is NOT covered by it. The logo's SVG ids come from
 `useId` (`components/ui/Logo.tsx`), so splash and header never share a gradient/mask id. The root 404
 hides the splash by CSS (`body:has(.root-not-found)`), whatever it shows. Unit:
-`tests/unit/app-splash.test.tsx`; e2e (JS disabled = the pre-hydration paint):
-`tests/e2e/splash.spec.ts`.
+`tests/unit/app-splash.test.tsx`, `tests/unit/boot-script.test.ts`; e2e:
+`tests/e2e/splash.spec.ts` (no splash without JS, leaves on hydration, `js` survives client
+navigation), `tests/e2e/slow-js.spec.ts` (bundles held: content visible once `maxMs` passed),
+`tests/e2e/no-js.spec.ts` (every page readable and navigable without JS).
+
+### Navigation (no loading.tsx)
+
+There is NO `app/[locale]/loading.tsx`, and no `<Suspense>` may sit above a page that can call
+`notFound()`: a Suspense fallback starts streaming, which sends the `200` status before the page
+runs, and every 404 becomes a soft 404 (Next 16 docs: `loading.md` → Status codes). On the first
+load the splash covers the wait anyway. On a client navigation the current page stays on screen
+until the next one is ready, then appears whole; the only signal is ONE thin bar under the sticky
+header: `NavPending` (`components/ui/NavPending.tsx`, Next's `useLinkStatus`) sits inside the
+header and footer links and shows `.nav-pending.is-pending` (`styles/ui/loader.css`) after a 0.15 s
+delay, so a fast navigation never flashes it. No per-component loaders. A new link that should
+show it gets a `<NavPending />` child. e2e: `tests/e2e/splash.spec.ts` (RSC payload held).
 
 ## Detach-on-scroll video player
 
@@ -52,6 +91,14 @@ While pinned, `hooks/use-footer-clearance.ts` writes the visible footer height i
 variable `--footer-clearance` (scroll/resize, rAF-throttled, no React state) and the fixed
 player's `bottom` adds it, so the player rises above the footer and never hides its links
 (Manage cookies, GitHub). The detach sentinel is unaffected (no oscillation).
+**Loading** (`lib/video-embed.ts`, unit-tested): the player is mounted at once when it is on
+screen (>= 40%, playing, as before); otherwise it loads AHEAD, paused (`autoplay=0`), as soon as
+it is within about one screen of the viewport (`VIDEO_WARM_MARGIN`), but never before the page's
+`load` event plus an idle moment (then the YouTube origin is also preconnected): it is ready when
+the visitor reaches it, and it never takes bandwidth from the first paint (LCP). The autoplay is
+decided once at mount (the src never changes); visibility then drives play/pause, and the
+iframe's `load` repeats the current command (one sent before the player was ready is lost).
+e2e: `tests/e2e/hero-video.spec.ts`.
 A SHORT video (the `SEO_RESOURCES` video entry has `short: true`) adds `.seo-video-slot--short`:
 the placeholder takes the 9:16 ratio (a 16:9 placeholder under a portrait player made the
 content below jump by the height difference on pin) and the player is narrower in flow (200px)
@@ -64,6 +111,28 @@ returns to flow at its original slot and never re-pins on scroll; the flag survi
 navigation (provider stays mounted) and resets on full reload / F5 (new document ⇒ new store
 from the factory). No geometry changes on dismiss (placeholder == media height), so no jump and
 no oscillation.
+
+## Replacing the logo
+
+Axons's logo is ANIMATED. An agent that redraws the logo of a derived site must either keep it
+animated in the same spirit, or FIRST ask the user, in these words: "Le logo d'Axons est animé,
+voulez-vous aussi un logo animé ?". Never ship a static logo silently.
+
+What carries the animation today:
+
+- `components/ui/Logo.tsx`: the drawing (`logo__orbit`, `logo__axon`, `logo__pulse`, `logo__core`)
+  and the SMIL `<animateMotion>` that moves the pulse back and forth along the axon (every logo:
+  header, footer, loader, splash).
+- `styles/ui/logo.css`: the `logo__*` parts' look (strokes, glow); a CSS animation of a part
+  belongs here, on its `logo__*` class.
+- `styles/ui/loader.css`: the splash breath (`.splash-logo`, `logoBreath`), shown when
+  `SPLASH.logo` is on.
+
+Reduced motion must be respected, SMIL included. The global rule in `styles/a11y.css` only
+shortens CSS animations; it does NOT stop an SMIL `<animate*>`. A new animated logo therefore
+either uses CSS animations only, or also stops its SMIL when `prefers-reduced-motion: reduce`
+matches (e.g. render no `<animate*>` element, or pause the SVG's animations). Keep every SVG id
+built from `useId`.
 
 ## Container & rails discipline
 
@@ -180,6 +249,25 @@ and made the home page jump to the showcase on load (guarded in `site-config.spe
 `aria-hidden`, theme tokens, CSS float/twinkle disabled under `prefers-reduced-motion`), the
 404 code, a `notFound.text` line and a "back to home" button. Reuse `EmptyUniverse` for any
 "nothing here" state rather than drawing a new illustration.
+Status: every `notFound()` under `[locale]` (unknown path through the catch-all, unknown locale,
+unknown slug, out-of-range `/page/N`) answers a REAL `404` + `robots: noindex`, because nothing
+streams before the page (see _Pre-hydration splash → Navigation_: never add a `loading.tsx` or a
+`<Suspense>` above such a page). e2e: `tests/e2e/http-status.spec.ts`.
+Limit (Next 16, accepted by the user in 0.22.0): a `notFound()` thrown before streaming gets an
+EMPTY HTML shell (`<html id="__next_error__">`, title and `noindex` in the head): the not-found UI
+is in the RSC payload and the browser renders it. A visitor WITHOUT JavaScript gets the 404 status
+and the title, not the page body; crawlers get what matters (404 + noindex). Why: the not-found UI
+is shown by a CLASS error boundary (`next/dist/client/components/http-access-fallback/
+error-boundary.js`, `getDerivedStateFromError`), and React's server renderer never uses error
+boundaries: an error with no `<Suspense>` above it fails the shell (`fatalError` in
+`next/dist/compiled/react-dom/cjs/react-dom-server.node.production.js`), and Next then sends its
+error shell with the 404 status (`next/dist/server/app-render/app-render.js`, `getErrorRSCPayload`).
+With a `<Suspense>` above (the former `loading.tsx`) the page area is client-rendered as well
+(`<!--$!-->`), with a 200: the 404 body was never server HTML. Every 404 goes this way, the root
+one included: `[locale]` matches any first segment (even `/file.xyz`, which the middleware skips),
+its layout calls `notFound()` and `app/not-found.tsx` renders in the browser. Since that shell has
+no root layout, the head boot script never runs there: `SplashLoader` also adds `js` on mount, so
+the JS-only controls show on such a page. `tests/e2e/no-js.spec.ts` pins the no-JS 404 contract.
 `components/ui/Terminal.tsx`: plain-text lines (never innerHTML) in a `role="log"` live region;
 `live={false}` (static content: a sample, a listing) renders a named `role="region"` with no
 `aria-live`, so nothing is announced.

@@ -5,6 +5,8 @@ import Link from "next/link";
 // segment, which the middleware matcher skips). It renders inside the root layout WITHOUT the
 // [locale] providers, so there are no messages: a language-neutral page, and the splash is
 // hidden by CSS (`body:has(.root-not-found) #app-splash`), never removed from the DOM.
+// Like every notFound() 404 it is drawn by the browser (real 404 status, empty server HTML without
+// JS): docs/seo-layout.md → Empty state / 404.
 export default function RootNotFound() {
     return (
         <main className="root-not-found not-found">

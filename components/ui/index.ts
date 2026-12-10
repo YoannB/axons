@@ -22,6 +22,7 @@ export { LanguageSwitcher } from "./LanguageSwitcher";
 export { LimitBadge } from "./LimitBadge";
 export { Loader, SplashLoader } from "./Loader";
 export { Logo } from "./Logo";
+export { NavPending } from "./NavPending";
 export { ResetLimiterButton } from "./ResetLimiterButton";
 export { ScrollCue } from "./ScrollCue";
 export { Section } from "./Section";

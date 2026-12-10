@@ -65,9 +65,8 @@ test.describe("Articles pagination", () => {
     for (const n of ["3", "0", "02", "abc"]) {
         test(`page "${n}" is the 404 page, not indexable`, async ({ page }) => {
             const res = await page.goto(PAGE_2.replace(/2$/, n));
-            // Soft 404 (HTTP 200 + noindex), like every notFound() under [locale]: loading.tsx starts
-            // streaming first. Recorded so a change of that behaviour is visible in the report.
-            test.info().annotations.push({ type: "status", description: String(res?.status()) });
+            // A REAL 404 (nothing streams before the page under [locale]), still noindex.
+            expect(res?.status()).toBe(404);
             await expect(page.getByRole("heading", { level: 1, name: "404" })).toBeVisible();
             await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
         });
@@ -124,12 +123,24 @@ test.describe("Articles pagination", () => {
         const context = await browser.newContext({ javaScriptEnabled: false });
         const page = await context.newPage();
         await page.goto(LIST);
-        // Keyboard activation: the pre-hydration splash may stay over the page without JS.
-        await more(page).focus();
-        await page.keyboard.press("Enter");
+        // No splash without JS: the link is clickable at once.
+        await more(page).click();
         await expect(page).toHaveURL(new RegExp(`${PAGE_2}$`));
         await expect(titles(page)).toHaveText([OLDER]);
         await context.close();
+    });
+
+    test("the cards carry no MUI/Emotion class (load more copies no style)", async ({ page }) => {
+        // "Load more" appends the next page's card HTML as is: a MUI part there would need Emotion
+        // CSS the current page may not have. Cards are plain global CSS (docs/articles.md → Pagination).
+        for (const url of [LIST, PAGE_2]) {
+            await page.goto(url);
+            const classes = await page
+                .locator("[data-feed-items] [class]")
+                .evaluateAll((nodes) => nodes.flatMap((n) => [...n.classList]));
+            expect(classes.length).toBeGreaterThan(0);
+            expect(classes.filter((c) => /^(css-|Mui|mui-)/.test(c))).toEqual([]);
+        }
     });
 
     test("the home has no pager (its block is not paginated)", async ({ page }) => {

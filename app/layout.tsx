@@ -1,17 +1,16 @@
 import { AppSplash } from "@/components/ui/AppSplash";
+import { InlineScript } from "@/components/ui/InlineScript";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL, SPLASH } from "@/constants/site";
 import { LOCALES } from "@/i18n/locales";
 import { buildBootScript } from "@/lib/boot-script";
 import { getLocale } from "next-intl/server";
-import Script from "next/script";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-// REAL root layout: this is the only place where next/script can hoist a
-// strategy="beforeInteractive" script into the HTML shell, outside the hydratable React tree.
-// The <html> used to live in app/[locale]/layout.tsx (a segment layout): Next did not
-// hoist the script, it stayed in the tree -> "Encountered a script tag while rendering
-// React component" warning. The localized lang is kept via getLocale().
+// REAL root layout: owns <html>/<body> and the boot script, an INLINE <script> in <head>
+// (components/ui/InlineScript.tsx) that the browser runs while parsing, before the first paint and
+// before any bundle (next/script beforeInteractive only runs once the Next runtime has loaded;
+// docs/architecture.md → Boot-script placement). The localized lang is kept via getLocale().
 export const metadata = {
     metadataBase: new URL(SITE_URL),
     title: {
@@ -22,10 +21,11 @@ export const metadata = {
     openGraph: { siteName: SITE_NAME, type: "website", url: SITE_URL },
 };
 
-// Anti-flash boot: sets data-theme + has-consent + lang BEFORE hydration (lib/boot-script.ts).
+// Anti-flash boot: sets js + data-theme + has-consent + lang BEFORE hydration and arms the splash
+// safety net (lib/boot-script.ts).
 // The root does not receive params.locale: every SERVED locale is recognized from the pathname
 // (the list is serialized from i18n/locales.ts at build time).
-const bootScript = buildBootScript(LOCALES);
+const bootScript = buildBootScript(LOCALES, SPLASH);
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
     // getLocale() reads the locale resolved from the request context (set by middleware.ts / next-intl),
@@ -35,17 +35,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     return (
         <html lang={locale} data-theme="dark" suppressHydrationWarning>
             <head>
-                <Script
-                    id="boot-script"
-                    strategy="beforeInteractive"
-                    dangerouslySetInnerHTML={{ __html: bootScript }}
-                />
+                <InlineScript id="boot-script" html={bootScript} />
             </head>
             <body>
-                {/* Pre-hydration splash: server node, hidden (never removed) by SplashLoader,
-            which lives under the providers in app/[locale]/layout.tsx (same document).
-            Its content (logo, bar): SPLASH in constants/site.ts. */}
-                <AppSplash {...SPLASH} />
+                {/* Pre-hydration splash: server node, shown only when JS runs (`js` class from the boot
+            script), hidden (never removed) by SplashLoader on hydration, which lives under the
+            providers in app/[locale]/layout.tsx (same document), or by the boot script's SPLASH.maxMs
+            timer. Its content and switch: SPLASH in constants/site.ts. */}
+                {SPLASH.enabled ? <AppSplash logo={SPLASH.logo} bar={SPLASH.bar} /> : null}
                 {children}
             </body>
         </html>

@@ -297,19 +297,19 @@ A site that already imported the Axons tags un-namespaced can clean up locally: 
 
 ### 2. Rewrite the identity files
 
-| File                                                                                                | What to rewrite                                                                                                                                            |
-| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `constants/site.ts`                                                                                 | name, default title/description, GitHub URL, chrome switches, MUI `PALETTE`, `NAV`, collections, comments, `SPLASH`, `OG_PAGES`, SEO resources, hero video |
-| `messages/<locale>.json` (every supported locale)                                                   | all the copy: home, nav labels, metadata (`meta.home`), FAQ, legal pages                                                                                   |
-| `i18n/pathnames.ts`                                                                                 | the site's own localized routes (next to the existing ones)                                                                                                |
-| `components/home/Home.tsx` and `components/home/*`                                                  | the home body and its sections                                                                                                                             |
-| `components/ui/Logo.tsx`                                                                            | the logo drawing (keep every SVG id built from `useId`)                                                                                                    |
-| `styles/tokens.css`                                                                                 | colour tokens (`--accent-1`, `--bg-0`, `--btn-fg`, `--scrollbar-*`…), in step with `PALETTE`                                                               |
-| `app/icon.svg`                                                                                      | the favicon (also the logo of the social images)                                                                                                           |
-| `components/og/OgImage.tsx`                                                                         | the social image drawing and its colours (`OG_THEME`)                                                                                                      |
-| `lib/storage.ts`                                                                                    | only to add the site's own localStorage keys                                                                                                               |
-| `capabilities/agents/`, `capabilities/skills/`                                                      | the demo `hello` agent and any skill                                                                                                                       |
-| `README.md`, `package.json` (`name`, `author`, `version`), `LICENSE`, the first line of `AGENTS.md` | the project's own description, metadata and license                                                                                                        |
+| File                                                                                                | What to rewrite                                                                                                                                                 |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `constants/site.ts`                                                                                 | name, default title/description, GitHub URL, chrome switches, MUI `PALETTE`, `NAV`, collections, comments, `SPLASH`, `OG_PAGES`, SEO resources, hero video      |
+| `messages/<locale>.json` (every supported locale)                                                   | all the copy: home, nav labels, metadata (`meta.home`), FAQ, legal pages                                                                                        |
+| `i18n/pathnames.ts`                                                                                 | the site's own localized routes (next to the existing ones)                                                                                                     |
+| `components/home/Home.tsx` and `components/home/*`                                                  | the home body and its sections                                                                                                                                  |
+| `components/ui/Logo.tsx`                                                                            | the logo drawing (keep every SVG id built from `useId`; it is animated: keep it animated or decide it with the user, `docs/seo-layout.md` → Replacing the logo) |
+| `styles/tokens.css`                                                                                 | colour tokens (`--accent-1`, `--bg-0`, `--btn-fg`, `--scrollbar-*`…), in step with `PALETTE`                                                                    |
+| `app/icon.svg`                                                                                      | the favicon (also the logo of the social images)                                                                                                                |
+| `components/og/OgImage.tsx`                                                                         | the social image drawing and its colours (`OG_THEME`)                                                                                                           |
+| `lib/storage.ts`                                                                                    | only to add the site's own localStorage keys                                                                                                                    |
+| `capabilities/agents/`, `capabilities/skills/`                                                      | the demo `hello` agent and any skill                                                                                                                            |
+| `README.md`, `package.json` (`name`, `author`, `version`), `LICENSE`, the first line of `AGENTS.md` | the project's own description, metadata and license                                                                                                             |
 
 ### 3. Delete the Axons demo
 
@@ -801,6 +801,10 @@ npm run test:e2e
 ```
 
 Playwright validates real user journeys with mocked `/api/*` routes where appropriate.
+Visitor-level specs also cover a visitor without JavaScript (`no-js.spec.ts`: every page readable,
+links working, no splash), slow JavaScript (`slow-js.spec.ts`: the splash leaves at
+`SPLASH.maxMs`), and the HTTP status a crawler gets (`http-status.spec.ts`: real 404s, the
+`/page/1` 308).
 
 ### Storybook
 

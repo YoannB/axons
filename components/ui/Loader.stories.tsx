@@ -190,3 +190,20 @@ export const SplashWithLogo: Story = {
 export const SplashBarOnly: Story = {
     render: () => <AppSplash logo={false} bar />,
 };
+
+/** Client navigation feedback (NavPending): the thin bar shown while a header/footer link's navigation
+ *  is pending. Rebuilt here in its two states (useLinkStatus needs a real Next router). */
+export const NavigationPending: Story = {
+    render: () => (
+        <header className="site-header" style={{ height: 64 }}>
+            <span aria-hidden="true" className="nav-pending is-pending" />
+        </header>
+    ),
+    parameters: {
+        docs: {
+            description: {
+                story: "`NavPending` sits inside the header/footer links: while that link's navigation is pending (`useLinkStatus`), `.nav-pending.is-pending` shows ONE thin bar under the sticky header (the loader bar's gradient, full width, after a 0.15 s delay so a fast navigation never flashes it). Pages under [locale] have no loading.tsx (it would turn every 404 into a 200): the current page stays until the next one is ready, and this bar is the only loading signal.",
+            },
+        },
+    },
+};

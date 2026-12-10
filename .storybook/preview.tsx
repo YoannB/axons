@@ -2,6 +2,7 @@ import type { Preview } from "@storybook/react";
 import { useEffect } from "react";
 import "../app/globals.css";
 import { StorybookProviders } from "../components/ui/material/StorybookProviders";
+import { JS_CLASS } from "../lib/boot-script";
 
 /**
  * Parity with the application: the theme lives on documentElement
@@ -15,6 +16,11 @@ import { StorybookProviders } from "../components/ui/material/StorybookProviders
  * the Effects discipline, no cleanup needed (idempotent, rewritten on every
  * globals.theme change).
  */
+// The app's boot script marks <html> with `js` before the first paint (lib/boot-script.ts): the
+// splash and the JS-only controls (theme toggle, language menu…) are shown only under it. Storybook
+// always runs JS: same class, so the stories render what a JS visitor sees.
+document.documentElement.classList.add(JS_CLASS);
+
 function ThemedCanvas({ theme, children }: { theme: "dark" | "light"; children: React.ReactNode }) {
     useEffect(() => {
         document.documentElement.setAttribute("data-theme", theme);
