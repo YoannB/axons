@@ -14,7 +14,8 @@ const intl = createMiddleware(routing);
 const PAGE_SEGMENTS = pageSegments(PATHNAMES);
 
 // A listing's "/page/1" is its page 1: a REAL 308 to the listing, answered here because a
-// redirect() in the page would run after streaming started (client-side redirect, HTTP 200).
+// redirect() in the page would only run once the page renders (and would degrade to a client-side
+// redirect, HTTP 200, the day a loading.tsx or a Suspense boundary streams first).
 // docs/articles.md → Pagination.
 export default function middleware(request: NextRequest) {
     const target = firstPageRedirect(request.nextUrl.pathname, PAGE_SEGMENTS);

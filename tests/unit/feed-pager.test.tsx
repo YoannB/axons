@@ -2,9 +2,6 @@
 // the NEXT page's cards (its own HTML, fetch mocked here), replaces the URL, focuses the first new
 // card and announces it; anything else falls back to a normal navigation. Real React root in jsdom.
 import { FeedPager, type FeedPagerProps } from "@/components/content/FeedPager";
-import { FEED_STYLE_ATTR } from "@/lib/feed-fragment";
-import createCache from "@emotion/cache";
-import { CacheProvider } from "@emotion/react";
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -17,7 +14,7 @@ vi.mock("@/lib/feed-fragment", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@/lib/feed-fragment")>()),
     navigateTo: nav.navigateTo,
 }));
-// The components/ui barrel (the badge Chip) reaches next-intl navigation, not resolvable here.
+// next-intl navigation is not resolvable under Vitest: stubbed in case a card part reaches it.
 vi.mock("@/i18n/routing", () => ({
     Link: ({ children }: { children: ReactNode }) => children,
     usePathname: () => "/",
@@ -105,7 +102,6 @@ afterEach(() => {
     fetchMock.mockReset();
     nav.navigateTo.mockReset();
     vi.unstubAllGlobals();
-    document.head.querySelectorAll(`style[${FEED_STYLE_ATTR}]`).forEach((s) => s.parentNode?.removeChild(s));
 });
 
 describe("FeedPager — server markup (no JS)", () => {
@@ -207,54 +203,27 @@ describe("FeedPager — load more", () => {
     });
 });
 
-describe("FeedPager — MUI parts only page 2 has", () => {
-    // Page 2 carries a "New" badge (the real neutral Chip, MUI + emotion) that page 1 has not: its
-    // CSS exists only in page 2's HTML (<style data-emotion="mui …">, as AppRouterCacheProvider
-    // writes it). Once appended, the Chip's class must have a rule in the document.
-    async function newBadgeCard() {
+describe("FeedPager — a card with a status badge", () => {
+    // The badge is plain global CSS (EntryBadges, .entry-badge): appended as is, it needs no style
+    // from the fetched page (no MUI/Emotion class, nothing copied into <head>).
+    it("appends the badge as plain markup, styled by the page's own CSS", async () => {
         const { EntryBadges } = await import("@/components/content/EntryBadges");
-        const holder = document.createElement("div");
-        const cache = createCache({ key: "mui", container: holder });
-        const host = document.createElement("div");
-        const r = createRoot(host);
-        act(() =>
-            r.render(
-                <CacheProvider value={cache}>
-                    <article className="article-teaser">
-                        <h2>
-                            <a href="#nouveau">Nouveau</a>
-                        </h2>
-                        <EntryBadges badges={[{ kind: "new", label: "Nouveau" }]} />
-                    </article>
-                </CacheProvider>,
-            ),
+        const markup = renderToStaticMarkup(
+            <article className="article-teaser">
+                <h2>
+                    <a href="#nouveau">Nouveau</a>
+                </h2>
+                <EntryBadges badges={[{ kind: "new", label: "Nouveau" }]} />
+            </article>,
         );
-        const markup = host.innerHTML;
-        act(() => r.unmount());
-        const names = Object.keys(cache.inserted).join(" ");
-        const css = [...holder.querySelectorAll("style")].map((s) => s.textContent).join("");
-        return { markup, style: `<style data-emotion="mui ${names}">${css}</style>` };
-    }
+        expect(markup).not.toMatch(/\b(css-|Mui)/);
+        const styles = document.head.querySelectorAll("style").length;
 
-    const chipRules = (className: string) =>
-        [...document.styleSheets].flatMap((sheet) =>
-            [...sheet.cssRules].filter((rule) => (rule as CSSStyleRule).selectorText?.includes(`.${className}`)),
-        );
-
-    it("copies the badge Chip's emotion styles into the page, so the appended badge is styled", async () => {
-        const { markup, style } = await newBadgeCard();
-        // The emotion class of the Chip root ("mui-<hash>-MuiChip-root").
-        const className = /\b(mui-[a-z0-9]+-MuiChip-root)\b/.exec(markup)?.[1];
-        expect(className, markup).toBeTruthy();
-        // Page 1 has no rule for it.
-        expect(chipRules(className!)).toHaveLength(0);
-
-        fetchMock.mockReturnValueOnce(respond(listingHtml(2, 3, markup, style)));
+        fetchMock.mockReturnValueOnce(respond(listingHtml(2, 3, markup)));
         render(PAGE_1);
         await click(more()!);
 
-        expect(chunks()[0].querySelector(".MuiChip-root")?.textContent).toBe("Nouveau");
-        expect(document.head.querySelectorAll(`style[${FEED_STYLE_ATTR}]`)).toHaveLength(1);
-        expect(chipRules(className!).length).toBeGreaterThan(0);
+        expect(chunks()[0].querySelector(".entry-badge.entry-badge--new")?.textContent).toBe("Nouveau");
+        expect(document.head.querySelectorAll("style")).toHaveLength(styles);
     });
 });

@@ -108,11 +108,11 @@ shows every entry on one page, as before 0.21.0.
     > = 2 and <= the page count); anything else (`0`, `02`, `abc`, past the last page) hits `notFound()`.
 - **`/page/1`** is a REAL 308 to the listing, answered by `middleware.ts` (`firstPageRedirect`: a
   path ending with `/<page segment>/1`, segments read from `PATHNAMES`). A `redirect()` in the page
-  would run after streaming started and degrade to a client-side redirect with HTTP 200.
-- **Status of an out-of-range page**: a SOFT 404 (HTTP 200 + `robots: noindex` + the 404 page),
-  for the same reason as unknown slugs (_Runtime & deploy_): `app/[locale]/loading.tsx` starts
-  streaming before the page calls `notFound()`. `tests/e2e/articles-pagination.spec.ts` records the
-  status it sees.
+  would run inside the page render, and the middleware answers before any rendering.
+- **Status of an out-of-range page**: a REAL 404 (+ `robots: noindex` + the 404 page), like unknown
+  slugs (_Runtime & deploy_): nothing streams before the page under `[locale]` (no `loading.tsx`;
+  docs/seo-layout.md → Pre-hydration splash → Navigation). `tests/e2e/articles-pagination.spec.ts`
+  and `tests/e2e/http-status.spec.ts` check it.
 - **Page size**: `pageSize` in `COLLECTION_DEFAULTS` (`DEFAULT_PAGE_SIZE` = 10: a one-column feed,
   a light page, the usual blog convention), overridable per collection in `COLLECTIONS`. Integer >= 1,
   else the build fails. A collection that fits in one page renders exactly as before: no pager, no
@@ -142,9 +142,12 @@ shows every entry on one page, as before 0.21.0.
 - **Card-agnostic**: the pager only reads `[data-feed-items]`'s children, so a site that renders its
   own cards keeps the behaviour. Appended cards are not hydrated: keep them plain links (a click is a
   full navigation).
-- **MUI parts absent from the current page** (e.g. the Chip of a New badge only page 2 has): their
-  emotion CSS exists only in the fetched page (`<style data-emotion="mui …">`); `adoptMissingStyles`
-  copies the missing ones into `<head>` (additions only). Proven by `tests/unit/feed-pager.test.tsx`.
+- **No MUI in the cards** (since 0.22.0): the appended cards are the next page's HTML, so they must
+  only use global CSS, which every page already has. A MUI part would bring Emotion CSS that only
+  the fetched page carries (the New badge used to be a MUI Chip, only on some pages). The status
+  badges are plain `.entry-badge` spans (`EntryBadges`, `styles/articles.css`). Guarded by
+  `tests/e2e/articles-pagination.spec.ts` (no `css-*` / `Mui*` class under `[data-feed-items]`) and
+  `tests/unit/entry-badges.test.tsx`. A site with its own cards keeps them MUI-free too.
 - **Language switch**: on a page route the switcher keeps the number of the CURRENT URL
   (`lib/locale-switch.ts`, param `[n]`), which is right after a load more too.
 - **Tests only: `COLLECTION_PAGE_SIZE`** (server env, `lib/env-server.ts`) replaces the page size of
@@ -338,9 +341,9 @@ that literal form, never build the content root from a variable.
 
 Collection entry routes have NO `generateStaticParams`, on purpose: nothing under `[locale]` is
 prerendered anyway, and when a served locale had no entry at all Next classified the route as
-SSG, so every entry page failed in production (500, `DYNAMIC_SERVER_USAGE`). Do not add it back. An unknown slug renders the 404 page as a SOFT 404 (HTTP 200 +
-`robots: noindex`): `app/[locale]/loading.tsx` starts streaming before `notFound()` runs, the
-same as every other page under `[locale]`.
+SSG, so every entry page failed in production (500, `DYNAMIC_SERVER_USAGE`). Do not add it back. An unknown slug renders the 404 page with a REAL 404 status
+(+ `robots: noindex`): nothing streams before the page under `[locale]` (no `loading.tsx`, no
+`<Suspense>` above a page; docs/seo-layout.md → Pre-hydration splash → Navigation).
 
 ## Turning the section off
 

@@ -62,3 +62,7 @@
         text-align: left;
     }
 }
+/* "Manage cookies" needs JavaScript; without it no tracker runs, so there is nothing to manage. */
+html:not(.js) .site-footer__link-btn {
+    display: none;
+}

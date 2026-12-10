@@ -151,8 +151,8 @@ export function collectionListing(id: string) {
 // The listing's page route ("/<listing>/page/[n]", N >= 2). Rendered on demand like the listing (no
 // generateStaticParams: the "New" badges are computed per request). A non-canonical number ("0",
 // "02", "abc"), "1" (middleware.ts answers it with a 308) or a page past the last one hits
-// notFound(): a SOFT 404 (HTTP 200 + noindex), like every notFound() under [locale] (loading.tsx
-// streams first). docs/articles.md → Pagination.
+// notFound(): a REAL 404 (+ noindex), like every notFound() under [locale]: nothing streams before
+// the page (no loading.tsx, no Suspense above it). docs/articles.md → Pagination.
 export function collectionListingPage(id: string) {
     const { metadata, render } = listing(getCollection(id));
     async function pageOf(params: PageParams) {
@@ -231,7 +231,7 @@ export function collectionEntry(id: string) {
                     body={
                         <>
                             <article className="article">
-                                {/* A div, not a <p>: the Chip renders a <div>. */}
+                                {/* The meta row: date + status badges (plain spans, EntryBadges). */}
                                 <div className="article__meta muted">
                                     <time dateTime={article.date}>{t("publishedOn", { date: published })}</time>
                                     <EntryBadges badges={badges} />

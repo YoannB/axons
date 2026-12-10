@@ -22,10 +22,11 @@ export const metadata = {
     openGraph: { siteName: SITE_NAME, type: "website", url: SITE_URL },
 };
 
-// Anti-flash boot: sets data-theme + has-consent + lang BEFORE hydration (lib/boot-script.ts).
+// Anti-flash boot: sets js + data-theme + has-consent + lang BEFORE hydration and arms the splash
+// safety net (lib/boot-script.ts).
 // The root does not receive params.locale: every SERVED locale is recognized from the pathname
 // (the list is serialized from i18n/locales.ts at build time).
-const bootScript = buildBootScript(LOCALES);
+const bootScript = buildBootScript(LOCALES, SPLASH);
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
     // getLocale() reads the locale resolved from the request context (set by middleware.ts / next-intl),
@@ -42,10 +43,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 />
             </head>
             <body>
-                {/* Pre-hydration splash: server node, hidden (never removed) by SplashLoader,
-            which lives under the providers in app/[locale]/layout.tsx (same document).
-            Its content (logo, bar): SPLASH in constants/site.ts. */}
-                <AppSplash logo={SPLASH.logo} bar={SPLASH.bar} />
+                {/* Pre-hydration splash: server node, shown only when JS runs (`js` class from the boot
+            script), hidden (never removed) by SplashLoader on hydration, which lives under the
+            providers in app/[locale]/layout.tsx (same document), or by the boot script's SPLASH.maxMs
+            timer. Its content and switch: SPLASH in constants/site.ts. */}
+                {SPLASH.enabled ? <AppSplash logo={SPLASH.logo} bar={SPLASH.bar} /> : null}
                 {children}
             </body>
         </html>

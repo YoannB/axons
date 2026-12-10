@@ -110,3 +110,7 @@
         justify-content: flex-start;
     }
 }
+/* The AI demo needs JavaScript (fetch to /api/run): not offered without it. */
+html:not(.js) .sg-ai {
+    display: none;
+}

@@ -24,37 +24,42 @@ import into a single CSS bundle, so there is no extra request.
 
 Load only the file(s) for the selector you touch. Selector prefixes are BEM blocks.
 
-| File (`styles/…`)          | Owns                                                                                                                                                     |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tokens.css`               | `:root` design tokens (dark default, incl. `--code-*`, `--btn-fg` label, `--scrollbar-*`) and the `[data-theme="light"]` overrides                       |
-| `scrollbars.css`           | themed scrollbars on every element, desktop only (standard + `::-webkit-scrollbar*` fallback): see _Scrollbars_                                          |
-| `base.css`                 | reset, `html`/`body` (incl. `overflow-x: clip`), sticky-footer skeleton, `.prose`, `.muted`                                                              |
-| `layout/containers.css`    | `.container` chain, `.page-shell` + rails, `.section`, `.card`, and the max-width/padding of page blocks (`.hero`, `.showcase`, `.faq`, …)               |
-| `layout/ad-slots.css`      | `.ad-slot`                                                                                                                                               |
-| `layout/header.css`        | `.site-header`, `.site-nav`, `.brand`, `.brand-tagline`, `.menu-toggle`, `.gh-link` + the mobile squeeze (also hides/compacts limit badge, lang, toggle) |
-| `layout/footer.css`        | `.site-footer`                                                                                                                                           |
-| `home/hero.css`            | `.hero`, `.pill`, `.scroll-cue`                                                                                                                          |
-| `home/roulette.css`        | `.roulette` (rotating hero word)                                                                                                                         |
-| `home/showcase.css`        | `.showcase`, `.sg-*` generator mock, `.fld`, `.term-demo`                                                                                                |
-| `ui/gauge.css`             | `.gauge`                                                                                                                                                 |
-| `ui/icons.css`             | `.ui-icon` draw/ghost/dot, `drawPing` hover on tech icons and `.feature-strip__ico`                                                                      |
-| `ui/logo.css`              | `.logo`                                                                                                                                                  |
-| `ui/loader.css`            | `.loader`, `.splash-logo`, the `#app-splash` / `body` splash rules                                                                                       |
-| `ui/language-switcher.css` | `.lang`                                                                                                                                                  |
-| `ui/theme-toggle.css`      | `.theme-toggle`                                                                                                                                          |
-| `ui/limit-badge.css`       | `.limit-badge`                                                                                                                                           |
-| `home/seo-resources.css`   | `.seo` block: detach-on-scroll video (`.seo-video*`, `.seo-sentinel`, `.video-embed`) and the resource cards (`.article-card`, `.dur`)                   |
-| `home/value-props.css`     | `.valueprops`                                                                                                                                            |
-| `home/feature-strip.css`   | `.feature-strip` fixed-tier grid                                                                                                                         |
-| `home/faq.css`             | `.faq`                                                                                                                                                   |
-| `pages/cookie-banner.css`  | `.cookie-banner`                                                                                                                                         |
-| `pages/static.css`         | `.static-page` (legal, privacy, cookies, sitemap)                                                                                                        |
-| `pages/not-found.css`      | `.not-found`, `.empty-universe` (404)                                                                                                                    |
-| `articles.css`             | `.article`, `.article-body` (incl. `hljs-*` code tokens), `.article-feed`, `.article-teaser`, `.latest-articles`, `.entry-comments`, `.feed-pager`       |
-| `a11y.css`                 | `:focus-visible`, the skip link (`.skip-link`, `main[tabindex="-1"]`), the global `prefers-reduced-motion` kill-switch, `.bc-link`, `.toast-region`      |
-| `text-tools.css`           | `.diff*`, `.diff-legend`, `.editor-pair`, `.ai-notice`, `.choice-chips`                                                                                  |
-| `ui/tabs.css`              | `.tabs`                                                                                                                                                  |
-| `ui/terminal.css`          | `.terminal`                                                                                                                                              |
+| File (`styles/…`)          | Owns                                                                                                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tokens.css`               | `:root` design tokens (dark default, incl. `--code-*`, `--btn-fg` label, `--scrollbar-*`) and the `[data-theme="light"]` overrides                                 |
+| `scrollbars.css`           | themed scrollbars on every element, desktop only (standard + `::-webkit-scrollbar*` fallback): see _Scrollbars_                                                    |
+| `base.css`                 | reset, `html`/`body` (incl. `overflow-x: clip`), sticky-footer skeleton, `.prose`, `.muted`                                                                        |
+| `layout/containers.css`    | `.container` chain, `.page-shell` + rails, `.section`, `.card`, and the max-width/padding of page blocks (`.hero`, `.showcase`, `.faq`, …)                         |
+| `layout/ad-slots.css`      | `.ad-slot`                                                                                                                                                         |
+| `layout/header.css`        | `.site-header`, `.site-nav`, `.brand`, `.brand-tagline`, `.menu-toggle`, `.gh-link` + the mobile squeeze (also hides/compacts limit badge, lang, toggle)           |
+| `layout/footer.css`        | `.site-footer`                                                                                                                                                     |
+| `home/hero.css`            | `.hero`, `.pill`, `.scroll-cue`                                                                                                                                    |
+| `home/roulette.css`        | `.roulette` (rotating hero word)                                                                                                                                   |
+| `home/showcase.css`        | `.showcase`, `.sg-*` generator mock, `.fld`, `.term-demo`                                                                                                          |
+| `ui/gauge.css`             | `.gauge`                                                                                                                                                           |
+| `ui/icons.css`             | `.ui-icon` draw/ghost/dot, `drawPing` hover on tech icons and `.feature-strip__ico`                                                                                |
+| `ui/logo.css`              | `.logo`                                                                                                                                                            |
+| `ui/loader.css`            | `.loader`, `.splash-logo`, the `#app-splash` / `body` splash rules (`html.js`, `html.splash-timeout`), `.nav-pending` (client navigation bar)                      |
+| `ui/language-switcher.css` | `.lang`                                                                                                                                                            |
+| `ui/theme-toggle.css`      | `.theme-toggle`                                                                                                                                                    |
+| `ui/limit-badge.css`       | `.limit-badge`                                                                                                                                                     |
+| `home/seo-resources.css`   | `.seo` block: detach-on-scroll video (`.seo-video*`, `.seo-sentinel`, `.video-embed`) and the resource cards (`.article-card`, `.dur`)                             |
+| `home/value-props.css`     | `.valueprops`                                                                                                                                                      |
+| `home/feature-strip.css`   | `.feature-strip` fixed-tier grid                                                                                                                                   |
+| `home/faq.css`             | `.faq`                                                                                                                                                             |
+| `pages/cookie-banner.css`  | `.cookie-banner`                                                                                                                                                   |
+| `pages/static.css`         | `.static-page` (legal, privacy, cookies, sitemap)                                                                                                                  |
+| `pages/not-found.css`      | `.not-found`, `.empty-universe` (404)                                                                                                                              |
+| `articles.css`             | `.article`, `.article-body` (incl. `hljs-*` code tokens), `.article-feed`, `.article-teaser`, `.latest-articles`, `.entry-comments`, `.feed-pager`, `.entry-badge` |
+| `a11y.css`                 | `:focus-visible`, the skip link (`.skip-link`, `main[tabindex="-1"]`), the global `prefers-reduced-motion` kill-switch, `.bc-link`, `.toast-region`                |
+| `text-tools.css`           | `.diff*`, `.diff-legend`, `.editor-pair`, `.ai-notice`, `.choice-chips`                                                                                            |
+| `ui/tabs.css`              | `.tabs`                                                                                                                                                            |
+| `ui/terminal.css`          | `.terminal`                                                                                                                                                        |
+
+Without JavaScript (no `js` class on `<html>`, set by the boot script), a control that cannot act
+is hidden by an `html:not(.js) .<block>` rule in the file that owns the block (theme toggle,
+language menu, burger, cookie banner, "Manage cookies", AI demo; docs/seo-layout.md →
+Pre-hydration splash).
 
 A block can have rules in more than one file (layout constraints in `containers.css`, mobile
 squeeze in `header.css`, hover pings in `icons.css`): before changing a selector, search it

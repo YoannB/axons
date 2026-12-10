@@ -1,6 +1,5 @@
 "use client";
 import {
-    adoptMissingStyles,
     FEED_ANNOUNCE_ATTR,
     FEED_NEXT_ATTR,
     FEED_PAGE_ATTR,
@@ -51,7 +50,8 @@ const FIRST_LINK = "a[href]:not([tabindex='-1'])";
 //
 // The appended cards are server HTML rendered through dangerouslySetInnerHTML into nodes this
 // component owns: no React-owned node is ever mutated. They are not hydrated: cards are plain
-// links (a click is a full navigation).
+// links (a click is a full navigation). They carry NO MUI part (plain global CSS only): their
+// styles are already in every page, nothing has to be copied from the fetched one.
 export function FeedPager({ page, newerHref, olderHref, labels }: FeedPagerProps) {
     const [chunks, setChunks] = useState<Chunk[]>([]);
     const [next, setNext] = useState(olderHref);
@@ -74,8 +74,6 @@ export function FeedPager({ page, newerHref, olderHref, labels }: FeedPagerProps
             const fragment = doc ? readFeedFragment(doc) : null;
             // Not a listing page (an error, the 404 page…): let the browser show it.
             if (!doc || !fragment) throw new Error("not a listing page");
-            // MUI parts (e.g. a "New" badge Chip) whose CSS the current page never needed.
-            adoptMissingStyles(doc, document);
             focusChunk.current = href;
             setChunks((list) => [...list, { href, html: fragment.html }]);
             setNext(fragment.next);
