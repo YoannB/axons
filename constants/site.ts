@@ -19,6 +19,7 @@ import { resolveTimeZone } from "../lib/day";
 import { isAiEnabled, isConsentRequired } from "../lib/flags";
 import { buildOgPages } from "../lib/og/model";
 import { normalizeSiteUrl } from "../lib/site-url";
+import { validateSplash, type SplashConfig } from "../lib/splash";
 
 // RELATIVE imports only (never `@/`): next.config.ts imports this file, and the config loader
 // does not resolve `@/` aliases in the files it imports.
@@ -65,11 +66,14 @@ export const PALETTE: { readonly dark: PaletteMode; readonly light: PaletteMode 
 };
 
 /**
- * What the pre-hydration splash (`#app-splash`, rendered by app/layout.tsx) shows: `logo` = the
- * logo (class `.splash-logo`, animated by CSS) above the bar; `bar` = the animated progress bar
- * (docs/seo-layout.md → Pre-hydration splash).
+ * The pre-hydration splash (`#app-splash`, rendered by app/layout.tsx; docs/seo-layout.md →
+ * Pre-hydration splash). It shows ONLY when JavaScript runs and leaves on hydration.
+ * `enabled: false` = no splash. `logo` = the logo (class `.splash-logo`, animated by CSS) above the
+ * bar; `bar` = the animated progress bar. `maxMs` = safety net: it fades out after that delay even
+ * if hydration has not happened (slow JS). 3000: lets a logo animation finish (the breath cycle is
+ * 2.6 s; derived sites draw theirs) and rarely cuts a normal mobile hydration short.
  */
-export const SPLASH: { readonly logo: boolean; readonly bar: boolean } = { logo: false, bar: true };
+export const SPLASH: SplashConfig = validateSplash({ enabled: true, logo: false, bar: true, maxMs: 3000 });
 
 export type LocaleCode = "fr" | "en" | "es" | "de" | "it" | "pt";
 export interface LocaleMeta {

@@ -45,7 +45,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 {/* Pre-hydration splash: server node, hidden (never removed) by SplashLoader,
             which lives under the providers in app/[locale]/layout.tsx (same document).
             Its content (logo, bar): SPLASH in constants/site.ts. */}
-                <AppSplash {...SPLASH} />
+                <AppSplash logo={SPLASH.logo} bar={SPLASH.bar} />
                 {children}
             </body>
         </html>
