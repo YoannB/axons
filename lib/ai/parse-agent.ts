@@ -21,7 +21,7 @@ export interface AgentDef {
 // unbounded text to the provider (cost, latency, and the O(n·m) diff the client runs on the reply).
 export const DEFAULT_MAX_PROMPT_CHARS = 8000;
 
-// Execution defaults of an agent that omits them (the ONE copy: composeRun imports it). The
+// Execution defaults of an agent that omits them (the one copy: composeRun imports it). The
 // model has no default here: it is the site's `OPENROUTER_MODEL` (lib/env-server.ts), which a
 // pure parser cannot read.
 export const AGENT_DEFAULTS = {
@@ -33,7 +33,7 @@ export const AGENT_DEFAULTS = {
 const LABEL = "Invalid agent";
 
 // Front matter contract (docs/ai-capabilities.md → Agent contract): YAML read by lib/frontmatter.ts;
-// `id` required; FINITE numbers (NaN/Infinity = author error, never a silent default).
+// `id` required; finite numbers (NaN/Infinity = author error, never a silent default).
 function finiteOrThrow(raw: string | undefined, field: string, fallback: number): number {
     if (raw === undefined) return fallback;
     const n = Number(raw);

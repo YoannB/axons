@@ -21,7 +21,7 @@ import { buildOgPages } from "../lib/og/model";
 import { normalizeSiteUrl } from "../lib/site-url";
 import { validateSplash, type SplashConfig } from "../lib/splash";
 
-// RELATIVE imports only (never `@/`): next.config.ts imports this file, and the config loader
+// Relative imports only (never `@/`): next.config.ts imports this file, and the config loader
 // does not resolve `@/` aliases in the files it imports.
 //
 // The site's identity and configuration, as plain values. The copy lives in
@@ -37,10 +37,10 @@ export const GITHUB_URL = "https://github.com/YoannB/axons";
 export const SITE_URL: string = normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 export const AI_DAILY_LIMIT = Number(process.env.NEXT_PUBLIC_AI_DAILY_LIMIT ?? 0) || 0;
 // AI feature switch. NEXT_PUBLIC_AI_ENABLED is computed by next.config.ts at build time from the
-// PRESENCE of OPENROUTER_API_KEY (only the boolean reaches the client, never the key). No key or a
+// presence of OPENROUTER_API_KEY (only the boolean reaches the client, never the key). No key or a
 // daily limit of 0 => every AI surface (buttons, counter, notices, dev reset) is hidden.
 export const AI_ENABLED = isAiEnabled(process.env.NEXT_PUBLIC_AI_ENABLED, AI_DAILY_LIMIT);
-// Time zone of the AI "day" (client counter AND server quota keys): empty => UTC.
+// Time zone of the AI "day" (client counter and server quota keys): empty => UTC.
 export const AI_QUOTA_TZ = resolveTimeZone(process.env.NEXT_PUBLIC_AI_QUOTA_TZ);
 export const ADS_ENABLED = process.env.NEXT_PUBLIC_ADS_ENABLED === "true";
 export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? "";
@@ -52,7 +52,7 @@ export const GITHUB_LINK_ENABLED: boolean = true;
 /** Brand word: SITE_NAME[0..BRAND_ACCENT_FROM) plain, the rest accented. */
 export const BRAND_ACCENT_FROM: number = 1;
 
-/** MUI colours of one theme mode (hex): primary/secondary main and the text drawn ON the primary. */
+/** MUI colours of one theme mode (hex): primary/secondary main and the text drawn on the primary. */
 export interface PaletteMode {
     readonly primary: string;
     readonly secondary: string;
@@ -67,7 +67,7 @@ export const PALETTE: { readonly dark: PaletteMode; readonly light: PaletteMode 
 
 /**
  * The pre-hydration splash (`#app-splash`, rendered by app/layout.tsx; docs/seo-layout.md →
- * Pre-hydration splash). It shows ONLY when JavaScript runs and leaves on hydration.
+ * Pre-hydration splash). It shows only when JavaScript runs and leaves on hydration.
  * `enabled: false` = no splash. `logo` = the logo (class `.splash-logo`, animated by CSS) above the
  * bar; `bar` = the animated progress bar. `maxMs` = safety net: it fades out after that delay even
  * if hydration has not happened (slow JS). 3000: lets a logo animation finish (the breath cycle is
@@ -83,7 +83,7 @@ export interface LocaleMeta {
     active: boolean;
 }
 
-// Display metadata of every SUPPORTED locale. `active` = served on this site (NEXT_PUBLIC_LOCALES,
+// Display metadata of every supported locale. `active` = served on this site (NEXT_PUBLIC_LOCALES,
 // single source in i18n/locales.ts): the language switcher lists active locales only.
 const LOCALE_META: Omit<LocaleMeta, "active">[] = [
     { code: "fr", native: "Français", flag: "🇫🇷" },
@@ -119,10 +119,10 @@ export const ARTICLES_COLLECTION = {
 export const COLLECTIONS = validateCollections([ARTICLES_COLLECTION]);
 export type Collection = (typeof COLLECTIONS)[number];
 export const getCollection = (id: string): Collection => findCollection(COLLECTIONS, id);
-// "New" / "Archive" badge rules and comments switch of EVERY collection; a collection's own value
+// "New" / "Archive" badge rules and comments switch of every collection; a collection's own value
 // wins. e.g. { newForDays: 90, archiveBefore: "2018-01-01" }. No rule => no badge
 // (docs/articles.md → New and archive badges). `comments: true` shows comments under the
-// non-archived entries, ACTIVE ONLY with a Disqus shortname (see COMMENTS below). `pageSize`: entries
+// non-archived entries, active only with a Disqus shortname (see COMMENTS below). `pageSize`: entries
 // per listing page of the collections that declare a `pageHref` (docs/articles.md → Pagination).
 export const COLLECTION_DEFAULTS: CollectionDefaults = { comments: true, pageSize: DEFAULT_PAGE_SIZE };
 validateRules(COLLECTION_DEFAULTS, "COLLECTION_DEFAULTS");
@@ -177,7 +177,7 @@ export const CONSENT_REQUIRED = isConsentRequired({
     commentsEnabled: COMMENTS_ENABLED,
 });
 
-// Pages with their OWN social image (logical href → messages namespace with title + description
+// Pages with their own social image (logical href → messages namespace with title + description
 // or intro), then the enabled collection listings. Entries of enabled collections are automatic;
 // any other page shares the home image (lib/seo.ts, docs/seo-layout.md → Social images).
 export const OG_PAGES: Readonly<Record<string, string>> = buildOgPages(
@@ -240,10 +240,8 @@ export const SEO_RESOURCES: readonly SeoResource[] = [
 /** Hero video of the SEO block; "" (with no SEO_RESOURCES either) removes the whole block. */
 export const HERO_VIDEO_ID: string = "jzdTBDmCAKE";
 
-// SYMMETRIC, THIN vertical rails (160x600): symmetry kept (the 160/300
-// asymmetry looked bad) AND breathing room in the center (~912px on a 1280 container) => the
-// feature-strip and the hero are no longer squashed. Do NOT go back to 300: 300+300 steals
-// 600px from the content and squeezes the feature-strip.
+// Two symmetric 160x600 rails leave ~912px of content on a 1280 container. 300px rails
+// would take 600px from the content and squeeze the hero and the feature strip.
 export const AD_SIZES = {
     verticalRight: { w: 160, h: 600 },
     verticalLeft: { w: 160, h: 600 },

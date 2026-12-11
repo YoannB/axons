@@ -10,10 +10,10 @@ export function useStore(): Store {
     return s;
 }
 
-// SELECTOR subscription: the component re-renders only when the selected value changes
+// Selector subscription: the component re-renders only when the selected value changes
 // (Object.is), not on every store update (a toast, the pending flag...). The store replaces only
 // the fields it patches, so selecting a field (`s => s.toasts`) keeps its reference until that
-// field changes. The selector must return a stored value or a primitive, never a NEW object or
+// field changes. The selector must return a stored value or a primitive, never a new object or
 // array built on each call (useSyncExternalStore would loop): select fields one by one instead.
 // getServerState guarantees no hydration mismatch for client-only data (usage, consent)
 // without effect or setState.
@@ -26,7 +26,7 @@ export function useAppSelector<T>(selector: (state: AppState) => T): T {
     );
 }
 
-// Full snapshot: re-renders on EVERY store change. Kept for compatibility; prefer
+// Full snapshot: re-renders on every store change. Kept for compatibility; prefer
 // useAppSelector or the field hooks below.
 export function useAppState(): AppState {
     return useAppSelector((state) => state);

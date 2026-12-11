@@ -1,4 +1,4 @@
-// STABLE PUBLIC entry point of the neutral library.
+// Stable public entry point of the neutral library.
 // Switching libraries (PrimeReact, plain Tailwind) = adapt this folder + material/, not the app.
 export { AdSlot } from "./AdSlot";
 export { AiNotice } from "./AiNotice";

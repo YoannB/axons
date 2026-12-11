@@ -38,7 +38,7 @@
     }
 }
 
-/* ===== Tech icon + feature-strip HOVER: back and forth (drawPing) ===== */
+/* ===== Tech icon + feature-strip hover: back and forth (drawPing) ===== */
 .hero__tech-ico .ui-icon__ghost,
 .feature-strip__ico .ui-icon__ghost {
     display: block;

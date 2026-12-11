@@ -1,5 +1,5 @@
 // hooks/use-store.ts: selector subscriptions. A component re-renders only when the value it
-// selected changes, so a toast no longer re-renders every component that reads the store.
+// selected changes, so a toast does not re-render every component that reads the store.
 import {
     useAiPending,
     useAiPendingSince,
@@ -25,7 +25,7 @@ let root: Root;
 let store: Store;
 const renders = { pending: 0, toasts: 0, full: 0 };
 let fields: unknown[] = [];
-// Called from render: probes only REPORT (no render-time reassignment of outer variables).
+// Called from render: probes only report (no render-time reassignment of outer variables).
 const rendered = (key: keyof typeof renders) => {
     renders[key] += 1;
 };

@@ -29,7 +29,7 @@ let root: Root;
 let container: HTMLDivElement;
 let store: Store;
 let result: ReturnType<typeof useDailyLimiter>;
-// Called from render: the probe only REPORTS what the hook returned.
+// Called from render: the probe only reports what the hook returned.
 const report = (value: ReturnType<typeof useDailyLimiter>) => {
     result = value;
 };

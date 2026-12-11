@@ -5,7 +5,7 @@ import { lp } from "./support/locale-path";
 
 // Pre-hydration splash (#app-splash) and its option SPLASH (constants/site.ts). The contract
 // (docs/seo-layout.md → Pre-hydration splash):
-// - it shows ONLY when JavaScript runs (the boot script adds `js` on <html>; no JS = no splash);
+// - it shows only when JavaScript runs (the boot script adds `js` on <html>; no JS = no splash);
 // - with JS it leaves on hydration (SplashLoader → .is-leaving), or at SPLASH.maxMs at the latest
 //   (tests/e2e/slow-js.spec.ts holds the bundles to prove that one);
 // - it is hidden, never removed; `enabled: false` renders no splash at all.
@@ -72,7 +72,7 @@ test.describe("Pre-hydration splash", () => {
 });
 
 // No loading.tsx under [locale] (it would turn every 404 into a 200): during a client navigation
-// the current page stays on screen and ONE thin bar shows under the header (NavPending).
+// the current page stays on screen and one thin bar shows under the header (NavPending).
 test.describe("Client navigation feedback", () => {
     test.skip(!ARTICLES_ENABLED, "uses the header Articles link");
 

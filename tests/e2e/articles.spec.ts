@@ -3,7 +3,7 @@ import { ARTICLES_ENABLED } from "../../constants/site";
 import { blockDisqus } from "./support/disqus";
 import { acceptCookiesButton, cookieBanner, languageButton, languageOption } from "./support/home";
 
-// v0.4.0 articles: listing -> article -> language switch onto the TRANSLATED slug, SEO tags,
+// Articles: listing -> article -> language switch onto the translated slug, SEO tags,
 // sitemap and the home "latest articles" block. Relies on the two demo articles shipped in
 // content/articles/ (translated in every supported locale; a site that replaces the demo content
 // rewrites the title expectations below). The demo publishes no archived entry: the
@@ -76,7 +76,7 @@ test.describe("Articles", () => {
     });
 
     test("a slug from another language leads to the 404 page, not indexable", async ({ page }) => {
-        // A REAL 404 + robots noindex: nothing streams before notFound() under [locale].
+        // A real 404 + robots noindex: nothing streams before notFound() under [locale].
         const res = await page.goto("/fr/articles/architecture-tour");
         expect(res?.status()).toBe(404);
         await expect(page.getByRole("heading", { level: 1, name: "404" })).toBeVisible();

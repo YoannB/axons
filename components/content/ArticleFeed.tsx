@@ -26,10 +26,10 @@ export async function ArticleFeed({
     headingLevel?: "h2" | "h3";
     // Collection id (default: the articles): its messages namespace, entry route and badge rules.
     collection?: string;
-    // Overrides of the collection's namespace and entry route (historical props).
+    // Overrides of the collection's namespace and entry route (default: the collection's own).
     namespace?: string;
     itemHref?: EntryHref;
-    // Marks the card container of a paginated listing: FeedPager reads the cards of the NEXT page
+    // Marks the card container of a paginated listing: FeedPager reads the cards of the next page
     // from it (lib/feed-fragment.ts).
     feedItems?: boolean;
 }) {

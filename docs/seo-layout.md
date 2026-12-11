@@ -22,7 +22,7 @@ animation, so the glyph is recognizable at a glance.
 server markup, full-screen `position: fixed` (no layout shift). The splash is an assumed design
 choice (a mobile-app feel: the page appears whole, never piece by piece). Its contract:
 
-- **Only when JavaScript runs.** The boot script (`lib/boot-script.ts`, an INLINE `<script>` in
+- **Only when JavaScript runs.** The boot script (`lib/boot-script.ts`, an inline `<script>` in
   the root `<head>` through `components/ui/InlineScript.tsx`, run by the browser while parsing,
   before the first paint and before any bundle) adds `js` on `<html>`; `styles/ui/loader.css` shows `#app-splash` only
   under `html.js`. Without JS (a crawler, a blocked script) there is no splash: the content shows
@@ -45,7 +45,7 @@ choice (a mobile-app feel: the page appears whole, never piece by piece). Its co
 
 - `enabled` (`true`): `false` renders no splash at all (no node, no timer; `js` is still set).
 - `bar` (`true` in the demo): the `.loader__bar` progress bar.
-- `logo` (`false` in the demo): the REAL `Logo` with the `.splash-logo` class (120px,
+- `logo` (`false` in the demo): the real `Logo` with the `.splash-logo` class (120px,
   `logoBreath` keyframes), above the bar. The grid uses `place-content: center` so the two stay
   together in the middle.
 - `maxMs` (`3000`): the safety net, an integer >= 500 (`SPLASH_MIN_MS`) or the build fails.
@@ -56,7 +56,7 @@ choice (a mobile-app feel: the page appears whole, never piece by piece). Its co
 The splash logo is animated by its keyframes on `.splash-logo` (`styles/ui/loader.css`), the same
 way the header logo and the loader are styled: never redraw the logo in CSS (a mask or `::before` duplicating the paths). The global
 `prefers-reduced-motion` rule (`styles/a11y.css`) freezes every CSS animation, the splash's
-included; an SMIL `<animate*>` in the drawing is NOT covered by it. The logo's SVG ids come from
+included; an SMIL `<animate*>` in the drawing is not covered by it. The logo's SVG ids come from
 `useId` (`components/ui/Logo.tsx`), so splash and header never share a gradient/mask id. The root 404
 hides the splash by CSS (`body:has(.root-not-found)`), whatever it shows. Unit:
 `tests/unit/app-splash.test.tsx`, `tests/unit/boot-script.test.ts`; e2e:
@@ -66,11 +66,11 @@ navigation), `tests/e2e/slow-js.spec.ts` (bundles held: content visible once `ma
 
 ### Navigation (no loading.tsx)
 
-There is NO `app/[locale]/loading.tsx`, and no `<Suspense>` may sit above a page that can call
+There is no `app/[locale]/loading.tsx`, and no `<Suspense>` may sit above a page that can call
 `notFound()`: a Suspense fallback starts streaming, which sends the `200` status before the page
 runs, and every 404 becomes a soft 404 (Next 16 docs: `loading.md` → Status codes). On the first
 load the splash covers the wait anyway. On a client navigation the current page stays on screen
-until the next one is ready, then appears whole; the only signal is ONE thin bar under the sticky
+until the next one is ready, then appears whole; the only signal is one thin bar under the sticky
 header: `NavPending` (`components/ui/NavPending.tsx`, Next's `useLinkStatus`) sits inside the
 header and footer links and shows `.nav-pending.is-pending` (`styles/ui/loader.css`) after a 0.15 s
 delay, so a fast navigation never flashes it. No per-component loaders. A new link that should
@@ -78,13 +78,13 @@ show it gets a `<NavPending />` child. e2e: `tests/e2e/splash.spec.ts` (RSC payl
 
 ## Detach-on-scroll video player
 
-BIDIRECTIONAL but geometry-locked. The trigger sentinel is `position:absolute` at the TOP of
-the media (independent of the fixed state), and an in-flow PLACEHOLDER takes the same height
+Bidirectional but geometry-locked. The trigger sentinel is `position:absolute` at the top of
+the media (independent of the fixed state), and an in-flow placeholder takes the same height
 the moment the media goes `fixed`, so the block height is identical in both states and the
 sentinel is never displaced by the toggle (no flow↔fixed oscillation). The caption is rendered
-OUTSIDE the media component (in flow) so the placeholder equals the media to the pixel. Pinning
+outside the media component (in flow) so the placeholder equals the media to the pixel. Pinning
 fires the instant the top leaves the viewport and un-pins the instant it re-appears. The
-embedded iframe is NEVER unmounted to "pause": `everMounted` is sticky-true and play/pause is
+embedded iframe is never unmounted to "pause": `everMounted` is sticky-true and play/pause is
 driven by the provider postMessage API (YouTube `enablejsapi=1`); the poster shows only until
 first mount. The media is sized and centered (normal ≤ 560px, short ≤ 320px), never full-width.
 While pinned, `hooks/use-footer-clearance.ts` writes the visible footer height into the CSS
@@ -92,20 +92,20 @@ variable `--footer-clearance` (scroll/resize, rAF-throttled, no React state) and
 player's `bottom` adds it, so the player rises above the footer and never hides its links
 (Manage cookies, GitHub). The detach sentinel is unaffected (no oscillation).
 **Loading** (`lib/video-embed.ts`, unit-tested): the player is mounted at once when it is on
-screen (>= 40%, playing, as before); otherwise it loads AHEAD, paused (`autoplay=0`), as soon as
+screen (>= 40%, playing, as before); otherwise it loads ahead, paused (`autoplay=0`), as soon as
 it is within about one screen of the viewport (`VIDEO_WARM_MARGIN`), but never before the page's
 `load` event plus an idle moment (then the YouTube origin is also preconnected): it is ready when
 the visitor reaches it, and it never takes bandwidth from the first paint (LCP). The autoplay is
 decided once at mount (the src never changes); visibility then drives play/pause, and the
 iframe's `load` repeats the current command (one sent before the player was ready is lost).
 e2e: `tests/e2e/hero-video.spec.ts`.
-A SHORT video (the `SEO_RESOURCES` video entry has `short: true`) adds `.seo-video-slot--short`:
+A short video (the `SEO_RESOURCES` video entry has `short: true`) adds `.seo-video-slot--short`:
 the placeholder takes the 9:16 ratio (a 16:9 placeholder under a portrait player made the
 content below jump by the height difference on pin) and the player is narrower in flow (200px)
 and when pinned (180px, 150px under 900px).
-The player is DISMISSIBLE: a `.seo-video-close` button (CSS-only visibility, shown solely under
+The player is dismissible: a `.seo-video-close` button (CSS-only visibility, shown solely under
 `.is-pinned`) calls `store.dismissVideo()`, an IN-MEMORY `videoDismissed` flag on
-`lib/store.ts` (NOT persisted, NOT hydrated in `getServerState` beyond the `false` default).
+`lib/store.ts` (not persisted, not hydrated in `getServerState` beyond the `false` default).
 Dismissed ⇒ the component forces `pinned = mode === 'fixed' && !videoDismissed`, so the reader
 returns to flow at its original slot and never re-pins on scroll; the flag survives SPA
 navigation (provider stays mounted) and resets on full reload / F5 (new document ⇒ new store
@@ -114,8 +114,8 @@ no oscillation.
 
 ## Replacing the logo
 
-Axons's logo is ANIMATED. An agent that redraws the logo of a derived site must either keep it
-animated in the same spirit, or FIRST ask the user, in these words: "Le logo d'Axons est animé,
+Axons's logo is animated. An agent that redraws the logo of a derived site must either keep it
+animated in the same spirit, or first ask the user, in these words: "Le logo d'Axons est animé,
 voulez-vous aussi un logo animé ?". Never ship a static logo silently.
 
 What carries the animation today:
@@ -129,18 +129,18 @@ What carries the animation today:
   `SPLASH.logo` is on.
 
 Reduced motion must be respected, SMIL included. The global rule in `styles/a11y.css` only
-shortens CSS animations; it does NOT stop an SMIL `<animate*>`. A new animated logo therefore
+shortens CSS animations; it does not stop an SMIL `<animate*>`. A new animated logo therefore
 either uses CSS animations only, or also stops its SMIL when `prefers-reduced-motion: reduce`
 matches (e.g. render no `<animate*>` element, or pause the SVG's animations). Keep every SVG id
 built from `useId`.
 
 ## Container & rails discipline
 
-ONE `.container` layer per content column. Pages already wrapped in `PageShell`'s `Container`
-must NOT add a second `.container` on inner blocks (Hero grid, Feature strip, …): double
-max-width + double padding crushes the center column and is a top cause of cramped layouts AND
+One `.container` layer per content column. Pages already wrapped in `PageShell`'s `Container`
+must not add a second `.container` on inner blocks (Hero grid, Feature strip, …): double
+max-width + double padding crushes the center column and is a top cause of cramped layouts and
 of mobile horizontal overflow. The center column width is governed by the side rails; keep them
-symmetric and THIN (160px wide). Never 300+300 (that steals 600px from the content and squeezes
+symmetric and thin (160px wide). Never 300+300 (that steals 600px from the content and squeezes
 the feature strip). Three SEO resources are listed full-width in a single column (no auto-fill
 grid that leaves an orphan gap); horizontal leaderboards are centered (`margin-inline:auto`).
 
@@ -155,21 +155,21 @@ slots); both empty => the `#seo` section is not rendered. The detach-on-scroll h
 
 `constants/site.ts`: `HEADER_NAV_ENABLED` (false = no header nav and no burger; the footer and the
 HTML sitemap page still list every page), `GITHUB_LINK_ENABLED` (header and footer GitHub links),
-`BRAND_ACCENT_FROM` (the brand word is `SITE_NAME[0..n)` plain + the rest in `<b>`, header AND
+`BRAND_ACCENT_FROM` (the brand word is `SITE_NAME[0..n)` plain + the rest in `<b>`, header and
 footer). Optional messages: `nav.tagline` (+ `nav.taglineSub`) render a two-line tagline after
 the brand (`.brand-tagline`, hidden below 760px); `footer.poweredBy` (rich tags `<next>`,
 `<netlify>`) adds a credits line in the footer meta column. Absent keys render nothing (`t.has`).
 
 ## Mobile guards
 
-`html, body { overflow-x: clip }` (clip, NOT hidden: hidden creates a scroll container that
+`html, body { overflow-x: clip }` (clip, not hidden: hidden creates a scroll container that
 breaks the sticky header and the fixed video). Below 900px the rails are `display:none` and the
 header nav becomes an absolutely-positioned dropdown; the video stays `fixed` but is dismissable
 (see _Detach-on-scroll_ above) and toasts move to top-center (see _Toasts_ in
 `docs/ui-material.md`), so the bottom is free. Header row must not overflow on narrow screens:
 below 900px reduce gaps; below 600px hide the header `LimitBadge` and compact the language
 switcher (hide the redundant current-locale text via `font-size:0` on `.lang__btn`, restored on
-`.lang__flag`/`.lang__caret`); below 480px hide the brand WORD (`.brand > span { display:none }`)
+`.lang__flag`/`.lang__caret`); below 480px hide the brand word (`.brand > span { display:none }`)
 keeping the `Logo`, because the `<Link class="brand">` carries `aria-label={SITE_NAME}` so the
 accessible name survives (no a11y regression). This guarantees the theme toggle is never cut off
 by `overflow-x: clip`. Clamp the hero title font-size on small screens so the longest rotating
@@ -180,19 +180,19 @@ the viewport (`max-height: calc(100dvh - 64px)` with a `vh` fallback, `overflow-
 
 Ad slots render placeholders in development and are hidden in production until real tags and
 consent exist (`components/ui/AdSlot.tsx`, `ADS_ENABLED`). The cookie banner itself renders
-ONLY when a tracker needing consent is configured (`CONSENT_REQUIRED` = GTM id set OR ads
-enabled OR comments active, pure `lib/flags.ts`): no banner theatre on a tracker-free site (CNIL).
+only when a tracker needing consent is configured (`CONSENT_REQUIRED` = GTM id set or ads
+enabled or comments active, pure `lib/flags.ts`): no banner theatre on a tracker-free site (CNIL).
 It lists exactly the configured purposes (`cookie.purposes.{analytics,ads,comments}`); "Accept"
 grants them all, "Refuse" none (Disqus comments: docs/articles.md → Comments). When it exists,
 the footer "Manage cookies" button re-opens it (`reopenConsent`, in-memory; the stored choice
 stays in effect until a new one is made) and withdrawing a previous "yes" reloads the page,
-because an injected GTM (or Disqus) cannot be unloaded. The decision to render is taken SOLELY
-on the build-inlined `ADS_ENABLED` constant — NEVER on `typeof window !== 'undefined'` inside an
+because an injected GTM (or Disqus) cannot be unloaded. The decision to render is taken solely
+on the build-inlined `ADS_ENABLED` constant — never on `typeof window !== 'undefined'` inside an
 SSR'd component, because the server (window undefined) and client (window defined) would render
 different trees and throw a hydration mismatch (the exact class of bug already killed in
 `AdSlot` and the `ENVIRONMENT_FALLBACK` family). When `ADS_ENABLED` is true and real tags/consent
 are not wired, the slot renders `null` deterministically on both sides; the rail keeps its fixed
-grid width, so there is no CLS. The anti-bot icon from the mockup is NOT rendered. The limiter
+grid width, so there is no CLS. The anti-bot icon from the mockup is not rendered. The limiter
 reset button is gated by `process.env.NODE_ENV === 'development'` and inlined away in production
 builds. Resetting must push an info toast from the click handler (user intent), not from an Effect.
 
@@ -203,22 +203,22 @@ section badge on collection entries) in the page's language. `lib/seo.ts` adds `
 (+ width, height, alt = the page title, type) and `twitter:card=summary_large_image` +
 `twitter:image` through `pageMetadata` / `articleMetadata`: absolute URLs on `SITE_URL`.
 
-- URL = `/og/<locale><logical path>.png` (`lib/og/model.ts`, pure, 100% branch): the LOGICAL route
+- URL = `/og/<locale><logical path>.png` (`lib/og/model.ts`, pure, 100% branch): the logical route
   key (`/legal`, `/articles/<slug>`), never the localized path; the home is `index.png`. The `.png`
   dot keeps it out of the locale middleware (the matcher skips paths with a dot), so no rewrite or
   redirect ever touches an image.
 - Route = `app/og/[locale]/[...path]/route.tsx`: `generateStaticParams` lists every image
   (`OG_PAGES` × served locales + every served translation of each enabled collection entry) and
-  `dynamicParams = false`, so ALL images are PRERENDERED at build (`●` in the build output) and any
+  `dynamicParams = false`, so all images are prerendered at build (`●` in the build output) and any
   other path answers 404. Nothing is drawn at request time; a new page or entry needs a rebuild,
   like the page itself. `next start` serves them from the build cache (`x-nextjs-cache: HIT`); on
   Netlify the adapter serves the prerendered responses from its cache and the CDN, purged on deploy.
-- Which page has its OWN image: `OG_PAGES` (`constants/site.ts`) = the app's pages (home
+- Which page has its own image: `OG_PAGES` (`constants/site.ts`) = the app's pages (home
   `meta.home`, sitemap, legal, privacy, cookies; a new page adds `"/about": "pages.about"`: logical
   href → messages namespace with `title` and `description`, else `intro`), then the listing of
   every enabled collection. Entries are automatic (front matter title/description, collection
   title as the section badge). A page outside `OG_PAGES` shares the home image (alt = site name).
-  The texts are read from the SAME messages as the page metadata, so the card never drifts;
+  The texts are read from the same messages as the page metadata, so the card never drifts;
   `lib/og/render.tsx` fits them (`truncate`: word boundary + ellipsis; `titleSize`).
 - Front-matter `image`: embedded as a thumbnail in the entry's card (PNG, JPEG or SVG from
   `public/`; other formats are skipped). The JSON-LD `image` still points to the cover itself.
@@ -229,15 +229,15 @@ section badge on collection entries) in the page's language. `lib/seo.ts` adds `
 - Fonts: Geist Regular/Bold in `assets/og/` (OFL, `assets/og/README.md`), with the `GPOS` table
   removed: Satori applied its kerning around spaces and drew irregular word gaps. Any replacement
   font must cover the accented Latin of the six locales; check a rendered card, not the build.
-- Tracing: loaders read files with a LITERAL `path.join(process.cwd(), …)`, so the tracer lists
+- Tracing: loaders read files with a literal `path.join(process.cwd(), …)`, so the tracer lists
   them in `.next/server/app/og/[locale]/[...path]/route.js.nft.json` (only needed if an image is
   ever rendered on demand). Covered by `tests/e2e/og-images.spec.ts` (tags, 200, `image/png`,
   1200x630 from the PNG header) and `tests/unit/og-*.test.ts`.
 
 ## Tabs, Terminal & scripted sequences (generic, no MUI)
 
-`components/ui/Tabs.tsx`: a tab WITH `href` is a real link inside a `<nav>` (`aria-current=page`)
-so the URL stays the source of truth (direct URL, reload, back/forward); a tab WITHOUT `href`
+`components/ui/Tabs.tsx`: a tab with `href` is a real link inside a `<nav>` (`aria-current=page`)
+so the URL stays the source of truth (direct URL, reload, back/forward); a tab without `href`
 is a `<button aria-pressed>` switching a panel via `onSelect`. Do not turn page navigation into
 `role="tablist"`. The active tab is scrolled into view by a DOM-only effect (no state)
 that sets the STRIP's own `scrollLeft`: never `scrollIntoView`, which also scrolls the window
@@ -250,14 +250,14 @@ and made the home page jump to the showcase on load (guarded in `site-config.spe
 404 code, a `notFound.text` line and a "back to home" button. Reuse `EmptyUniverse` for any
 "nothing here" state rather than drawing a new illustration.
 Status: every `notFound()` under `[locale]` (unknown path through the catch-all, unknown locale,
-unknown slug, out-of-range `/page/N`) answers a REAL `404` + `robots: noindex`, because nothing
+unknown slug, out-of-range `/page/N`) answers a real `404` + `robots: noindex`, because nothing
 streams before the page (see _Pre-hydration splash → Navigation_: never add a `loading.tsx` or a
 `<Suspense>` above such a page). e2e: `tests/e2e/http-status.spec.ts`.
-Limit (Next 16, accepted by the user in 0.22.0): a `notFound()` thrown before streaming gets an
-EMPTY HTML shell (`<html id="__next_error__">`, title and `noindex` in the head): the not-found UI
-is in the RSC payload and the browser renders it. A visitor WITHOUT JavaScript gets the 404 status
+Accepted limit (Next 16): a `notFound()` thrown before streaming gets an
+empty HTML shell (`<html id="__next_error__">`, title and `noindex` in the head): the not-found UI
+is in the RSC payload and the browser renders it. A visitor without JavaScript gets the 404 status
 and the title, not the page body; crawlers get what matters (404 + noindex). Why: the not-found UI
-is shown by a CLASS error boundary (`next/dist/client/components/http-access-fallback/
+is shown by a class error boundary (`next/dist/client/components/http-access-fallback/
 error-boundary.js`, `getDerivedStateFromError`), and React's server renderer never uses error
 boundaries: an error with no `<Suspense>` above it fails the shell (`fatalError` in
 `next/dist/compiled/react-dom/cjs/react-dom-server.node.production.js`), and Next then sends its
@@ -273,18 +273,18 @@ the JS-only controls show on such a page. `tests/e2e/no-js.spec.ts` pins the no-
 `aria-live`, so nothing is announced.
 `hooks/use-scripted-sequence.ts` reveals lines on an interval (setState in the interval
 callback only) and shows everything at once under `prefers-reduced-motion`. A scripted demo is
-a SIMULATION: it must not call `/api/*` nor show AI quota/error states (see the
+a simulation: it must not call `/api/*` nor show AI quota/error states (see the
 `TerminalShowcase` demo and `tests/e2e/site-config.spec.ts`).
 
 ## Accessibility
 
 Target: WCAG 2.1 AA on everything axe-core can check. What the base guarantees:
 
-- Skip link: the FIRST focusable element of every localized page (`app/[locale]/layout.tsx`,
+- Skip link: the first focusable element of every localized page (`app/[locale]/layout.tsx`,
   `common.skipToContent`), off-screen until focused (`.skip-link`, `styles/a11y.css`), pointing at
   `<main id="main" tabIndex={-1}>` so focus really moves into the content (no ring on `<main>`). The
   root 404 (`app/not-found.tsx`) has none: it has no chrome before its `<main>` and no messages.
-- Landmarks: `banner`, `main`, `contentinfo`, and NAMED navigations (`nav.mainLabel`,
+- Landmarks: `banner`, `main`, `contentinfo`, and named navigations (`nav.mainLabel`,
   `nav.footerLabel`, `nav.breadcrumbLabel`); every accessible name read by a visitor comes from
   `messages/<locale>.json` (no hard-coded English `aria-label`). `<html lang>` follows the locale.
 - The cookie banner is a named `region` (`cookie.label`), not a `dialog`: it is non-blocking (no
@@ -299,12 +299,12 @@ Target: WCAG 2.1 AA on everything axe-core can check. What the base guarantees:
 - `:focus-visible` ring everywhere, `prefers-reduced-motion` kill-switch (`styles/a11y.css`).
 
 Spec: `tests/e2e/a11y.spec.ts` runs `@axe-core/playwright` (tags `wcag2a`, `wcag2aa`, `wcag21a`,
-`wcag21aa`) on home, articles list, an article, legal, privacy, cookies, sitemap and 404, in BOTH
+`wcag21aa`) on home, articles list, an article, legal, privacy, cookies, sitemap and 404, in both
 themes and in `fr` + `en`, and checks the keyboard path (skip link first, Enter focuses `<main>`,
 Escape on the language switcher). No rule is disabled; the only exclusions are third-party iframes
 (YouTube, Disqus), by selector. A new page type adds a line to its page list. A violation on a
-brand colour is a DESIGN decision (`PALETTE` / `styles/tokens.css`): report it, do not silently
-shift the palette. Example: the accents fail as TEXT (`--accent-1` ~4.2:1 on the surfaces, `--accent-2`
+brand colour is a design decision (`PALETTE` / `styles/tokens.css`): report it, do not silently
+shift the palette. Example: the accents fail as text (`--accent-1` ~4.2:1 on the surfaces, `--accent-2`
 ~1.6:1 on the light backgrounds), so text uses `--accent-1-text` / `--accent-2-text`
 (`styles/tokens.css`; ghost/outlined button labels, the brand word, the cookie banner link) while
 fills, gradients and borders keep the accents; a site changing its accents re-checks both tokens.
@@ -326,3 +326,13 @@ Windows, NVDA + Chrome or Firefox), on home, a listing, an entry and a legal pag
    field; nothing relies on colour alone.
 6. `prefers-reduced-motion` (Windows: Settings > Accessibility > Visual effects > Animation
    effects off): animations stop, nothing essential is lost.
+
+## Design references and mockups
+
+Mockups (attached to the agent, in `mockups/`, or described in the spec) are references, not
+permission to break the architecture: map them to the existing components and CSS tokens, add no
+`@mui/*` import outside `components/ui/material/`, keep the responsive strategy, the theme system
+and the neutral component API. Visual changes go through `styles/**` (ordered by
+`app/globals.css`), `components/ui/material/index.css` and the adapter components; business
+components never depend on MUI class names. When a reference cannot be met within these rules,
+say why and propose the closest compliant alternative.

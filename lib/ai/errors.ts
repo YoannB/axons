@@ -19,7 +19,7 @@ export function statusFor(e: unknown): number {
     if (e instanceof AiError) return e.status;
     return 500;
 }
-// Technical message NEVER returned raw to the user (no key, no prompt, no provider response).
+// Technical message never returned raw to the user (no key, no prompt, no provider response).
 function publicMessage(code: AiErrorCode): string {
     switch (code) {
         case "rate":
@@ -41,7 +41,7 @@ function publicMessage(code: AiErrorCode): string {
     }
 }
 
-// HTTP status of a provider failure, read from the STRUCTURED error, never from its message
+// HTTP status of a provider failure, read from the structured error, never from its message
 // (a regex on the message also matched "generate" or "moderate"). The AI SDK throws an
 // `APICallError` carrying `statusCode`; after its retries it wraps the failures in a
 // `RetryError` whose `lastError` is the final one; other wrappers keep it in `cause`.

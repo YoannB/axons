@@ -3,13 +3,13 @@ import { defineConfig, devices } from "@playwright/test";
 import { MOCK_OPENROUTER_PORT } from "./tests/e2e/support/mock-openrouter";
 import { E2E_PAGE_SIZE } from "./tests/e2e/support/pagination";
 
-// Same .env* resolution as `next` (process env wins over files), so specs see the SAME
+// Same .env* resolution as `next` (process env wins over files), so specs see the same
 // NEXT_PUBLIC_* as the server under test (e.g. the default locale, tests/e2e/support/locale-path.ts).
 nextEnv.loadEnvConfig(process.cwd());
 
 export default defineConfig({
     testDir: "./tests/e2e",
-    testMatch: "**/*.spec.ts", // Vitest unit tests (*.test.*) are NOT here
+    testMatch: "**/*.spec.ts", // Vitest unit tests (*.test.*) are not here
     fullyParallel: true,
     forbidOnly: !!process.env.CI,
     retries: process.env.CI ? 2 : 0,
@@ -21,11 +21,11 @@ export default defineConfig({
         screenshot: "only-on-failure",
         video: "retain-on-failure",
     },
-    // CI serves the PRODUCTION build made by the previous step (`next start`): no on-demand
+    // CI serves the production build made by the previous step (`next start`): no on-demand
     // compilation, so pages answer in milliseconds instead of timing out under load, and the
     // tested bundle is the deployed one. Locally `next dev` keeps the edit loop fast.
     //
-    // The FAKE OpenRouter (tests/e2e/support/mock-openrouter.ts) runs next to it; the app reaches
+    // The fake OpenRouter (tests/e2e/support/mock-openrouter.ts) runs next to it; the app reaches
     // it through OPENROUTER_BASE_URL (server-only, tests only), so the output-contract specs
     // decide the model reply without ever calling the real provider. A dev server you started
     // yourself (reuseExistingServer) needs the same variable, or those specs fail loudly.

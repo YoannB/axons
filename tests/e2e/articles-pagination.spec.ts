@@ -65,7 +65,7 @@ test.describe("Articles pagination", () => {
     for (const n of ["3", "0", "02", "abc"]) {
         test(`page "${n}" is the 404 page, not indexable`, async ({ page }) => {
             const res = await page.goto(PAGE_2.replace(/2$/, n));
-            // A REAL 404 (nothing streams before the page under [locale]), still noindex.
+            // A real 404 (nothing streams before the page under [locale]), still noindex.
             expect(res?.status()).toBe(404);
             await expect(page.getByRole("heading", { level: 1, name: "404" })).toBeVisible();
             await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
@@ -83,7 +83,7 @@ test.describe("Articles pagination", () => {
     test("load more appends page 2 in place, updates the URL, focuses and announces", async ({ page }) => {
         await page.goto(LIST);
         await ready(page);
-        // Survives only if the page is NOT reloaded.
+        // Survives only if the page is not reloaded.
         await page.evaluate(() => ((window as unknown as { __noReload: boolean }).__noReload = true));
         await more(page).click();
 

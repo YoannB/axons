@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { LS_THEME_MODE } from "../../lib/storage";
 import { acceptCookiesButton, cookieBanner } from "./support/home";
 
-// v0.3.0 site configuration: consent can be re-opened from the footer, the scripted terminal
+// Site configuration: consent can be re-opened from the footer, the scripted terminal
 // demo runs without any network call, and the security headers keep same-origin framing.
 // These specs assume a consent-requiring tracker is configured (CI sets NEXT_PUBLIC_ADS_ENABLED).
 
@@ -12,8 +12,8 @@ async function hydrated(page: Page) {
 
 test.describe("Site configuration", () => {
     test("an unknown URL shows the localized 404, not the frozen splash", async ({ page }) => {
-        // Regression: without app/[locale]/[...rest] Next rendered its default 404 outside the
-        // [locale] layout (no SplashLoader), so the splash never left the screen.
+        // app/[locale]/[...rest] keeps the 404 inside the [locale] layout: Next's default 404 has
+        // no SplashLoader, so the splash would stay on screen.
         // Unprefixed path first: once a locale is visited, its cookie redirects "/dsqd" there.
         for (const [url, button] of [
             ["/dsqd", "Back to home"],
@@ -36,8 +36,8 @@ test.describe("Site configuration", () => {
     });
 
     test("home stays at the top of the page after hydration", async ({ page }) => {
-        // Regression: the showcase Tabs used scrollIntoView on mount, which scrolled the WINDOW
-        // down to the terminal demo. The strip must scroll itself only.
+        // The showcase Tabs scroll their own strip only: scrollIntoView on mount would scroll the
+        // window down to the terminal demo.
         await page.goto("/fr");
         await hydrated(page);
         await page.waitForTimeout(300);
@@ -105,7 +105,7 @@ test.describe("Site configuration", () => {
     });
 
     test("the body keeps the --bg-0 token over MUI CssBaseline, in both themes", async ({ page }) => {
-        // Regression: CssBaseline injected body { background-color: transparent } after base.css.
+        // MUI CssBaseline injects body { background-color: transparent } after base.css.
         for (const mode of ["dark", "light"]) {
             // Stored as writeLS stores it (JSON): the boot script and hydrateClient decode it.
             await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [LS_THEME_MODE, JSON.stringify(mode)]);

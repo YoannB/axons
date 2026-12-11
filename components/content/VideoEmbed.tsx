@@ -19,19 +19,19 @@ function postCommand(iframe: HTMLIFrameElement | null, visible: boolean) {
 
 // Loading (docs/seo-layout.md → Detach-on-scroll video player, lib/video-embed.ts):
 // - pageLoaded: the window `load` event fired and the browser had an idle moment. Only then is the
-//   YouTube origin preconnected and may the player load AHEAD: it never takes bandwidth from the
+//   YouTube origin preconnected and may the player load ahead: it never takes bandwidth from the
 //   page's own first paint (LCP).
 // - near: the player is within about one screen of the viewport (VIDEO_WARM_MARGIN): it loads
-//   ahead, PAUSED (autoplay=0), so it is ready when reached instead of starting only then.
+//   ahead, paused (autoplay=0), so it is ready when reached instead of starting only then.
 // - visible: at least 40% on screen; drives play/pause through the iframe API (postMessage),
 //   without unmounting the iframe. On screen before the page loaded: mounted at once, playing.
 //
-// mounted: null until the first mount, then sticky (the iframe is NEVER unmounted again, so no
+// mounted: null until the first mount, then sticky (the iframe is never unmounted again, so no
 // reset to 0). It records the autoplay decided at that moment: the src never changes afterwards.
 //
-// The poster is shown ONLY as long as the iframe has never been mounted.
+// The poster is shown only as long as the iframe has never been mounted.
 //
-// NOTE: the figcaption is rendered by the parent (SeoResources), in the flow,
+// Note: the figcaption is rendered by the parent (SeoResources), in the flow,
 // so that the video block placeholder matches the video to the pixel
 // (constant block height => no jump of the content below the block when
 // switching flow <-> fixed). The `caption` prop is only used for the iframe's

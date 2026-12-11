@@ -1,4 +1,4 @@
-// PURE module (no next-intl, no process.env, no fs): pagination of a collection listing
+// Pure module (no next-intl, no process.env, no fs): pagination of a collection listing
 // (docs/articles.md → Pagination). Page 1 is the listing itself; page N >= 2 lives at the
 // collection's `pageHref` ("/articles/page/[n]"). Edge-safe: middleware.ts imports it.
 
@@ -20,7 +20,7 @@ export function validatePageSize(value: unknown, where: string): void {
 }
 
 /**
- * `COLLECTION_PAGE_SIZE` (TESTS ONLY, server env): empty/absent => undefined, else an integer >= 1
+ * `COLLECTION_PAGE_SIZE` (tests only, server env): empty/absent => undefined, else an integer >= 1
  * replacing the page size of every collection. Anything else throws.
  */
 export function parsePageSizeOverride(raw: string | undefined): number | undefined {

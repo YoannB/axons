@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { lp, lpRe } from "./support/locale-path";
 
-// Button with `href` renders a REAL link styled as a button. Regression: the hero "Sitemap"
-// CTA and the 404 "Back to home" used to nest a <button> inside an <a> (invalid HTML:
-// interactive content inside interactive content, two tab stops, ambiguous semantics).
+// Button with `href` renders a real link styled as a button, never a <button> inside an <a>
+// (invalid HTML: interactive content inside interactive content, two tab stops, ambiguous
+// semantics). Checked on the hero "Sitemap" CTA and the 404 "Back to home".
 
 async function hydrated(page: Page) {
     await expect(page.locator("#app-splash")).toHaveClass(/is-leaving/);

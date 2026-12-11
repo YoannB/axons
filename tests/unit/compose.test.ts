@@ -4,10 +4,10 @@ import { parseSkill } from "@/lib/ai/parse-skill";
 import type { LoadedSkill } from "@/lib/ai/skill-pure";
 import { describe, expect, it } from "vitest";
 
-// BASELINE: PURE composition, no fs/network/mock. Each it locks ONE branch of
+// Baseline: pure composition, no fs/network/mock. Each it locks one branch of
 // composeRun (required prompt, agent/skill/resources sections, tolerant filter, precedence
 // by source, inputs substitution). Fixtures are really parsed (not literals) to also exercise
-// parse-agent/parse-skill. NB: top-level fixtures MUST have their closing `---`
+// parse-agent/parse-skill. NB: top-level fixtures must have their closing `---`
 // (the parser fails fast on the frontmatter) — an omission crashes the whole module
 // at import (const evaluated before any `it`), hence a "0 test / Failed Suites".
 

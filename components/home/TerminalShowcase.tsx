@@ -4,7 +4,7 @@ import { useScriptedSequence } from "@/hooks/use-scripted-sequence";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-// Demo of Tabs (panel mode) + Terminal + useScriptedSequence: a purely SIMULATED sequence
+// Demo of Tabs (panel mode) + Terminal + useScriptedSequence: a purely simulated sequence
 // (no network, no AI call), the pattern behind a "generate a site" animation.
 const PANELS = ["terminal", "output", "problems"] as const;
 type Panel = (typeof PANELS)[number];

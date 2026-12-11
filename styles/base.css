@@ -1,4 +1,4 @@
-/* ===== Reset / base + STICKY FOOTER ===== */
+/* ===== Reset / base + sticky footer ===== */
 * {
     box-sizing: border-box;
 }
@@ -7,7 +7,7 @@ body {
     margin: 0;
     padding: 0;
 }
-/* clip (not hidden): cuts horizontal overflow WITHOUT creating a scroll
+/* clip (not hidden): cuts horizontal overflow without creating a scroll
    container, so the sticky header and the fixed video stay relative to the viewport. */
 html {
     overflow-x: clip;

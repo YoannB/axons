@@ -9,12 +9,12 @@ export function aiButton(page: Page) {
     return page.locator("#showcase").getByRole("button", { name: AI_BTN_NAME });
 }
 
-// IMPORTANT:
+// Important:
 // .toast-region is the aria-live region that contains the toasts.
 // It can be present but hidden when no toast is displayed.
 // The toast itself is the MuiAlert with role="alert".
 //
-// So only the alerts INSIDE the notification region are targeted.
+// So only the alerts inside the notification region are targeted.
 // This avoids:
 // - selecting the hidden container;
 // - strict mode violations when both the container and the alert match.

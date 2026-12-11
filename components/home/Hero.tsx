@@ -4,9 +4,8 @@ import { useTranslations } from "next-intl";
 import { ComponentShowcase } from "./ComponentShowcase";
 import { HeroRoulette } from "./HeroRoulette";
 
-// hero__grid is NO LONGER a .container: the page is already wrapped in PageShell's
-// Container. A double .container (max-width + padding applied twice) squashed the
-// available width -> hero/feature-strip too narrow. A single container layer.
+// hero__grid is not a .container: PageShell already wraps the page in one, and a second one
+// would apply max-width and padding twice.
 export function Hero() {
     const t = useTranslations("hero");
     const rotating = t.raw("rotating") as string[];

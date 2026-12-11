@@ -1,6 +1,6 @@
-// PURE module (no fs, no next-intl): parsing and indexing of the Markdown entries of a collection
+// Pure module (no fs, no next-intl): parsing and indexing of the Markdown entries of a collection
 // stored as content/<collection>/<id>/<locale>.md (the articles: content/articles/). The IO side lives in lib/articles/source.ts.
-// Fail-fast: an invalid file throws at BUILD time with its path, never a silently missing page.
+// Fail-fast: an invalid file throws at build time with its path, never a silently missing page.
 import { readFrontMatter } from "../frontmatter";
 
 export interface Article {
@@ -17,7 +17,7 @@ export interface Article {
     // rule for this translation (lib/articles/status.ts).
     archived?: boolean;
     // Front-matter fields Axons does not know (anything but the RESERVED_FIELDS), copied as YAML
-    // parsed them, NOT validated: narrowing them is the derived site's job. Absent when there is none.
+    // parsed them, not validated: narrowing them is the derived site's job. Absent when there is none.
     extra?: Readonly<Record<string, unknown>>;
     body: string;
 }
@@ -99,7 +99,7 @@ export function parseArticleFile({ id, locale, raw, collection }: ArticleFile): 
     };
 }
 
-// Builds the catalog from every file. Files of a locale that is NOT served are ignored (a
+// Builds the catalog from every file. Files of a locale that is not served are ignored (a
 // single-language site keeps the other translations in the repo without publishing them); an
 // article with no served translation is dropped. A slug must be unique within a locale.
 // Sorted newest first (latest translation date), then by id for a stable order.

@@ -101,7 +101,7 @@ test.describe("Keyboard", () => {
         await expect(skip).toHaveAttribute("href", "#main");
         await page.keyboard.press("Enter");
         await expect(page.locator("main#main")).toBeFocused();
-        // The next Tab continues INSIDE the content, not back in the header.
+        // The next Tab continues inside the content, not back in the header.
         await page.keyboard.press("Tab");
         expect(await page.evaluate(() => !!document.activeElement?.closest("main"))).toBe(true);
     });

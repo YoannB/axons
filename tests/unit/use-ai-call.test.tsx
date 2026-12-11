@@ -1,6 +1,6 @@
-// hooks/use-ai-call.ts: the ONE orchestration of an AI button (docs/ai-capabilities.md). Each `it`
+// hooks/use-ai-call.ts: the one orchestration of an AI button (docs/ai-capabilities.md). Each `it`
 // locks one branch of the credit invariant: the server's `quota.remaining` wins (sync) on success
-// AND on error; without it, only a useful accepted reply counts (+1). postJson is mocked (its
+// and on error; without it, only a useful accepted reply counts (+1). postJson is mocked (its
 // own branches live in api.test.ts); the store is real.
 import { useAiCall } from "@/hooks/use-ai-call";
 import { StoreContext } from "@/hooks/use-store";
@@ -42,7 +42,7 @@ const buildBody = vi.fn(({ locale, input }: { locale: string; input?: string }) 
 let root: Root;
 let store: Store;
 let hook: ReturnType<typeof useAiCall>;
-// Called from render: a probe only REPORTS what the hook returned (no render-time reassignment).
+// Called from render: a probe only reports what the hook returned (no render-time reassignment).
 const report = (value: ReturnType<typeof useAiCall>) => {
     hook = value;
 };

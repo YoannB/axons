@@ -1,4 +1,4 @@
-// What the "load more" control of a paginated listing takes from the NEXT page's own HTML
+// What the "load more" control of a paginated listing takes from the next page's own HTML
 // (components/content/FeedPager.tsx, docs/articles.md → Pagination). Only DOM APIs (no React, no
 // next-intl): unit-tested on parsed documents. Every text read here was translated by the server.
 

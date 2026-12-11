@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// STABLE width: an invisible ghost (the longest word) reserves the space in the flow;
-// the animated words are absolutely positioned on top => the <h1> no longer reflows, and the
-// neighbouring column (hence the inputs) no longer moves.
+// Stable width: an invisible ghost (the longest word) reserves the space in the flow;
+// the animated words are absolutely positioned on top, so the <h1> never reflows and the
+// neighbouring column (hence the inputs) never moves.
 //
 // Real scrolling: the old word leaves (rollOut), the new one enters (rollIn), via a
-// { i, prev } state updated INSIDE the timer callback (external system) => complies with
+// { i, prev } state updated inside the timer callback (external system) => complies with
 // "You Might Not Need an Effect" (no setState in an effect body).
 export function HeroRoulette({ words }: { words: string[] }) {
     const [state, setState] = useState<{ i: number; prev: string | null }>({

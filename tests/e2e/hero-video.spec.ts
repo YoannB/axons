@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { HERO_VIDEO_ID } from "../../constants/site";
 
-// The home video loads AHEAD (docs/seo-layout.md → Detach-on-scroll video player → Loading): once
+// The home video loads ahead (docs/seo-layout.md → Detach-on-scroll video player → Loading): once
 // the page has loaded, the player is mounted, paused (autoplay=0), as soon as it is about one screen
 // below the viewport, so it is ready when the visitor reaches it. YouTube itself is blocked here:
-// the spec checks OUR iframe, not the provider.
+// the spec checks our iframe, not the provider.
 
 test.describe("Home video loading", () => {
     test.skip(HERO_VIDEO_ID === "", "no hero video (HERO_VIDEO_ID empty)");

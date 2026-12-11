@@ -1,4 +1,4 @@
-// Listing pagination through the REAL page factories (docs/articles.md → Pagination): page 1 is the
+// Listing pagination through the real page factories (docs/articles.md → Pagination): page 1 is the
 // listing route, page N >= 2 the page route, out-of-range / non-canonical numbers hit notFound(),
 // and a collection that fits in one page (or declares no pageHref) renders exactly as before. The
 // content source is mocked with in-memory entries: nothing is added to the site.

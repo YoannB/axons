@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Every REAL capability file parses with the YAML front matter reader (lib/frontmatter.ts), so an
+// Every real capability file parses with the YAML front matter reader (lib/frontmatter.ts), so an
 // authoring slip (unquoted ": ", tab indentation, duplicated key) fails `npm run test`, not the
 // first visitor's call. A derived site gets the same check on its own capabilities/ for free.
 import { parseAgent } from "@/lib/ai/parse-agent";

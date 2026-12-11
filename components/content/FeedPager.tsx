@@ -21,9 +21,9 @@ export interface FeedPagerProps {
         newer: string;
         more: string;
         loading: string;
-        /** "Page N of T" of THIS page. */
+        /** "Page N of T" of this page. */
         status: string;
-        /** What a screen reader hears when THIS page is appended to the previous one. */
+        /** What a screen reader hears when this page is appended to the previous one. */
         announce: string;
     };
 }
@@ -40,7 +40,7 @@ const isPlainClick = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlK
 // decorative thumb link has tabindex=-1).
 const FIRST_LINK = "a[href]:not([tabindex='-1'])";
 
-// Pager of a paginated collection listing (docs/articles.md → Pagination). Server-rendered as REAL
+// Pager of a paginated collection listing (docs/articles.md → Pagination). Server-rendered as real
 // links (rel=prev / rel=next): without JS, "load more" navigates to the next page. With JS, a plain
 // click fetches that page's HTML (the same response crawlers get: no API route), appends its cards
 // below the current ones, moves the focus to the first new card, announces it (role=status) and
@@ -50,7 +50,7 @@ const FIRST_LINK = "a[href]:not([tabindex='-1'])";
 //
 // The appended cards are server HTML rendered through dangerouslySetInnerHTML into nodes this
 // component owns: no React-owned node is ever mutated. They are not hydrated: cards are plain
-// links (a click is a full navigation). They carry NO MUI part (plain global CSS only): their
+// links (a click is a full navigation). They carry no MUI part (plain global CSS only): their
 // styles are already in every page, nothing has to be copied from the fetched one.
 export function FeedPager({ page, newerHref, olderHref, labels }: FeedPagerProps) {
     const [chunks, setChunks] = useState<Chunk[]>([]);
