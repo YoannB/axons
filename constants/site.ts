@@ -240,10 +240,8 @@ export const SEO_RESOURCES: readonly SeoResource[] = [
 /** Hero video of the SEO block; "" (with no SEO_RESOURCES either) removes the whole block. */
 export const HERO_VIDEO_ID: string = "jzdTBDmCAKE";
 
-// Symmetric, thin vertical rails (160x600): symmetry kept (the 160/300
-// asymmetry looked bad) and breathing room in the center (~912px on a 1280 container) => the
-// feature-strip and the hero are no longer squashed. Do not go back to 300: 300+300 steals
-// 600px from the content and squeezes the feature-strip.
+// Two symmetric 160x600 rails leave ~912px of content on a 1280 container. 300px rails
+// would take 600px from the content and squeeze the hero and the feature strip.
 export const AD_SIZES = {
     verticalRight: { w: 160, h: 600 },
     verticalLeft: { w: 160, h: 600 },

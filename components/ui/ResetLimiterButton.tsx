@@ -8,9 +8,8 @@ import { Button } from "./Button";
 
 const isDev = process.env.NODE_ENV === "development";
 
-// Rendered only in development (inlined as false in the production build). The reset used to be
-// silent: it now raises an info toast (user intent ->
-// handler, per "You Might Not Need an Effect": no setState in an effect).
+// Rendered only in development (inlined as false in the production build). The reset raises an
+// info toast from the click handler ("You Might Not Need an Effect": no setState in an effect).
 // Resets both counters: client (store) and server (`next dev` memory quota,
 // via /api/dev/reset-quota) — otherwise the server would still answer 429.
 export function ResetLimiterButton() {

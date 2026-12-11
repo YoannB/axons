@@ -23,8 +23,7 @@ export function SplashLoader() {
     return null;
 }
 
-// Neutral public props of the transition loader. Defaults = historical behavior
-// (56px Logo + bar + text), so every existing call stays identical.
+// Neutral public props of the transition loader. Defaults: 56px Logo + bar + text.
 // To expose these types globally, move them to components/ui/types.ts
 // (AppLoaderProps); kept here so as not to widen types.ts without a need.
 export interface LoaderProps {

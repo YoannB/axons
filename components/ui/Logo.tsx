@@ -12,7 +12,7 @@ import { useId } from "react";
 // the first copy (the hidden splash's).
 //
 // The pulse travels the axon back and forth (keyPoints 0;1;0) instead of looping
-// 0->1->0 by teleporting: no more visible jump at the end of the run. keySplines
+// 0->1->0 by teleporting, so there is no visible jump at the end of the run. keySplines
 // softens the ends. The orbit and the core already loop symmetrically (no jump).
 export function Logo({ size = 36, className }: { size?: number; className?: string }) {
     const grad = `${useId()}-grad`;

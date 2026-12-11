@@ -6,8 +6,7 @@ import "server-only";
 const buckets = new Map<string, { count: number; resetAt: number }>();
 const WINDOW_MS = 60_000;
 const MAX_PER_WINDOW = 10;
-// Memory bound: without it, a client changing IP on every request grows the
-// Map endlessly (expired buckets used to never be purged).
+// Memory bound: a client changing IP on every request must not grow the Map forever.
 const MAX_BUCKETS = 10_000;
 
 // Client IP. On Netlify, x-nf-client-connection-ip is set by the edge and overrides any

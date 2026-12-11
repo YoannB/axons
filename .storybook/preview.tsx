@@ -8,9 +8,8 @@ import { JS_CLASS } from "../lib/boot-script";
  * Parity with the application: the theme lives on documentElement
  * (see docs/react-effects.md: "documentElement.dataset.theme"), not on an
  * inner <div>. Reason: MuiDialog / Snackbar / Menu / Tooltip render in a
- * Portal attached to <body>, outside any <div> subtree. While data-theme
- * lived on the decorator div, portals inherited :root = dark and
- * stayed dark in Light mode (the Dialog screenshot bug). With the attribute
+ * Portal attached to <body>, outside any <div> subtree: with data-theme on a
+ * decorator div they would inherit :root = dark and stay dark in Light mode. With the attribute
  * on <html>, the [data-theme] tokens cascade to the whole tree, portals included.
  * The mutation is additive (setAttribute on one attribute), not destructive: it follows
  * the Effects discipline, no cleanup needed (idempotent, rewritten on every
@@ -25,16 +24,15 @@ function ThemedCanvas({ theme, children }: { theme: "dark" | "light"; children: 
     useEffect(() => {
         document.documentElement.setAttribute("data-theme", theme);
     }, [theme]);
-    // The div is no longer responsible for the tokens (now on <html>); it
-    // only keeps the padding + the full-canvas background (layout: "fullscreen").
-    // var(--bg-0) resolves from <html>, so it follows the theme, Light included.
+    // The tokens live on <html>; the div only adds the padding and the full-canvas background
+    // (layout: "fullscreen"). var(--bg-0) resolves from <html>, so it follows the theme.
     return <div style={{ padding: 24, background: "var(--bg-0)", minHeight: "100vh" }}>{children}</div>;
 }
 
 const preview: Preview = {
     parameters: {
         controls: { matchers: { color: /(background|color)$/i, date: /Date$/i } },
-        // 'fullscreen': the decorator fills the whole canvas => no more white band.
+        // 'fullscreen': the decorator fills the whole canvas (no white band).
         layout: "fullscreen",
     },
     globalTypes: {

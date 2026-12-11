@@ -43,7 +43,7 @@ const devGlobal = globalThis as { __aiQuotaMemory?: CasStore };
 //    resolves, the CAS read hangs (observed in prod: GET 404 in 30 ms, then stuck).
 //    It also keeps Next from caching quota counters.
 // 2. Body fully read (bufferResponse): safety net in case Next's internal property
-//    disappears — a fresh Response with no pending stream can no longer hang on cancel.
+//    disappears — a fresh Response with no pending stream cannot hang on cancel.
 // 3. Logging: Blobs retries silently on 429/5xx/network errors. Every HTTP failure
 //    is logged (method + status, never the URL: it may carry a signed token).
 //    404 (missing key) and 412 (stale ETag, CAS) are normal protocol replies.

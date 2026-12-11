@@ -66,7 +66,7 @@ export function withDeadline<T>(work: Promise<T>, ms: number): Promise<T> {
 }
 
 // Reads the body entirely and returns a fresh Response, with no pending stream. Cancelling its
-// body (what @netlify/blobs does on a 404) can no longer hang, even if `res` is a
+// body (what @netlify/blobs does on a 404) cannot hang, even if `res` is a
 // body.tee() branch (fetch patched by Next) whose cancellation never resolves.
 // Bodiless statuses (204/205/304): a Response cannot carry one.
 export async function bufferResponse(res: Response): Promise<Response> {

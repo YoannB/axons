@@ -22,7 +22,7 @@ export interface VideoLoadState {
     visible: boolean;
 }
 
-/** Mount the player now? On screen: at once (as before). Only near: once the page has loaded. */
+/** Mount the player now? On screen: at once. Only near: once the page has loaded. */
 export function shouldMountPlayer({ pageLoaded, near, visible }: VideoLoadState): boolean {
     return visible || (near && pageLoaded);
 }

@@ -2,10 +2,9 @@
 import { cn } from "@/lib/cn";
 import type { AppIconProps, IconName } from "./types";
 
-// Animatable outline (draw + ghost) per icon. The cookie is a clean disc: the old
-// version (circle + concave bite + h.01 dots) was unrecognizable as a pure stroke and
-// its micro-segments flickered under the draw animation. A cookie reads as one thanks to
-// the disc + solid chips, hence the DOTS field below.
+// Animatable outline (draw + ghost) per icon. The cookie is a clean disc: a bite and h.01 dots
+// would not read as a stroke and their micro-segments flicker under the draw animation. The
+// chips are solid dots, hence the DOTS field below.
 const OUTLINE: Record<IconName, string> = {
     star: "M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7z",
     bolt: "M13 2L4 14h6l-1 8 9-12h-6z",

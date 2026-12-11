@@ -10,7 +10,7 @@ import { Loader, SplashLoader } from "./Loader";
  * Loader uses useTranslations("common") => a next-intl provider is required in isolation.
  * Minimal fallback; can be removed if preview.tsx already mounts the app providers
  * with the real messages. The annotation is on the parameter (Dialog.stories.tsx pattern):
- * annotating the variable (withSplashDom: ComponentType = ...) broke the Story typing
+ * annotating the variable (withSplashDom: ComponentType = ...) breaks the Story typing
  * (TS2604/2786, "Story: {}").
  */
 const fallbackMessages = {

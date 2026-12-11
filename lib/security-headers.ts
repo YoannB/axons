@@ -11,7 +11,7 @@ const SOURCE = /^(?:'self'|'none'|https:\/\/(?:\*\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*
 /**
  * Origins allowed to embed the site in an iframe, from FRAME_ANCESTORS (space- or
  * comma-separated CSP sources: 'self', 'none', https://host, https://*.host, optional port).
- * Empty => ['self'] (same-origin only, the historical default). An invalid source throws at
+ * Empty => ['self'] (same-origin only). An invalid source throws at
  * build time: a typo must not silently open, nor silently close, framing.
  * 'self' is always kept unless the list is exactly 'none'.
  */

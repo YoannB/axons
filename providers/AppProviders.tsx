@@ -16,8 +16,7 @@ import { AppStateProvider } from "./AppStateProvider";
 const TIME_ZONE = "Europe/Paris";
 
 // Neutral root wrapper: the [locale] layout imports no @mui package directly.
-// data-theme is set by useTheme() called in MaterialProviders
-// (so no more <ThemeSync/> here: a single, idempotent effect).
+// data-theme is set by useTheme() called in MaterialProviders (a single, idempotent effect).
 export function AppProviders({
     locale,
     messages,

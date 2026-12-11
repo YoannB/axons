@@ -1,9 +1,8 @@
 import { DEFAULT_MAX_PROMPT_CHARS, parseAgent, renderPrompt } from "@/lib/ai/parse-agent";
 import { describe, expect, it } from "vitest";
 
-// Pure baseline (no fs/network/mock). NB: the `input` field no longer exists in the agent
-// contract (unified model: prompt always required, see docs/ai-capabilities.md) — the cases that
-// tested it were removed, not replaced by decorative ones.
+// Pure baseline (no fs/network/mock). The agent contract has no `input` field (unified model:
+// prompt always required, see docs/ai-capabilities.md).
 
 const FULL = `---
 id: hello

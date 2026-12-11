@@ -1,7 +1,7 @@
 import { PALETTE, type PaletteMode } from "@/constants/site";
 import { createTheme, type Theme, type ThemeOptions } from "@mui/material/styles";
 
-// The mode is passed as A parameter (no more hard-coded 'dark'): otherwise CssBaseline paints the
+// The mode is a parameter (never a hard-coded 'dark'): otherwise CssBaseline paints the
 // <body> #121212 and field texts stay light => light mode breaks.
 //
 // background.default/paper = 'transparent' so that styles/tokens.css (--* tokens) keeps

@@ -16,7 +16,7 @@ type ActiveLocale = (typeof routing.locales)[number];
 //
 // Keyboard: a disclosure (button + list of buttons), not an ARIA listbox/menu: Tab / Shift+Tab move
 // through the languages, Enter/Space pick one (native buttons), Escape closes and gives focus back to
-// the toggle. The former listbox roles promised arrow-key navigation the widget never had.
+// the toggle. Listbox roles would promise arrow-key navigation the widget does not have.
 export function LanguageSwitcher() {
     const locale = useLocale();
     const t = useTranslations("showcase");

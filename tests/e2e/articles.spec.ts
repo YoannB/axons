@@ -3,7 +3,7 @@ import { ARTICLES_ENABLED } from "../../constants/site";
 import { blockDisqus } from "./support/disqus";
 import { acceptCookiesButton, cookieBanner, languageButton, languageOption } from "./support/home";
 
-// v0.4.0 articles: listing -> article -> language switch onto the translated slug, SEO tags,
+// Articles: listing -> article -> language switch onto the translated slug, SEO tags,
 // sitemap and the home "latest articles" block. Relies on the two demo articles shipped in
 // content/articles/ (translated in every supported locale; a site that replaces the demo content
 // rewrites the title expectations below). The demo publishes no archived entry: the
