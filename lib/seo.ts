@@ -38,6 +38,19 @@ export function entryUrl(itemHref: EntryHref, locale: string, slug: string): str
     return absolute(entryPath(itemHref, locale, slug));
 }
 
+// Newest front-matter date (YYYY-MM-DD) across every translation of these entries, or undefined
+// when there is none. ISO dates sort as strings. Dates the sitemap's home and listings, which change
+// when an entry is published (app/sitemap.ts).
+export function newestEntryDate(entries: readonly ArticleEntry[]): string | undefined {
+    let newest: string | undefined;
+    for (const entry of entries) {
+        for (const { date } of Object.values(entry.translations)) {
+            if (newest === undefined || date > newest) newest = date;
+        }
+    }
+    return newest;
+}
+
 // Localized path of an article translation (the default collection).
 export function articlePath(locale: string, slug: string): string {
     return entryPath("/articles/[slug]", locale, slug);

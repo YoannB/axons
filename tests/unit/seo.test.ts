@@ -41,6 +41,7 @@ import {
     articlePath,
     listingPageMetadata,
     listingPagePath,
+    newestEntryDate,
     pageMetadata,
 } from "@/lib/seo";
 
@@ -183,6 +184,32 @@ const BOTH: ArticleEntry = {
     translations: { en: article("en", "hello", { image: "/articles/demo/cover.png" }), fr: article("fr", "bonjour") },
 };
 const FR_ONLY: ArticleEntry = { id: "demo", translations: { fr: article("fr", "bonjour") } };
+
+describe("newestEntryDate", () => {
+    const entry = (id: string, dates: Record<string, string>): ArticleEntry => ({
+        id,
+        translations: Object.fromEntries(Object.entries(dates).map(([locale, date]) => [locale, { date } as Article])),
+    });
+
+    it("is undefined without entries", () => {
+        expect(newestEntryDate([])).toBeUndefined();
+    });
+
+    it("is undefined when no entry has a translation", () => {
+        expect(newestEntryDate([entry("a", {})])).toBeUndefined();
+    });
+
+    it("picks the newest date across entries and translations", () => {
+        const entries = [entry("a", { en: "2026-01-05", fr: "2026-03-01" }), entry("b", { en: "2026-02-10" })];
+        expect(newestEntryDate(entries)).toBe("2026-03-01");
+    });
+
+    it("keeps the first of equal dates and ignores older ones", () => {
+        expect(
+            newestEntryDate([entry("a", { en: "2026-03-01" }), entry("b", { en: "2026-03-01", fr: "2025-12-31" })]),
+        ).toBe("2026-03-01");
+    });
+});
 
 describe("articlePath", () => {
     it("builds the localized path with the translated slug", () => {

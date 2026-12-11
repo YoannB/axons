@@ -95,8 +95,10 @@ collection ("reminders", …), with `content/<collection>/` in place of
   `disqus-react` import). See _Comments_.
 - `lib/seo.ts` — `articleMetadata` (with the entry's social image, `/og/<locale>/<route>/<slug>.png`)
   / `articleJsonLd` (optional `itemHref` / `schemaType`) /
-  `articlePath` / `entryPath`; `app/sitemap.ts` adds one entry per served translation of every
-  ENABLED collection.
+  `articlePath` / `entryPath` / `newestEntryDate`; `app/sitemap.ts` adds one entry per served
+  translation of every enabled collection, dated by its front matter. The home and each listing
+  carry their newest entry's date (`newestEntryDate`); the other static pages carry no
+  `lastModified` (the build date would be false and change on every deploy).
 
 ## Pagination
 
