@@ -18,7 +18,7 @@ const noop = () => {};
  * to match the web interface rendering (halo / gradient).
  *
  * Progress bar (`showProgress`): the `toastProgress` CSS animation is
- * Not infinite (`forwards`); `key={generation}` therefore remounts the `Toast` node
+ * not infinite (`forwards`); `key={generation}` therefore remounts the `Toast` node
  * on every re-display, which replays the bar from scaleX(1). Without this
  * remount, a toast re-displayed on the same node would keep the bar already at
  * scaleX(0) (invisible). That is why `generation` exists, not a detail.

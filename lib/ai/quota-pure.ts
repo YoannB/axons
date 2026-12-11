@@ -157,7 +157,7 @@ export function decideGlobal(n: number, cfg: QuotaConfig): Decision<number> {
 
 // Refund (error / empty reply): only a useful call counts, so both the
 // daily credit and the burst slot are given back. The burst remains an anti-flood brake: calls
-// In progress keep their slot, which bounds the parallelism of one IP.
+// in progress keep their slot, which bounds the parallelism of one IP.
 export function refundIpState(state: IpState): IpState {
     return {
         ...state,

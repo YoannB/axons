@@ -49,7 +49,7 @@ and light-mode tokens live in `docs/ui-material.md`.)
 
 Single source of the painted theme: before hydration the boot script (`lib/boot-script.ts`,
 built from the `LS_THEME_MODE` / `COOKIE_THEME` constants) sets `data-theme`, resolving the mode
-exactly like `hydrateClient` (localStorage JSON-decoded first — `writeLS` stores `"dark"` With
+exactly like `hydrateClient` (localStorage JSON-decoded first — `writeLS` stores `"dark"` with
 quotes —, then the cookie, then `prefers-color-scheme`). After hydration `useTheme`'s Effect
 writes `data-theme`, but only from client snapshots: it is gated by `useHydrated()`
 (`hooks/use-hydrated.ts`, a `useSyncExternalStore` whose server snapshot is `false`). During the

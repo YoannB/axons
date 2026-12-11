@@ -10,9 +10,9 @@ reply must raise the `empty` error toast, not an empty success toast. While a ca
 `aiPending` disables the button, blocks edits, and prevents re-clicks. The whole orchestration
 (pending guard, quota, increment, success/error toasts) lives in one hook,
 `hooks/use-ai-call.ts`, reused by every AI button — never duplicate it per component. The
-Server decides what a call costs (see the _Rate limit_ heading): every answer of `/api/run`
+server decides what a call costs (see the _Rate limit_ heading): every answer of `/api/run`
 carries `quota: { remaining }` when the server quota is enforced, and the hook
-Aligns the browser counter on it (`syncUsage`), on success and on error alike. Without that
+aligns the browser counter on it (`syncUsage`), on success and on error alike. Without that
 field (fail-open, old server) the local fallback applies: `increment()` runs after the `await`,
 after the `if (!reply)` guard and after `onSuccess` accepted the reply, so a thrown HTTP error
 (`postJson` raises on `!res.ok`) or an empty 200 reply never debits a call. By default a useful reply is shown as a success toast
@@ -44,7 +44,7 @@ re-derive it. CI sets a placeholder key so the AI specs run; no spec reaches the
 `prompt` — the user message, always required and non-empty (the concrete task).
 
 `agent` — the profile, required by `run()` and `/api/run`: a `## Agent profile` section in the
-System message (its system prompt, placeholders substituted from `inputs`) and it governs
+system message (its system prompt, placeholders substituted from `inputs`) and it governs
 execution params (`model`/`temperature`/`maxTokens`/`timeoutMs`/`maxPromptChars`). Without an
 agent the route would be an open relay to the model (free prompt, default settings); with one,
 the site bounds what each call can cost.
@@ -78,7 +78,7 @@ as fallback, are the named variables the procedure interpolates (e.g. `locale`, 
 `lib/ai/compose.ts` — pure `composeRun({ prompt, agent?, skill?, inputs?, includeResources? })`
 → `{ messages:[{role,content}], model, temperature, maxTokens, timeoutMs }`. No fs/network/
 `server-only` → importable and 100%-unit-tested. Throws on empty prompt. Resource filter is
-Tolerant (a requested-but-missing relPath is ignored, never crashes the request).
+tolerant (a requested-but-missing relPath is ignored, never crashes the request).
 
 `lib/ai/output.ts` — pure output contract (`parseOutputContract`, tolerant `extractJsonObject`,
 `checkOutput`) and request budget (`REQUEST_BUDGET_MS`, `modelTimeoutMs`).
@@ -112,10 +112,10 @@ is the orchestrator: load (fs) → validate → composeRun (pure) → runPrompt 
 the request budget) → `checkOutput` (the agent's output contract; a broken reply throws
 `AiError('unusable', 502)`). Every
 load/validate/compose failure (bad/missing capability, empty prompt) maps to
-`AiError('invalid', 400)` Here, before the network, so `runPrompt` only sees model failures.
+`AiError('invalid', 400)` here, before the network, so `runPrompt` only sees model failures.
 A missing `agentId` throws `AGENT_REQUIRED` there too (mapped to `invalid` 400), so no caller of
-`run` can bypass the agent rule. `runAgent` / `runSkill` / `buildSkillPayload` No longer exist —
-do not reintroduce them.
+`run` can bypass the agent rule. There is no `runAgent` / `runSkill` / `buildSkillPayload`: do not
+add per-kind entry points.
 
 ## HTTP
 
@@ -125,7 +125,7 @@ skillId?, inputs?, includeResources? }`. A missing or empty `agentId` answers `4
 field, no model call). The route owns HTTP concerns (best-effort rate limit, body parse, locale
 resolution, injecting `locale` into `inputs`); composition/network live in `lib/ai`.
 
-The former `/api/hello` route is removed (v0.23.0). The greeting buttons ("Test the AI" in the
+There is no greeting route: the greeting buttons ("Test the AI" in the
 showcase and the SEO CTA) post `{ prompt: "Greet the visitor.", agentId: "hello", inputs: { locale } }`
 to `/api/run` (`HELLO_BODY`, `components/home/ComponentShowcase.tsx`); the E2E client specs mock
 `**/api/run`. `useAiCall(endpoint, buildBody, onSuccess?)` has no default body: every caller
@@ -134,7 +134,7 @@ names its agent.
 ## Agent contract — `capabilities/agents/<id>.md`
 
 YAML front matter delimited by `---` head and tail (`lib/frontmatter.ts`, see the _Front matter
-is YAML_ heading); `key: value` scalars; `id` Required (a bare number is read as text); `name`
+is YAML_ heading); `key: value` scalars; `id` required (a bare number is read as text); `name`
 defaults to `id`; `model` defaults to the site's `OPENROUTER_MODEL` (see the _Site default
 model_ heading); an empty value counts as absent; `temperature` / `maxTokens` / `timeoutMs` default to 0.7/300/25000 and must be
 finite (NaN/Infinity is an authoring error and throws, never silently defaults);
@@ -151,9 +151,8 @@ and contradictory. Parser: `lib/ai/parse-agent.ts` (fail-fast, BOM/CRLF tolerant
 
 ## Front matter is YAML (agents, skills, articles)
 
-Since v0.23.0 agents and skills are read by the same YAML reader as the articles
-(`lib/frontmatter.ts`, the `yaml` library). The documented format is unchanged, but three
-authoring habits that the former line reader tolerated are now YAML errors or change meaning:
+Agents and skills are read by the same YAML reader as the articles (`lib/frontmatter.ts`, the
+`yaml` library). Three authoring habits are YAML errors or change meaning:
 
 - A value holding `: ` must be quoted: `description: "Step 1: read the file"`.
 - ` #` starts a comment: `name: Tool #2` reads `Tool`. Quote the value to keep the `#`.
@@ -198,7 +197,7 @@ E2E uses); a derived site deletes it with the rest of the demo.
 ## Skill contract — `capabilities/skills/<id>/SKILL.md` (+ resource files/subdirs)
 
 A skill is a directory, not a flat file. The manifest `SKILL.md` has `---` frontmatter with
-`name` and `description` Required.
+`name` and `description` required.
 
 App-specific fields should live under `metadata:` to avoid conflicting with editor-owned
 agent schemas, such as VS Code agent validation. The supported metadata keys are:
@@ -364,7 +363,7 @@ Rules that must hold:
 
 On Netlify (`@netlify/plugin-nextjs`), the handler runs behind a fake Node request/response
 whose `close` is emitted only after the handler ends, and Next derives `request.signal` from
-that `close`: when the browser gives up, `request.signal` Never fires and the handler runs to
+that `close`: when the browser gives up, `request.signal` never fires and the handler runs to
 the end. (Under `next start` it does fire, which is why local runs hide the problem.) A success
 sent after the browser's 30 s keeps a credit the browser never counted.
 

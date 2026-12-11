@@ -7,7 +7,7 @@
 // Protocol: the spec's prompt is `mock:{"id":"<unique>","reply":"<model reply>"}`. The mock
 // answers an OpenAI-style chat completion whose content is `reply`, and remembers `id`;
 // GET /seen?id=<unique> tells the spec the call really came here (a reused dev server started
-// Without OPENROUTER_BASE_URL would otherwise go to the real provider unnoticed).
+// without OPENROUTER_BASE_URL would otherwise go to the real provider unnoticed).
 // Erasable TypeScript only (no enum, no parameter property): run directly by Node 24.
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 

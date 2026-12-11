@@ -139,7 +139,7 @@ function BaseButton({
                           filter: "brightness(1.06)",
                       }
                     : { boxShadow: "0 8px 22px rgba(0,0,0,.28)" },
-                // Disabled state, variants without A painted background (outlined = secondary, text = ghost):
+                // Disabled state, variants without a painted background (outlined = secondary, text = ghost):
                 // MUI applies opacity .38 to the primary color (#7c5cff), which on a light background
                 // (light --bg-0 #dfe5f0, or a white surface in an app) drops to ~1.5:1 => ghost
                 // button (see the Disabled/Light story). The contained (primary) variant is excluded from this

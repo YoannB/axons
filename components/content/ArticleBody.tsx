@@ -5,7 +5,7 @@ import rehypeHighlight, { type Options as HighlightOptions } from "rehype-highli
 import remarkGfm from "remark-gfm";
 
 // Markdown rendered as React elements (no dangerouslySetInnerHTML; raw HTML in the source is
-// Not interpreted). GitHub-flavored: tables, task lists, strikethrough, autolinks; highlighted code.
+// not interpreted). GitHub-flavored: tables, task lists, strikethrough, autolinks; highlighted code.
 // The article title is the page <h1>: a "# Heading" in the body is demoted to <h2>.
 // Fenced code blocks are highlighted at render (Server Component, static page): highlight.js
 // grammars via lowlight emit `hljs-*` classes, coloured by tokens in styles/articles.css; no

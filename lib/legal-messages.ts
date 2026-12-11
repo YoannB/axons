@@ -1,5 +1,5 @@
 // Legal publisher values (LEGAL_* env, read in i18n/request.ts) injected into messages/<locale>.json
-// Before next-intl. The legal/privacy pages read their sections with `t.raw`, so next-intl never
+// before next-intl. The legal/privacy pages read their sections with `t.raw`, so next-intl never
 // evaluates ICU there: a plain `{token}` is string-substituted with an ICU-escaped value (unchanged
 // behaviour), and only a string that carries an `{addressKind, select, …}` is formatted here with
 // intl-messageformat, the raw values passed as ICU arguments (so no escaping shows through).

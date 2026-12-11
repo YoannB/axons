@@ -7,7 +7,7 @@ import { clientIpFrom, hitRateLimit } from "@/lib/ai/rate-limit";
 import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 // Unified AI route. Quota: hitRateLimit (memory, free) then reserveQuota (shared store)
-// Before the LLM; credit refunded (refundQuota) if run throws (including an `unusable` reply
+// before the LLM; credit refunded (refundQuota) if run throws (including an `unusable` reply
 // that broke the agent's output contract) or the reply is empty. Every answer carries
 // `quota.remaining` when the quota is enforced, so the browser counter follows the server.
 // Body: { prompt (required), agentId (required), skillId?, inputs?, includeResources? }.

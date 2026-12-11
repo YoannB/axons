@@ -17,12 +17,12 @@
   localized `lang` via `getLocale()`.
 - `app/[locale]/layout.tsx` = segment: validates locale, `getMessages({ locale })`, mounts
   providers + chrome: Header + `<main>` + Footer, then CookieBanner/GtmScript/SplashLoader. Must
-  Not contain `<html>`/`<body>` nor import `globals.css`. Exposes `generateStaticParams`.
+  not contain `<html>`/`<body>` nor import `globals.css`. Exposes `generateStaticParams`.
 - `app/[locale]/page.tsx` = home metadata (`meta.home`) + the home body
   (`components/home/Home.tsx`).
 - Legal/sitemap pages = static Server Components (`params:{locale}`).
 - `app/[locale]/[...rest]/page.tsx` = catch-all calling `notFound()`: unknown paths under a
-  locale render `app/[locale]/not-found.tsx` Inside the segment layout. Without it Next renders
+  locale render `app/[locale]/not-found.tsx` inside the segment layout. Without it Next renders
   its default 404 outside the layout (no providers, no SplashLoader) and the splash only leaves at
   `SPLASH.maxMs`. There is no `app/[locale]/loading.tsx` (nor a `<Suspense>` above a page): it
   would start streaming before `notFound()` runs and turn every 404 into a 200
@@ -54,7 +54,7 @@ safety net relies on: `tests/e2e/slow-js.spec.ts`). `InlineScript` is a Client C
 `lib/boot-script.ts` (unit-tested by running the string in jsdom). It reads localStorage
 (JSON-decoded, as `writeLS` stores it) then the theme cookie, resolves `system` via matchMedia, sets `documentElement.dataset.theme`, adds
 `has-consent` when the consent cookie exists, and sets `lang` from the pathname for every
-Served locale (the list is serialized from `i18n/locales.ts` at build). First of all it adds `js`
+served locale (the list is serialized from `i18n/locales.ts` at build). First of all it adds `js`
 on `<html>` (JavaScript runs: the splash and the JS-only controls show) and, when `SPLASH.enabled`,
 arms the splash safety net (`splash-timeout` after `SPLASH.maxMs`; docs/seo-layout.md →
 Pre-hydration splash).
@@ -68,7 +68,7 @@ embed the site (e.g. a portfolio showing it in an iframe), in which case `X-Fram
 dropped because it cannot express an allowlist. Invalid sources fail the build. Netlify deploy
 previews have their own hosts: list them explicitly, never widen to `https://*.netlify.app`.
 Third-party comments add the Disqus origins (`*.disqus.com`, `*.disquscdn.com`, `disqus.com`
-frames) to `script-src`, `style-src`, `img-src`, `frame-src` and `connect-src` Only when comments
+frames) to `script-src`, `style-src`, `img-src`, `frame-src` and `connect-src` only when comments
 are active: `next.config.ts` reads `COMMENTS_ENABLED` from `constants/site.ts` (docs/articles.md →
 Comments).
 
@@ -76,7 +76,7 @@ Comments).
 
 A common Next/next-intl skeleton puts `i18n.ts`, `navigation.ts`, `proxy.ts` under `app/`.
 In this repo they do not. Server message-loading config = `i18n/request.ts`; typed
-navigation/routing = `i18n/routing.ts`; interception = `middleware.ts` At the root (active,
+navigation/routing = `i18n/routing.ts`; interception = `middleware.ts` at the root (active,
 because the Netlify adapter does not yet support the `proxy` convention — the deprecation
 warning is expected and acceptable), with `proxy.ts.disabled` parked at the root. Do not
 move these under `app/`, and do not delete `middleware.ts` to silence the warning.

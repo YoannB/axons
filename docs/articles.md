@@ -103,7 +103,7 @@ collection ("reminders", …), with `content/<collection>/` in place of
 ## Pagination
 
 A collection is paginated when it declares a `pageHref` (the articles do). Without one, its listing
-shows every entry on one page, as before 0.21.0.
+shows every entry on one page.
 
 - **URLs**: page 1 is the listing itself (`/articles`); page N >= 2 is `pageHref` with `[n]` = N
   (`/articles/page/2`, `/es/articulos/pagina/2`, `/de/artikel/seite/2`: the segment is translated in
@@ -118,10 +118,10 @@ shows every entry on one page, as before 0.21.0.
   and `tests/e2e/http-status.spec.ts` check it.
 - **Page size**: `pageSize` in `COLLECTION_DEFAULTS` (`DEFAULT_PAGE_SIZE` = 10: a one-column feed,
   a light page, the usual blog convention), overridable per collection in `COLLECTIONS`. Integer >= 1,
-  else the build fails. A collection that fits in one page renders exactly as before: no pager, no
+  else the build fails. A collection that fits in one page has no pager, and no
   page route answers (`/page/2` is a 404).
 - **Rendering**: on demand, like the listing (no `generateStaticParams`: the New badges are
-  computed per request, and a static page under `[locale]` broke production before; see _Runtime &
+  computed per request, and a static page under `[locale]` breaks production; see _Runtime &
   deploy_). Entries are sliced from `getEntries`, newest first, fallback entries included, so every
   served locale has the same number of pages.
 - **SEO**: each page is its own canonical (never page 1, or older entries stop being discovered);
@@ -145,9 +145,9 @@ shows every entry on one page, as before 0.21.0.
 - **Card-agnostic**: the pager only reads `[data-feed-items]`'s children, so a site that renders its
   own cards keeps the behaviour. Appended cards are not hydrated: keep them plain links (a click is a
   full navigation).
-- **No MUI in the cards** (since 0.22.0): the appended cards are the next page's HTML, so they must
+- **No MUI in the cards**: the appended cards are the next page's HTML, so they must
   only use global CSS, which every page already has. A MUI part would bring Emotion CSS that only
-  the fetched page carries (the New badge used to be a MUI Chip, only on some pages). The status
+  the fetched page carries. The status
   badges are plain `.entry-badge` spans (`EntryBadges`, `styles/articles.css`). Guarded by
   `tests/e2e/articles-pagination.spec.ts` (no `css-*` / `Mui*` class under `[data-feed-items]`) and
   `tests/unit/entry-badges.test.tsx`. A site with its own cards keeps them MUI-free too.

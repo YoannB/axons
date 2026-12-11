@@ -82,7 +82,7 @@ Bidirectional but geometry-locked. The trigger sentinel is `position:absolute` a
 the media (independent of the fixed state), and an in-flow placeholder takes the same height
 the moment the media goes `fixed`, so the block height is identical in both states and the
 sentinel is never displaced by the toggle (no flow↔fixed oscillation). The caption is rendered
-Outside the media component (in flow) so the placeholder equals the media to the pixel. Pinning
+outside the media component (in flow) so the placeholder equals the media to the pixel. Pinning
 fires the instant the top leaves the viewport and un-pins the instant it re-appears. The
 embedded iframe is never unmounted to "pause": `everMounted` is sticky-true and play/pause is
 driven by the provider postMessage API (YouTube `enablejsapi=1`); the poster shows only until
@@ -180,7 +180,7 @@ the viewport (`max-height: calc(100dvh - 64px)` with a `vh` fallback, `overflow-
 
 Ad slots render placeholders in development and are hidden in production until real tags and
 consent exist (`components/ui/AdSlot.tsx`, `ADS_ENABLED`). The cookie banner itself renders
-Only when a tracker needing consent is configured (`CONSENT_REQUIRED` = GTM id set or ads
+only when a tracker needing consent is configured (`CONSENT_REQUIRED` = GTM id set or ads
 enabled or comments active, pure `lib/flags.ts`): no banner theatre on a tracker-free site (CNIL).
 It lists exactly the configured purposes (`cookie.purposes.{analytics,ads,comments}`); "Accept"
 grants them all, "Refuse" none (Disqus comments: docs/articles.md → Comments). When it exists,
@@ -253,8 +253,8 @@ Status: every `notFound()` under `[locale]` (unknown path through the catch-all,
 unknown slug, out-of-range `/page/N`) answers a real `404` + `robots: noindex`, because nothing
 streams before the page (see _Pre-hydration splash → Navigation_: never add a `loading.tsx` or a
 `<Suspense>` above such a page). e2e: `tests/e2e/http-status.spec.ts`.
-Limit (Next 16, accepted by the user in 0.22.0): a `notFound()` thrown before streaming gets an
-Empty HTML shell (`<html id="__next_error__">`, title and `noindex` in the head): the not-found UI
+Accepted limit (Next 16): a `notFound()` thrown before streaming gets an
+empty HTML shell (`<html id="__next_error__">`, title and `noindex` in the head): the not-found UI
 is in the RSC payload and the browser renders it. A visitor without JavaScript gets the 404 status
 and the title, not the page body; crawlers get what matters (404 + noindex). Why: the not-found UI
 is shown by a class error boundary (`next/dist/client/components/http-access-fallback/

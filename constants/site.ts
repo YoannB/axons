@@ -37,7 +37,7 @@ export const GITHUB_URL = "https://github.com/YoannB/axons";
 export const SITE_URL: string = normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 export const AI_DAILY_LIMIT = Number(process.env.NEXT_PUBLIC_AI_DAILY_LIMIT ?? 0) || 0;
 // AI feature switch. NEXT_PUBLIC_AI_ENABLED is computed by next.config.ts at build time from the
-// Presence of OPENROUTER_API_KEY (only the boolean reaches the client, never the key). No key or a
+// presence of OPENROUTER_API_KEY (only the boolean reaches the client, never the key). No key or a
 // daily limit of 0 => every AI surface (buttons, counter, notices, dev reset) is hidden.
 export const AI_ENABLED = isAiEnabled(process.env.NEXT_PUBLIC_AI_ENABLED, AI_DAILY_LIMIT);
 // Time zone of the AI "day" (client counter and server quota keys): empty => UTC.

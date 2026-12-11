@@ -8,7 +8,7 @@ import { JS_CLASS } from "../lib/boot-script";
  * Parity with the application: the theme lives on documentElement
  * (see docs/react-effects.md: "documentElement.dataset.theme"), not on an
  * inner <div>. Reason: MuiDialog / Snackbar / Menu / Tooltip render in a
- * Portal attached to <body>, outside any <div> subtree: with data-theme on a
+ * portal attached to <body>, outside any <div> subtree: with data-theme on a
  * decorator div they would inherit :root = dark and stay dark in Light mode. With the attribute
  * on <html>, the [data-theme] tokens cascade to the whole tree, portals included.
  * The mutation is additive (setAttribute on one attribute), not destructive: it follows

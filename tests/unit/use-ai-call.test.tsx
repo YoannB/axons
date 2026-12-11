@@ -1,6 +1,6 @@
 // hooks/use-ai-call.ts: the one orchestration of an AI button (docs/ai-capabilities.md). Each `it`
 // locks one branch of the credit invariant: the server's `quota.remaining` wins (sync) on success
-// And on error; without it, only a useful accepted reply counts (+1). postJson is mocked (its
+// and on error; without it, only a useful accepted reply counts (+1). postJson is mocked (its
 // own branches live in api.test.ts); the store is real.
 import { useAiCall } from "@/hooks/use-ai-call";
 import { StoreContext } from "@/hooks/use-store";

@@ -5,7 +5,7 @@ text" (proofreading, rephrasing, summarizing with a visible delta, template fill
 kit is AI-agnostic: it compares two strings; where the second string comes from (a model
 reply, a fixed reference, a rule engine) is the app's business. Domain rules built on top
 (for example an AI-disclosure verdict from the kind of edits) belong to the app built on it,
-Not here.
+not here.
 
 ## Pure logic (100%-branch rule, see `docs/testing.md`)
 

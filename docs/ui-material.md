@@ -3,7 +3,7 @@
 ## Boundary
 
 `@mui/*` imports, MUI types, the MUI theme, `sx`, `styled`, and `.Mui*` selectors exist
-Only inside `components/ui/material/`. Elsewhere consume the neutral API from
+only inside `components/ui/material/`. Elsewhere consume the neutral API from
 `components/ui` and types from `components/ui/types.ts`. The neutral API must never leak
 `sx`/`classes`/`slotProps`/`MuiTheme`. Business layout must not depend on MUI-generated
 class names; use application CSS classes and `--*` custom properties. ESLint
@@ -15,11 +15,11 @@ prop-leak — that is on you).
 `buildTheme(mode, palette = PALETTE[mode])` takes the resolved light/dark value (never a
 hardcoded `'dark'`) and the site's colours (`constants/site.ts` `PALETTE`: `primary`, `secondary`,
 `contrastText` = text on the primary). `palette.background.default` and `paper` are `transparent` (a hardcoded dark + opaque
-CssBaseline background is what previously broke light mode), and the `MuiCssBaseline`
+CssBaseline background breaks light mode), and the `MuiCssBaseline`
 `styleOverrides` re-point `body` at `background-color: var(--bg-0); color: var(--text-1)`:
 CssBaseline's own `body` rule (`--mui-palette-background-default` = transparent,
-`--mui-palette-text-primary`) is injected after `styles/base.css` and used to erase `--bg-0` and,
-with a palette of the other mode (Storybook), paint the text white on light. Tokens stay
+`--mui-palette-text-primary`) is injected after `styles/base.css`: without the override it erases `--bg-0` and,
+with a palette of the other mode (Storybook), paints the text white on light. Tokens stay
 authoritative. The primary (gradient) button label is the `--btn-fg` token, not the palette. Light mode = a tinted background (`--bg-0`
 soft blue-grey, not white) with white shadowed cards; accent glow reduced via `--glow`.
 Tokens in `:root` / `[data-theme="light"]` are the single source of truth for colors.
@@ -66,7 +66,7 @@ like any other link (no target, no hint).
 must keep the focus (a native `disabled` button drops it, sending keyboard and screen-reader users
 back to `<body>`). It renders `loading`'s spinner and look (the `Mui-disabled` class carries MUI's
 disabled styles and the contrast rule above) with `aria-disabled="true"` + `aria-busy="true"`,
-Without the `disabled` attribute; clicks, Enter and Space are swallowed (`preventDefault`:
+without the `disabled` attribute; clicks, Enter and Space are swallowed (`preventDefault`:
 `onClick` is not called, a submit button does not submit). `loading` is unchanged (native
 `disabled`, focus lost) and wins over `busy`, as does `disabled`. Unit guard:
 `tests/unit/button.test.tsx`.
@@ -81,7 +81,7 @@ Without the `disabled` attribute; clicks, Enter and Space are swallowed (`preven
 - Field border: a full conic gradient (accent-1 ↔ accent-2 over 360°, no transparent stops)
   animated through `@property --angle`; the MUI outline stays underneath as the fixed border
   when unfocused. An arc with hard stops projects as a variable-size blob — do not use.
-- Gauge hover: a `drop-shadow` Filter + value/track color shift, never a box
+- Gauge hover: a `drop-shadow` filter + value/track color shift, never a box
   transform/scale/translate (same endless-oscillation invariant). A filter does not move the
   layout box, so the pointer stays covered.
 - Dialog close icon: a dedicated `crossDraw` keyframe (1 → 0, `forwards`) so the X draws and

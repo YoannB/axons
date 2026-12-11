@@ -8,7 +8,7 @@ why `lib/ai/parse-agent.ts`, `lib/ai/parse-skill.ts`, `lib/ai/compose.ts` (`comp
 deterministic, fast, and each `it` locks one branch (including every `throw` and every
 `??` / `continue` / `includes` boundary). Replicate this shape for any new pure lib.
 
-Gotcha that bit this repo: a pure-module test that builds its fixtures by calling the parser at
+Gotcha: a pure-module test that builds its fixtures by calling the parser at
 top-level (`const X = parseAgent(...)`) must give every fixture a closing `---`; the parser is
 fail-fast, so a missing tail delimiter throws at module import (before any `it` runs) and yields
 "0 test / Failed Suites" while other files still pass. Inline fixtures in
@@ -121,13 +121,13 @@ Claude Code keeps session worktrees in `.claude/worktrees/*`: full checkouts wit
 say so explicitly rather than rely on an implicit default:
 
 - ESLint: `".claude/**"` in the global ignores of `eslint.config.mjs` (flat config does not read
-  `.gitignore`; without it a checkout with worktrees reported ~1.9k errors).
+  `.gitignore`; without it a checkout with worktrees reports ~1.9k errors).
 - Prettier: `.claude/` in `.prettierignore` (Prettier also reads `.gitignore`, which lists it).
 - TypeScript: `.claude` in `tsconfig.json` `exclude` (TS wildcards already skip dot-folders).
 - Vitest: `.claude/**` in `test.exclude` (`include` is anchored anyway).
 - Playwright needs nothing (`testDir: tests/e2e`); Storybook neither (`../components/**`).
 
-`tests/unit/tooling-ignores.test.ts` Asks ESLint (`isPathIgnored`) and Prettier (`getFileInfo`)
+`tests/unit/tooling-ignores.test.ts` asks ESLint (`isPathIgnored`) and Prettier (`getFileInfo`)
 and checks the TS / Vitest configs; it fails if one of the ignores is dropped. Add the same
 entry to any new tool that walks the repository. The ESLint and Prettier cases load the real
 tool (config + plugins), which can exceed Vitest's 5 s default under a loaded parallel run: they
