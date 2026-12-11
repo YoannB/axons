@@ -326,3 +326,13 @@ Windows, NVDA + Chrome or Firefox), on home, a listing, an entry and a legal pag
    field; nothing relies on colour alone.
 6. `prefers-reduced-motion` (Windows: Settings > Accessibility > Visual effects > Animation
    effects off): animations stop, nothing essential is lost.
+
+## Design references and mockups
+
+Mockups (attached to the agent, in `mockups/`, or described in the spec) are references, not
+permission to break the architecture: map them to the existing components and CSS tokens, add no
+`@mui/*` import outside `components/ui/material/`, keep the responsive strategy, the theme system
+and the neutral component API. Visual changes go through `styles/**` (ordered by
+`app/globals.css`), `components/ui/material/index.css` and the adapter components; business
+components never depend on MUI class names. When a reference cannot be met within these rules,
+say why and propose the closest compliant alternative.

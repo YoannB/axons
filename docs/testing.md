@@ -70,7 +70,10 @@ the on-demand compilation made specs time out, and a missing daily limit (0) dis
 button and makes the server quota answer 429 to every call. Pull requests run the `chromium`
 project only; nightly/manual runs add `mobile`.
 `npx playwright install` is a documented prerequisite (browsers are not auto-downloaded
-everywhere); a missing executable fails every test before rendering.
+everywhere; on a Linux CI, `npx playwright install --with-deps chromium`); a missing executable
+fails every test before rendering. Visitor-level specs also cover a visitor without JavaScript
+(`no-js.spec.ts`), slow JavaScript (`slow-js.spec.ts`: the splash leaves at `SPLASH.maxMs`) and the
+HTTP status a crawler gets (`http-status.spec.ts`: real 404s, the `/page/1` 308).
 
 URLs in specs: the default locale has no prefix (`localePrefix: "as-needed"`), so build expected
 hrefs/URLs with `lp(locale, path)` / `lpRe(locale, path)` (`tests/e2e/support/locale-path.ts`)
@@ -87,6 +90,19 @@ enforced by `.gitattributes`).
 Do not claim a lib is covered from a passing run alone: a command that starts without an obvious
 error is not a passing test. `npm audit` must report severity / affected package / fix
 availability / impact; never claim "zero vulnerabilities" from direct-dependency versions alone.
+
+## Continuous integration (`.github/workflows/ci.yml`)
+
+- Trigger: pull requests to `main` that are not drafts (marking one "Ready for review" starts the
+  run; a new push cancels the run in progress), plus a nightly `schedule` and `workflow_dispatch`.
+  A branch without a pull request runs nothing.
+- Steps: `npm ci`, typecheck, lint, format check, unit tests (with the coverage thresholds),
+  build, Playwright E2E, Storybook build, and an informative `npm audit`. The Playwright report is
+  uploaded when a step fails; browsers are cached per version.
+- No secret needed: browser specs mock `/api/*`, server-contract specs stop at validation (see
+  the environment set by `ci.yml` above).
+- To make it mandatory, add a ruleset on `main` (Settings → Rules → Rulesets): require a pull
+  request and the `verify` status check, block force pushes, keep the bypass list empty.
 
 ## Cross-tool invariants (alias, audit --force, preview deploy, versions)
 

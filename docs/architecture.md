@@ -10,6 +10,26 @@
 - `AGENTS.md` + `docs/**` = instruction loaded by the coding agent from disk, on demand.
   Never routed through `loadSkill`/`serializeSkillResources`; the app does not read them.
 
+## Repository layout
+
+```text
+app/            Next.js App Router (root layout, [locale] segment, /api/run, sitemap, og images)
+capabilities/   model-facing agents and skills, read at runtime
+components/     neutral UI API (ui/), the MUI adapter (ui/material/), layout/home/content
+constants/      site identity and configuration (site.ts)
+content/        Markdown collections (content/<collection>/<id>/<locale>.md)
+docs/           on-demand rules for coding agents (routed by AGENTS.md)
+hooks/          client hooks, including the single AI call hook
+i18n/           next-intl routing, pathnames, request config
+lib/            pure logic and server modules (lib/ai, lib/articles, lib/text…)
+messages/       localized user-facing copy, one file per locale
+providers/      app providers
+public/         static assets
+styles/         global (non-MUI) CSS, ordered by app/globals.css
+tests/          Vitest unit (tests/unit) and Playwright E2E (tests/e2e)
+mockups/        the Axons design references (delete them in a derived site)
+```
+
 ## Layout & authority
 
 - `app/layout.tsx` = true root: owns `<html>`/`<body>`, global metadata, the `globals.css`

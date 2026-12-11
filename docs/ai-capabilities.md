@@ -38,6 +38,8 @@ surface gates on it: `useDailyLimiter` (`hidden`, `canCall`), `LimitBadge`,
 disclosure on a site that makes no AI call). The server stays authoritative: without a key
 `/api/run` answers `503`. A new AI surface must read `AI_ENABLED` (or `useDailyLimiter`), never
 re-derive it. CI sets a placeholder key so the AI specs run; no spec reaches the provider.
+On Netlify, scope `OPENROUTER_API_KEY` to **Builds and Functions**: a key the build cannot see
+leaves the AI hidden.
 
 ## The model (one execution composing three bricks)
 
@@ -131,6 +133,24 @@ to `/api/run` (`HELLO_BODY`, `components/home/ComponentShowcase.tsx`); the E2E c
 `**/api/run`. `useAiCall(endpoint, buildBody, onSuccess?)` has no default body: every caller
 names its agent.
 
+A successful call returns `{ "text": "..." }` (plus `quota` when the server quota is enforced).
+Calling the route by hand while `npm run dev` runs:
+
+```bash
+curl -sS -X POST http://localhost:3000/api/run \
+  -H "Content-Type: application/json" \
+  -d '{ "prompt": "Draft a short welcome message.", "agentId": "hello", "skillId": "i18n-copy", "inputs": { "namespace": "hero" } }'
+```
+
+```powershell
+Invoke-RestMethod -Uri http://localhost:3000/api/run -Method Post -ContentType "application/json" `
+  -Body (@{ prompt = "Draft a short welcome message."; agentId = "hello"; skillId = "i18n-copy"; inputs = @{ namespace = "hero" } } | ConvertTo-Json -Depth 5)
+```
+
+In the UI, call it through `useAiCall` (`hooks/use-ai-call.ts`): pending state, daily quota,
+toasts, credit spent only on a useful reply. Pass `onSuccess(reply)` when the app consumes the
+reply itself (e.g. a result pane) instead of a toast. Never add a second AI client hook.
+
 ## Agent contract — `capabilities/agents/<id>.md`
 
 YAML front matter delimited by `---` head and tail (`lib/frontmatter.ts`, see the _Front matter
@@ -197,7 +217,8 @@ E2E uses); a derived site deletes it with the rest of the demo.
 ## Skill contract — `capabilities/skills/<id>/SKILL.md` (+ resource files/subdirs)
 
 A skill is a directory, not a flat file. The manifest `SKILL.md` has `---` frontmatter with
-`name` and `description` required.
+`name` and `description` required. The file name is case-sensitive: exactly `SKILL.md` (Linux,
+CI and Netlify file systems are case-sensitive, unlike Windows).
 
 App-specific fields should live under `metadata:` to avoid conflicting with editor-owned
 agent schemas, such as VS Code agent validation. The supported metadata keys are:
@@ -278,13 +299,12 @@ are model-facing and English yields stable behavior. Never localize them. The re
 is driven by the `{locale}` placeholder (agents) or caller-supplied `inputs.locale` (skills),
 not by the file's language. Only user-facing copy is localized, in `messages/`.
 
-## Deploy note (known risk, not introduced by the `capabilities/` rename)
+## Deploy note (known risk)
 
 `capabilities/` files are read at runtime via `process.cwd()` and are not imported, so the
 function tracer does not include them by default. Under Turbopack builds
 `outputFileTracingIncludes` is not applied (vercel/vercel#17554), so there is no clean
-config-side fix today. The rename does not change this (`next.config.ts` references neither
-the old nor the new path); if a serverless invocation ever fails on a missing `.md`/`SKILL.md`,
+config-side fix today. If a serverless invocation ever fails on a missing `.md`/`SKILL.md`,
 the fix is to ship the content as imported modules or via a tracked mechanism, not to edit
 `next.config.ts` with a flag Turbopack ignores.
 
