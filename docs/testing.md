@@ -28,6 +28,24 @@ stubbed, fake timers for the 30 s abort), `lib/store.ts`, `hooks/use-store.ts` (
 `tests/unit/capabilities-files.test.ts` parses every REAL `capabilities/` file, so a YAML slip
 in an agent or a skill fails `npm run test`, not a visitor's call.
 
+## Coverage thresholds (`vitest.config.ts`)
+
+`npm run test` runs `vitest run --coverage`, and the thresholds fail it:
+
+- 100% statements / branches / functions / lines on `lib/**`, on the client credit hooks
+  (`hooks/use-ai-call.ts`, `hooks/use-daily-limiter.ts`, `hooks/use-store.ts`) and on
+  `i18n/{locales,pathnames,client-messages}.ts`;
+- a global floor (60% statements / branches / lines, 55% functions) over `lib/`, `hooks/`, `i18n/`,
+  `components/`, `constants/` and `providers/`. `coverage.include` lists these folders, so a file no
+  test imports counts at 0% instead of being invisible.
+
+The IO modules are excluded from coverage (`coverage.exclude`) because Playwright covers them (next
+heading): `lib/ai/agent.ts`, `lib/ai/quota.ts`, `lib/ai/skill-io.ts`, `lib/articles/source.ts`,
+`lib/og/assets.ts`, `lib/og/render.tsx`, `i18n/request.ts`. A new IO module under `lib/` joins that
+list, with the E2E spec that covers it; a new pure module gets its 100% tests. Never lower the
+`lib/**` threshold to make a run pass. A derived site may lower the global floor if it adds
+untested UI; it keeps the 100% rules. `npm run test:watch` runs without coverage.
+
 ## IO & network — covered by E2E, not unit
 
 `loadSkill` (`lib/ai/skill-io.ts`), `run` (`lib/ai/agent.ts`), `runPrompt` (`lib/ai/agent.ts`),
