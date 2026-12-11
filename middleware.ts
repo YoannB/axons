@@ -1,4 +1,4 @@
-// middleware.ts — next-intl locale routing, ACTIVE in production.
+// middleware.ts — next-intl locale routing, active in production.
 // Next 16 recommends proxy.ts, but the Netlify adapter does not support that convention yet:
 // middleware.ts is kept (the build-time deprecation warning is expected) and
 // proxy.ts.disabled stays parked with the same matcher. Switch the day the adapter
@@ -13,7 +13,7 @@ import { firstPageRedirect, pageSegments } from "./lib/articles/pagination";
 const intl = createMiddleware(routing);
 const PAGE_SEGMENTS = pageSegments(PATHNAMES);
 
-// A listing's "/page/1" is its page 1: a REAL 308 to the listing, answered here because a
+// A listing's "/page/1" is its page 1: a real 308 to the listing, answered here because a
 // redirect() in the page would only run once the page renders (and would degrade to a client-side
 // redirect, HTTP 200, the day a loading.tsx or a Suspense boundary streams first).
 // docs/articles.md → Pagination.

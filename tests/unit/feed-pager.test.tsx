@@ -1,5 +1,5 @@
 // FeedPager (docs/articles.md → Pagination): real links server-side; with JS a plain click appends
-// the NEXT page's cards (its own HTML, fetch mocked here), replaces the URL, focuses the first new
+// the next page's cards (its own HTML, fetch mocked here), replaces the URL, focuses the first new
 // card and announces it; anything else falls back to a normal navigation. Real React root in jsdom.
 import { FeedPager, type FeedPagerProps } from "@/components/content/FeedPager";
 import { act, type ReactNode } from "react";

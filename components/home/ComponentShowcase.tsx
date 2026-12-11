@@ -22,20 +22,20 @@ import { useTranslations } from "next-intl";
 import { TerminalShowcase } from "./TerminalShowcase";
 import { useState } from "react";
 
-// Demo of the UNIFIED MODEL (docs/ai-capabilities.md): a single /api/run call combining
-// prompt + agent + skill. The `msg` textarea is an OPTIONAL prompt (empty => fixed demo
-// prompt). These constants live at MODULE level (no unstable closure) => stable reference =>
-// the hook callback stays stable. The demo prompt is NOT a user label (it goes to the
+// Demo of the unified model (docs/ai-capabilities.md): a single /api/run call combining
+// prompt + agent + skill. The `msg` textarea is an optional prompt (empty => fixed demo
+// prompt). These constants live at module level (no unstable closure) => stable reference =>
+// the hook callback stays stable. The demo prompt is not a user label (it goes to the
 // server, it is never displayed): it is therefore in English, consistent with model-facing files.
 const RUN_DEMO_PROMPT = "Draft a one-line welcome label for the home hero.";
 const RUN_BODY = ({ locale, input }: AiCallCtx) => ({
     prompt: input && input.trim() ? input : RUN_DEMO_PROMPT,
     agentId: "hello", // profile (system + execution params: precedence by source)
     skillId: "i18n-copy", // method (procedure + resources from the skill folder)
-    inputs: { locale, namespace: "showcase" }, // vars interpolated by the agent AND the skill
+    inputs: { locale, namespace: "showcase" }, // vars interpolated by the agent and the skill
 });
 
-// The greeting buttons ("Test the AI" here and in ValueProps): the `hello` agent with a FIXED
+// The greeting buttons ("Test the AI" here and in ValueProps): the `hello` agent with a fixed
 // prompt (the textarea is not sent), so every visitor gets the same kind of reply.
 const HELLO_PROMPT = "Greet the visitor.";
 export const HELLO_BODY = ({ locale }: AiCallCtx) => ({
@@ -47,7 +47,7 @@ export const HELLO_BODY = ({ locale }: AiCallCtx) => ({
 export function ComponentShowcase() {
     const t = useTranslations("showcase");
     const store = useStore();
-    // Two calls of the SAME hook (invariant: one hook, one endpoint, different bodies). pending/canCall
+    // Two calls of the same hook (invariant: one hook, one endpoint, different bodies). pending/canCall
     // are global: both buttons share the lock (one AI call at a time, on purpose).
     const { call, pending, canCall } = useAiCall("/api/run", HELLO_BODY);
     const { call: runCall } = useAiCall("/api/run", RUN_BODY);

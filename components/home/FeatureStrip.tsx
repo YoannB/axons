@@ -14,10 +14,10 @@ const ITEMS: {
     { icon: "shield", k: "security" },
 ];
 
-// feature-strip is NO LONGER a .container (it is already inside PageShell's Container): the
+// feature-strip is no longer a .container (it is already inside PageShell's Container): the
 // double constraint squashed the 5 items. The fixed-tier grid (see styles/home/feature-strip.css) spreads
 // them on one line when there is room, otherwise wraps cleanly.
-// ICONS: no 'animated' loop here. At rest the sketch (ghost) is shown, and hovering
+// Icons: no 'animated' loop here. At rest the sketch (ghost) is shown, and hovering
 // the container (.feature-strip__ico) draws the solid stroke via drawOnce (global CSS),
 // consistent with the hero's 4 tech items (same hover policy).
 export function FeatureStrip() {

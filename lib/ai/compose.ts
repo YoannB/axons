@@ -3,11 +3,11 @@ import { AGENT_DEFAULTS, DEFAULT_MAX_PROMPT_CHARS, renderPrompt } from "./parse-
 import type { LoadedSkill, SkillResource } from "./skill-pure";
 import { serializeSkillResources } from "./skill-pure";
 
-// PURE composition of an AI call: prompt (user message, required) + agent? (profile:
+// Pure composition of an AI call: prompt (user message, required) + agent? (profile:
 // system section + execution params) + skill? (method: procedure + resources,
 // filterable). No IO, no network, no "server-only" dependency => importable and
 // 100% tested in Vitest/jsdom. Type imports from ./skill-pure are erased at
-// runtime (import type), so loading compose.ts does NOT pull node:fs into the client.
+// runtime (import type), so loading compose.ts does not pull node:fs into the client.
 export interface ComposeInput {
     prompt: string;
     agent?: AgentDef;
@@ -26,8 +26,8 @@ export interface ComposedRun {
     timeoutMs: number;
 }
 
-// TOLERANT resource filter: if includeResources is given, only those relPaths are kept;
-// a requested but missing path is IGNORED (the caller picks a subset; the whole
+// Tolerant resource filter: if includeResources is given, only those relPaths are kept;
+// a requested but missing path is ignored (the caller picks a subset; the whole
 // request does not crash because a resource disappeared from the skill folder).
 function filterResources(resources: SkillResource[], include?: string[]): SkillResource[] {
     if (!include) return resources;
@@ -71,7 +71,7 @@ export function composeRun({
           ]
         : [{ role: "user" as const, content: user }];
 
-    // Precedence BY WHOLE SOURCE (see design note): the agent is the execution profile; failing
+    // Precedence by whole source (see design note): the agent is the execution profile; failing
     // that the skill; otherwise the agent defaults. Fields are never overridden one by one: a
     // source without `model` gets the site's default model, never the other source's.
     const src = agent ?? skill;

@@ -10,7 +10,7 @@ import { buildCatalog, findArticle, listArticles, type ArticleEntry, type Articl
 // IO side of the Markdown collections (the pure logic is lib/articles/parse.ts, unit-tested).
 // Layout: content/<collection>/<id>/<locale>.md, read via process.cwd(). The routes are rendered
 // on demand (the root layout resolves the locale per request), so the files must ship with the
-// server function. The LITERAL `process.cwd()/content` root is what the file tracer picks up: the
+// server function. The literal `process.cwd()/content` root is what the file tracer picks up: the
 // whole content/ folder (every collection) is traced into each function that imports this
 // module (checked in .next/server/app/**/page.js.nft.json). Never build this root from a
 // variable; the collection folder is joined at run time below.

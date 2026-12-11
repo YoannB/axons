@@ -1,15 +1,15 @@
 // The anti-flash boot script injected by app/layout.tsx (next/script beforeInteractive): it sets
-// data-theme + has-consent + lang BEFORE hydration (see docs/architecture.md → Boot-script placement).
+// data-theme + has-consent + lang before hydration (see docs/architecture.md → Boot-script placement).
 //
-// It also marks <html> with `js` FIRST (JavaScript runs: the splash may show, JS-only controls are
+// It also marks <html> with `js` first (JavaScript runs: the splash may show, JS-only controls are
 // offered; without JS neither happens), and, when the splash is enabled, arms its safety net: after
 // `maxMs` it adds `splash-timeout` on <html>, which fades the splash out even if hydration has not
 // happened (docs/seo-layout.md → Pre-hydration splash). Both classes live on <html>, never on the
 // React-owned splash node (a pre-hydration change there would be a hydration mismatch).
 //
-// It resolves the theme mode EXACTLY like lib/store.ts hydrateClient does, so the value painted
+// It resolves the theme mode exactly like lib/store.ts hydrateClient does, so the value painted
 // before hydration is the value React lands on after it (docs/react-effects.md → Theme persistence):
-// localStorage FIRST, JSON-decoded (writeLS stores `"dark"`, quotes included), then the theme
+// localStorage first, JSON-decoded (writeLS stores `"dark"`, quotes included), then the theme
 // cookie (URI-encoded by setCookie); "light"/"dark" win, anything else follows the system.
 // Keys come from lib/storage.ts and lib/cookies.ts: one declaration, no literal copy here.
 import { COOKIE_CONSENT, COOKIE_THEME } from "./cookies";

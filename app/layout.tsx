@@ -7,7 +7,7 @@ import { getLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-// REAL root layout: owns <html>/<body> and the boot script, an INLINE <script> in <head>
+// Real root layout: owns <html>/<body> and the boot script, an inline <script> in <head>
 // (components/ui/InlineScript.tsx) that the browser runs while parsing, before the first paint and
 // before any bundle (next/script beforeInteractive only runs once the Next runtime has loaded;
 // docs/architecture.md → Boot-script placement). The localized lang is kept via getLocale().
@@ -21,9 +21,9 @@ export const metadata = {
     openGraph: { siteName: SITE_NAME, type: "website", url: SITE_URL },
 };
 
-// Anti-flash boot: sets js + data-theme + has-consent + lang BEFORE hydration and arms the splash
+// Anti-flash boot: sets js + data-theme + has-consent + lang before hydration and arms the splash
 // safety net (lib/boot-script.ts).
-// The root does not receive params.locale: every SERVED locale is recognized from the pathname
+// The root does not receive params.locale: every served locale is recognized from the pathname
 // (the list is serialized from i18n/locales.ts at build time).
 const bootScript = buildBootScript(LOCALES, SPLASH);
 

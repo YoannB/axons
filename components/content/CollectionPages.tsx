@@ -33,16 +33,16 @@ import {
 import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
-// Page FACTORIES of a Markdown collection (the articles, "reminders"…). Next routes are
+// Page factories of a Markdown collection (the articles, "reminders"…). Next routes are
 // files, so each collection keeps page files that only delegate here (see the articles ones):
 //   app/[locale]/<route>/page.tsx          → collectionListing("<id>"): generateMetadata + Page
 //   app/[locale]/<route>/page/[n]/page.tsx → collectionListingPage("<id>") (optional: pagination)
 //   app/[locale]/<route>/[slug]/page.tsx   → collectionEntry("<id>"): generateMetadata + Page
 // A disabled collection answers notFound() everywhere. docs/articles.md.
 //
-// NO generateStaticParams on the entry route, on purpose: every route under [locale] renders on
+// No generateStaticParams on the entry route, on purpose: every route under [locale] renders on
 // demand (the root layout resolves the locale per request), so it never prerendered anything, and
-// when a served locale has NO entry Next then classified the route as SSG and every entry page
+// when a served locale has no entry Next then classified the route as SSG and every entry page
 // failed at run time (500, DYNAMIC_SERVER_USAGE). Unknown slugs hit notFound() in the page.
 
 type LocaleParams = Promise<{ locale: string }>;
@@ -151,7 +151,7 @@ export function collectionListing(id: string) {
 // The listing's page route ("/<listing>/page/[n]", N >= 2). Rendered on demand like the listing (no
 // generateStaticParams: the "New" badges are computed per request). A non-canonical number ("0",
 // "02", "abc"), "1" (middleware.ts answers it with a 308) or a page past the last one hits
-// notFound(): a REAL 404 (+ noindex), like every notFound() under [locale]: nothing streams before
+// notFound(): a real 404 (+ noindex), like every notFound() under [locale]: nothing streams before
 // the page (no loading.tsx, no Suspense above it). docs/articles.md → Pagination.
 export function collectionListingPage(id: string) {
     const { metadata, render } = listing(getCollection(id));
@@ -177,7 +177,7 @@ export function collectionEntry(id: string) {
     const href = collection.href as LogicalHref;
     const itemHref = collection.itemHref as EntryHref;
 
-    // One page per translation, under ITS locale's slug; any other slug hits notFound().
+    // One page per translation, under its locale's slug; any other slug hits notFound().
     async function generateMetadata({ params }: { params: EntryParams }) {
         const { locale, slug } = await params;
         const entry = collection.enabled ? getEntry(collection.id, locale, slug) : undefined;

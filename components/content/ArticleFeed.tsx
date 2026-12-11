@@ -29,7 +29,7 @@ export async function ArticleFeed({
     // Overrides of the collection's namespace and entry route (historical props).
     namespace?: string;
     itemHref?: EntryHref;
-    // Marks the card container of a paginated listing: FeedPager reads the cards of the NEXT page
+    // Marks the card container of a paginated listing: FeedPager reads the cards of the next page
     // from it (lib/feed-fragment.ts).
     feedItems?: boolean;
 }) {

@@ -4,7 +4,7 @@ import { lp } from "./support/locale-path";
 import { localized, pagePath } from "./support/pathnames";
 
 // HTTP status a crawler gets (docs/seo-layout.md → Empty state / 404). A page under [locale] that
-// calls notFound() answers a REAL 404: nothing streams before the page (no app/[locale]/loading.tsx,
+// calls notFound() answers a real 404: nothing streams before the page (no app/[locale]/loading.tsx,
 // no Suspense above a page that can 404), so the status is still open when notFound() runs.
 // `request` = no browser, no JS: the raw response, as a crawler sees it.
 

@@ -9,8 +9,8 @@ import { Loader, SplashLoader } from "./Loader";
 /**
  * Loader uses useTranslations("common") => a next-intl provider is required in isolation.
  * Minimal fallback; can be removed if preview.tsx already mounts the app providers
- * with the real messages. The annotation is on the PARAMETER (Dialog.stories.tsx pattern):
- * annotating the VARIABLE (withSplashDom: ComponentType = ...) broke the Story typing
+ * with the real messages. The annotation is on the parameter (Dialog.stories.tsx pattern):
+ * annotating the variable (withSplashDom: ComponentType = ...) broke the Story typing
  * (TS2604/2786, "Story: {}").
  */
 const fallbackMessages = {
@@ -36,7 +36,7 @@ const withSplashContainer = (Story: ComponentType) => (
 );
 
 /**
- * Dismissal trigger. Plain native HTML button (NOT the material Button facade):
+ * Dismissal trigger. Plain native HTML button (not the material Button facade):
  * a neutral component story must not couple neutral->material, which would break
  * if the MUI layer were replaced. The click mounts SplashLoader (user intent,
  * per react-effects.md); its effect adds .is-leaving => #app-splash fades out.
@@ -173,7 +173,7 @@ export const SplashDismissal: Story = {
     },
 };
 
-/** The REAL pre-hydration splash (AppSplash, as app/layout.tsx renders it) with SPLASH = { logo: true }:
+/** The real pre-hydration splash (AppSplash, as app/layout.tsx renders it) with SPLASH = { logo: true }:
  *  the Logo with .splash-logo (animated by CSS) above the bar, grouped in the center. */
 export const SplashWithLogo: Story = {
     render: () => <AppSplash logo bar />,

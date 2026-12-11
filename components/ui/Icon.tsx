@@ -2,10 +2,10 @@
 import { cn } from "@/lib/cn";
 import type { AppIconProps, IconName } from "./types";
 
-// Animatable outline (draw + ghost) per icon. The cookie is a CLEAN DISC: the old
+// Animatable outline (draw + ghost) per icon. The cookie is a clean disc: the old
 // version (circle + concave bite + h.01 dots) was unrecognizable as a pure stroke and
 // its micro-segments flickered under the draw animation. A cookie reads as one thanks to
-// the disc + SOLID chips, hence the DOTS field below.
+// the disc + solid chips, hence the DOTS field below.
 const OUTLINE: Record<IconName, string> = {
     star: "M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7z",
     bolt: "M13 2L4 14h6l-1 8 9-12h-6z",
@@ -26,7 +26,7 @@ const OUTLINE: Record<IconName, string> = {
     code: "M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12",
 };
 
-// SOLID dots (fill currentColor, stroke none, NOT animated) per icon. Only the
+// Solid dots (fill currentColor, stroke none, not animated) per icon. Only the
 // cookie has some today; the mechanism is generic. They stay still while
 // the outline draws itself, which is exactly the expected look of a chocolate chip cookie.
 const DOTS: Partial<Record<IconName, string[]>> = {
@@ -39,7 +39,7 @@ const DOTS: Partial<Record<IconName, string[]>> = {
 };
 
 // Animated mode: dashed ghost (sketch, always visible) + a draw stroke tracing itself, on
-// the OUTLINE only. DOTS are rendered as fill, outside ghost/draw, so they stay stable.
+// the outline only. DOTS are rendered as fill, outside ghost/draw, so they stay stable.
 // Static mode: a single clean stroke (ghost hidden, draw without dasharray) + solid dots.
 export function Icon({ name, size = 22, animated = false, className }: AppIconProps) {
     const d = OUTLINE[name];

@@ -28,7 +28,7 @@ export function shouldMountPlayer({ pageLoaded, near, visible }: VideoLoadState)
 }
 
 /**
- * The embed URL. `autoplay` is decided ONCE, at mount (changing the src would reload the player):
+ * The embed URL. `autoplay` is decided once, at mount (changing the src would reload the player):
  * mounted on screen = plays at once; mounted ahead, off screen = loads paused, and the visibility
  * then drives play/pause through the iframe API (enablejsapi=1).
  */

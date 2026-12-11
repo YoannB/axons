@@ -11,10 +11,10 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 type ActiveLocale = (typeof routing.locales)[number];
 
 // Locale switch: `pathname` (logical key, from next-intl's usePathname) as
-// 1st argument; `locale` + `scroll` as 2nd argument (options). NEVER put `locale`
+// 1st argument; `locale` + `scroll` as 2nd argument (options). Never put `locale`
 // in the `to` object: its type only includes { pathname, query? } (see TS error 2353).
 //
-// Keyboard: a DISCLOSURE (button + list of buttons), not an ARIA listbox/menu: Tab / Shift+Tab move
+// Keyboard: a disclosure (button + list of buttons), not an ARIA listbox/menu: Tab / Shift+Tab move
 // through the languages, Enter/Space pick one (native buttons), Escape closes and gives focus back to
 // the toggle. The former listbox roles promised arrow-key navigation the widget never had.
 export function LanguageSwitcher() {
@@ -26,7 +26,7 @@ export function LanguageSwitcher() {
     const ref = useRef<HTMLDivElement>(null);
     const btnRef = useRef<HTMLButtonElement>(null);
     const menuId = useId();
-    // Only the SERVED locales (NEXT_PUBLIC_LOCALES) are offered.
+    // Only the served locales (NEXT_PUBLIC_LOCALES) are offered.
     const served = LOCALES.filter((l) => l.active);
     const current = served.find((l) => l.code === locale) ?? served[0];
 

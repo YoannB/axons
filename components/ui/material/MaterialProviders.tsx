@@ -1,5 +1,5 @@
 "use client";
-import { useTheme } from "@/hooks/use-theme"; // NEUTRAL hook (no @mui): allowed here
+import { useTheme } from "@/hooks/use-theme"; // Neutral hook (no @mui): allowed here
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import CssBaseline from "@mui/material/CssBaseline";
 import { ThemeProvider } from "@mui/material/styles";

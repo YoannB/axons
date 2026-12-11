@@ -68,7 +68,7 @@
 }
 /* Title cover of an entry without `image` (docs/articles.md → Cards without an image). Derived
    from the theme tokens only: a site recolours it through --accent-* / --surface-* / --text-*.
-   Text is --text-1 on a LIGHT tint of the accents over --surface-2, so AA (>= 4.5:1) holds in
+   Text is --text-1 on a light tint of the accents over --surface-2, so AA (>= 4.5:1) holds in
    both themes whatever the accent hue; the full-strength accents only paint the decorative bar. */
 .article-teaser .article-card__thumb {
     container-type: inline-size;

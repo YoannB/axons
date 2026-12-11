@@ -1,8 +1,8 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { MOCK_OPENROUTER_PORT, MOCK_PREFIX } from "./support/mock-openrouter";
 
-// SERVER CONTRACT of the agent output contract (docs/ai-capabilities.md → Output contract):
-// the FAKE OpenRouter returns the reply each spec chooses, the real route handles it. The
+// Server contract of the agent output contract (docs/ai-capabilities.md → Output contract):
+// the fake OpenRouter returns the reply each spec chooses, the real route handles it. The
 // `json-demo` agent declares `output: json` + `outputFields: summary`.
 //
 // Quota: under `next dev` the in-memory store enforces the server quota, so every answer

@@ -16,10 +16,10 @@ Route Handler; Vitest + Playwright + Storybook 10; Node 24; Netlify (OpenNext ad
 One plain Next.js app, one source per concern: identity/config in `constants/site.ts`, copy in
 `messages/<locale>.json` (`docs/architecture.md` → Site identity).
 
-**This file is the ONLY always-loaded instruction. Do NOT preload `docs/*`.** Before
-editing, open the ONE doc matching your task from the index below; cross-refs are
+**This file is the only always-loaded instruction. Do not preload `docs/*`.** Before
+editing, open the one doc matching your task from the index below; cross-refs are
 `file → heading name` (no section numbers). Model-facing files (`AGENTS.md`, `docs/**`,
-`capabilities/**`) are written in ENGLISH and must never be localized.
+`capabilities/**`) are written in English and must never be localized.
 
 ## Index — load on demand
 
@@ -65,5 +65,5 @@ before claiming success; never hand-format against it.
 Plus `npm audit` (report severity / package / fix / impact; never claim "zero
 vulnerabilities" from direct-dependency versions alone). Keep `package-lock.json`
 committed; CI/Netlify use `npm ci`. Verify the OpenRouter model id at deploy time. A
-command that starts without an obvious error is NOT a passing test — see the _Verification
+command that starts without an obvious error is not a passing test — see the _Verification
 philosophy_ heading in `docs/testing.md`.

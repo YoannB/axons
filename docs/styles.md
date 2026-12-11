@@ -1,17 +1,17 @@
 # Global CSS: file ownership & cascade
 
 Plain CSS, no preprocessor (native custom properties, nesting and `@import` cover the needs).
-MUI-specific rules live ONLY in `components/ui/material/index.css` (see the _Styling system /
+MUI-specific rules live only in `components/ui/material/index.css` (see the _Styling system /
 CSS file ownership_ heading in `docs/ui-material.md`); never move global rules there, nor MUI
 rules into `styles/`.
 
 ## The manifest: `app/globals.css`
 
-`app/globals.css` contains ONLY an ordered list of `@import "../styles/…"`, imported once by
+`app/globals.css` contains only an ordered list of `@import "../styles/…"`, imported once by
 the true root `app/layout.tsx` (and by `.storybook/preview.tsx`). Turbopack inlines every
 import into a single CSS bundle, so there is no extra request.
 
-- The import ORDER IS THE CASCADE ORDER. It reproduces the order of the former single file,
+- The import order is the cascade order. It reproduces the order of the former single file,
   which is why it is not grouped by folder (`styles/ui/*` sits between `home/showcase` and
   `home/seo-resources`). Never reorder lines to tidy them: an equal-specificity rule moved
   earlier silently loses.
@@ -85,6 +85,6 @@ reaches at least 3:1 on `--bg-0` and the surfaces in both themes). CSS only, no 
   `auto` so the pseudo-elements apply.
 - Zero specificity everywhere (`*`, `:where`), and the file sits right after `base.css` in the
   manifest: a component rule (e.g. `.tabs__list`) always overrides it.
-- Recolour scrollbars through the tokens ONLY, in `styles/tokens.css`, e.g.
+- Recolour scrollbars through the tokens only, in `styles/tokens.css`, e.g.
   `--scrollbar-thumb: color-mix(in oklab, var(--accent-1) 55%, transparent);` (and the light
   variant under `[data-theme="light"]`). Never restyle the pseudo-elements per component.

@@ -3,7 +3,7 @@ import { SPLASH } from "../../constants/site";
 import { lp } from "./support/locale-path";
 import { isUncovered } from "./support/visibility";
 
-// JavaScript runs but its bundles are SLOW (bad network, stalled CDN): the splash is intended, so
+// JavaScript runs but its bundles are slow (bad network, stalled CDN): the splash is intended, so
 // the content is covered at first, but the splash fades out once SPLASH.maxMs has passed even if
 // hydration has not happened (the boot script's timer, docs/seo-layout.md → Pre-hydration splash).
 

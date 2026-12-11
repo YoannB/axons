@@ -1,4 +1,4 @@
-// PURE builder of the HTTP security headers applied by next.config.ts to every route.
+// Pure builder of the HTTP security headers applied by next.config.ts to every route.
 // Kept out of next.config.ts so each branch is unit-tested (tests/unit/security-headers.test.ts).
 
 export interface HeaderPair {
@@ -31,7 +31,7 @@ export function parseFrameAncestors(raw: string | undefined): string[] {
 }
 
 // Disqus (third-party comments): embed.js from <shortname>.disqus.com, its code, styles and images
-// from *.disquscdn.com, the thread itself in an iframe from disqus.com. Added ONLY when comments
+// from *.disquscdn.com, the thread itself in an iframe from disqus.com. Added only when comments
 // are active (lib/comments.ts), so a site without comments keeps the narrow policy.
 const DISQUS = {
     script: ["https://*.disqus.com", "https://*.disquscdn.com"],

@@ -6,7 +6,7 @@ import { lp } from "./support/locale-path";
 import { localized, pagePath } from "./support/pathnames";
 import { isUncovered } from "./support/visibility";
 
-// A visitor WITHOUT JavaScript (or a crawler that does not run it): every page is readable at once
+// A visitor without JavaScript (or a crawler that does not run it): every page is readable at once
 // (no splash: it shows only when JS runs, docs/seo-layout.md → Pre-hydration splash), links work,
 // and the controls that need JS are not offered (hidden under `html:not(.js)`) instead of
 // sitting there inert.
@@ -40,7 +40,7 @@ test.describe("Without JavaScript", () => {
     // Every 404 is a notFound() thrown during the render: under [locale] (unknown path through the
     // catch-all, unknown slug, page), and even for a path like /file.xyz, which the middleware skips
     // but the `[locale]` segment still matches (its layout calls notFound(): app/not-found.tsx).
-    // Next answers it BEFORE streaming (real 404 status) with an EMPTY HTML shell
+    // Next answers it before streaming (real 404 status) with an empty HTML shell
     // (`<html id="__next_error__">`): the not-found UI only exists in the RSC payload and is rendered
     // by the browser. Without JS the visitor gets the status, the title and noindex, not the page
     // body (a Next 16 limit, the price of the real status). docs/seo-layout.md → Empty state / 404.

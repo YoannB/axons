@@ -6,8 +6,8 @@ import { cookieBanner } from "./support/home";
 import { lp } from "./support/locale-path";
 
 // Comments under collection entries (docs/articles.md → Comments). Needs a build that saw a
-// shortname: CI sets a FAKE NEXT_PUBLIC_DISQUS_SHORTNAME, and every request to Disqus is
-// intercepted and aborted (support/disqus.ts), so the specs check what the page TRIES to load.
+// shortname: CI sets a fake NEXT_PUBLIC_DISQUS_SHORTNAME, and every request to Disqus is
+// intercepted and aborted (support/disqus.ts), so the specs check what the page tries to load.
 // Relies on the demo articles `writing-articles` and `architecture-tour`. No comments under an
 // archived entry: tests/unit/collection-entry-archive.test.tsx (the demo publishes no archive).
 

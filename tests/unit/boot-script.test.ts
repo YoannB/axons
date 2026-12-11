@@ -3,7 +3,7 @@ import { buildBootScript, JS_CLASS, SPLASH_TIMEOUT_CLASS } from "@/lib/boot-scri
 import { LS_THEME_MODE } from "@/lib/storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// Runs the REAL boot script string in jsdom: what the browser executes before hydration.
+// Runs the real boot script string in jsdom: what the browser executes before hydration.
 const LOCALES = ["en", "fr"];
 const SPLASH_ON = { enabled: true, maxMs: 3000 };
 

@@ -6,9 +6,9 @@ import { JS_CLASS } from "../lib/boot-script";
 
 /**
  * Parity with the application: the theme lives on documentElement
- * (see docs/react-effects.md: "documentElement.dataset.theme"), NOT on an
+ * (see docs/react-effects.md: "documentElement.dataset.theme"), not on an
  * inner <div>. Reason: MuiDialog / Snackbar / Menu / Tooltip render in a
- * PORTAL attached to <body>, outside any <div> subtree. While data-theme
+ * Portal attached to <body>, outside any <div> subtree. While data-theme
  * lived on the decorator div, portals inherited :root = dark and
  * stayed dark in Light mode (the Dialog screenshot bug). With the attribute
  * on <html>, the [data-theme] tokens cascade to the whole tree, portals included.
@@ -25,7 +25,7 @@ function ThemedCanvas({ theme, children }: { theme: "dark" | "light"; children: 
     useEffect(() => {
         document.documentElement.setAttribute("data-theme", theme);
     }, [theme]);
-    // The div is NO LONGER responsible for the tokens (now on <html>); it
+    // The div is no longer responsible for the tokens (now on <html>); it
     // only keeps the padding + the full-canvas background (layout: "fullscreen").
     // var(--bg-0) resolves from <html>, so it follows the theme, Light included.
     return <div style={{ padding: 24, background: "var(--bg-0)", minHeight: "100vh" }}>{children}</div>;

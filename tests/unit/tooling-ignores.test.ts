@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Claude Code keeps session worktrees in .claude/worktrees/* (full checkouts with their own .next,
 // storybook-static, node_modules…). No tool of the Definition of done may scan them: ESLint once
-// reported ~1.9k errors from them. Each tool is ASKED (its own API), not just its config text.
+// reported ~1.9k errors from them. Each tool is asked (its own API), not just its config text.
 import { ESLint } from "eslint";
 import { readFileSync } from "node:fs";
 import { getFileInfo } from "prettier";

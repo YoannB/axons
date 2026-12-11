@@ -25,7 +25,7 @@ let root: Root;
 let store: Store;
 const renders = { pending: 0, toasts: 0, full: 0 };
 let fields: unknown[] = [];
-// Called from render: probes only REPORT (no render-time reassignment of outer variables).
+// Called from render: probes only report (no render-time reassignment of outer variables).
 const rendered = (key: keyof typeof renders) => {
     renders[key] += 1;
 };

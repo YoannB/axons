@@ -6,19 +6,19 @@ import { quotaDeniedResponse, quotaField, refundQuota, reserveQuota } from "@/li
 import { clientIpFrom, hitRateLimit } from "@/lib/ai/rate-limit";
 import { NextResponse } from "next/server";
 export const runtime = "nodejs";
-// UNIFIED AI route. Quota: hitRateLimit (memory, free) then reserveQuota (shared store)
-// BEFORE the LLM; credit refunded (refundQuota) if run throws (including an `unusable` reply
+// Unified AI route. Quota: hitRateLimit (memory, free) then reserveQuota (shared store)
+// Before the LLM; credit refunded (refundQuota) if run throws (including an `unusable` reply
 // that broke the agent's output contract) or the reply is empty. Every answer carries
 // `quota.remaining` when the quota is enforced, so the browser counter follows the server.
 // Body: { prompt (required), agentId (required), skillId?, inputs?, includeResources? }.
-// No agentId => 400 `invalid` BEFORE the quota (no credit reserved, no model call): the route is
+// No agentId => 400 `invalid` before the quota (no credit reserved, no model call): the route is
 // not an open relay, every call runs under a declared agent (model, maxTokens, prompt bound).
 // The route owns the HTTP concerns (rate limit, body parsing, locale resolution, merging the
 // locale into inputs); composition and network live in lib/ai (run -> composeRun +
 // runPrompt). Adding a capability = drop capabilities/agents/<id>.md or
 // capabilities/skills/<id>/SKILL.md (+ resources), then call this route with the id.
 export async function POST(request: Request) {
-    // Request budget starts NOW: on Netlify the browser leaving never aborts this handler, so it
+    // Request budget starts now: on Netlify the browser leaving never aborts this handler, so it
     // must answer before the browser gives up (30 s), cold start included (lib/ai/output.ts).
     const deadlineAt = Date.now() + REQUEST_BUDGET_MS;
     const ip = clientIpFrom(request.headers);

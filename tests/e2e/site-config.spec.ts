@@ -36,7 +36,7 @@ test.describe("Site configuration", () => {
     });
 
     test("home stays at the top of the page after hydration", async ({ page }) => {
-        // Regression: the showcase Tabs used scrollIntoView on mount, which scrolled the WINDOW
+        // Regression: the showcase Tabs used scrollIntoView on mount, which scrolled the window
         // down to the terminal demo. The strip must scroll itself only.
         await page.goto("/fr");
         await hydrated(page);

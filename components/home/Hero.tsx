@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { ComponentShowcase } from "./ComponentShowcase";
 import { HeroRoulette } from "./HeroRoulette";
 
-// hero__grid is NO LONGER a .container: the page is already wrapped in PageShell's
+// hero__grid is no longer a .container: the page is already wrapped in PageShell's
 // Container. A double .container (max-width + padding applied twice) squashed the
 // available width -> hero/feature-strip too narrow. A single container layer.
 export function Hero() {

@@ -1,4 +1,4 @@
-// PURE module (no next-intl, no process.env, no fs): what a Markdown collection is and the
+// Pure module (no next-intl, no process.env, no fs): what a Markdown collection is and the
 // build-time checks of the collections declared in constants/site.ts (docs/articles.md → Collections).
 import { validateCommentsSwitch, type CommentsSwitch } from "../comments";
 import { PAGE_PARAM, validatePageSize } from "./pagination";
@@ -62,7 +62,7 @@ export function validateCollections<C extends CollectionConfig>(collections: rea
     return collections;
 }
 
-/** Routes (listing + entry + page) of the DISABLED collections: hidden from nav and sitemap.xml. */
+/** Routes (listing + entry + page) of the disabled collections: hidden from nav and sitemap.xml. */
 export function hiddenHrefs(collections: readonly CollectionConfig[]): string[] {
     return collections
         .filter((c) => !c.enabled)

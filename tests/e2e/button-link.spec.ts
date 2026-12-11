@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { lp, lpRe } from "./support/locale-path";
 
-// Button with `href` renders a REAL link styled as a button. Regression: the hero "Sitemap"
+// Button with `href` renders a real link styled as a button. Regression: the hero "Sitemap"
 // CTA and the 404 "Back to home" used to nest a <button> inside an <a> (invalid HTML:
 // interactive content inside interactive content, two tab stops, ambiguous semantics).
 

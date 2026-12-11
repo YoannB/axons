@@ -1,5 +1,5 @@
 /* ===== Loader / Splash ===== */
-/* The splash shows ONLY when JavaScript runs: the boot script (lib/boot-script.ts) adds `js` on
+/* The splash shows only when JavaScript runs: the boot script (lib/boot-script.ts) adds `js` on
    <html> before the first paint. Without JS it stays display:none and the content shows at once.
    It leaves on hydration (SplashLoader -> .is-leaving) or, at the latest, when the boot script's
    SPLASH.maxMs timer adds `splash-timeout` on <html>. Hidden, never removed. */
@@ -80,7 +80,7 @@ body:has(.root-not-found) #app-splash {
     }
 }
 /* Client navigation in progress (NavPending inside the header/footer links, docs/seo-layout.md →
-   Pre-hydration splash): ONE thin bar under the sticky header, the loader bar's gradient full width.
+   Pre-hydration splash): one thin bar under the sticky header, the loader bar's gradient full width.
    Fixed: inside the header its containing block is the header (backdrop-filter), so the bar sits on
    the header's bottom edge; a footer link places it at the same height (64px header). Shown only
    after a short delay, so a fast navigation never flashes it. */

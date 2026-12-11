@@ -1,4 +1,4 @@
-// PURE module (no fs): the ONE front matter reader of the repo, shared by the Markdown entries
+// Pure module (no fs): the one front matter reader of the repo, shared by the Markdown entries
 // (lib/articles/parse.ts) and the AI capabilities (lib/ai/parse-agent.ts, lib/ai/parse-skill.ts).
 // Format: `---\n<yaml>\n---\n<body>`, both delimiters mandatory; BOM, CRLF and leading blank
 // lines tolerated. The YAML is read by the `yaml` library (YAML 1.2), so a value holding `: `

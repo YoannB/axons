@@ -1,7 +1,7 @@
 import type { Locator } from "@playwright/test";
 
 /**
- * Is the element really SEEN by the visitor: its center hits it (or a descendant) on screen?
+ * Is the element really seen by the visitor: its center hits it (or a descendant) on screen?
  * `toBeVisible()` alone ignores what is painted on top: a full-screen overlay (the splash) leaves
  * the content "visible" for Playwright while the visitor only sees the overlay.
  */
