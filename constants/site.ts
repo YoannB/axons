@@ -42,11 +42,14 @@ export const AI_DAILY_LIMIT = Number(process.env.NEXT_PUBLIC_AI_DAILY_LIMIT ?? 0
 export const AI_ENABLED = isAiEnabled(process.env.NEXT_PUBLIC_AI_ENABLED, AI_DAILY_LIMIT);
 // Time zone of the AI "day" (client counter and server quota keys): empty => UTC.
 export const AI_QUOTA_TZ = resolveTimeZone(process.env.NEXT_PUBLIC_AI_QUOTA_TZ);
-// A site that will never show ads: no ad rails, no ad slot (placeholders included, even in
-// development) and the content takes the whole .container (docs/seo-layout.md → Ads).
-// It wins over NEXT_PUBLIC_ADS_ENABLED: an ad-free site never enables ads.
-export const AD_FREE: boolean = false;
-export const ADS_ENABLED = isAdsEnabled(process.env.NEXT_PUBLIC_ADS_ENABLED, AD_FREE);
+// Advertising layout (docs/seo-layout.md → Ads): true = the site is designed for ads (ad rails
+// and slots, placeholders in development, reserved width in production); false (default) = a
+// wide site with no rail, no slot and no reserved space anywhere.
+export const ADVERTISING_LAYOUT: boolean = process.env.NEXT_PUBLIC_ADVERTISING_LAYOUT === "true";
+// Ad network client id; may arrive after go-live. Only meaningful with ADVERTISING_LAYOUT.
+export const ADVERTISING_CLIENT_ID: string = process.env.NEXT_PUBLIC_ADVERTISING_CLIENT_ID ?? "";
+// Ads declared (cookie banner purpose, legal pages) only with the layout AND a client id.
+export const ADS_ENABLED = isAdsEnabled(ADVERTISING_LAYOUT, ADVERTISING_CLIENT_ID);
 export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? "";
 
 // Site chrome switches. A one-page tool can drop the header nav (the footer and the HTML sitemap

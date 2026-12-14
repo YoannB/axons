@@ -10,11 +10,11 @@ export function isAiEnabled(flag: string | undefined, dailyLimit: number): boole
 }
 
 /**
- * Ads are on only when the build sets the flag (`flag === "true"`) and the site is not ad-free:
- * AD_FREE (constants/site.ts) wins over NEXT_PUBLIC_ADS_ENABLED.
+ * Ads are on only on a site designed for them (advertising layout) that also has an ad network
+ * client id: a tracker that does not run is never declared (cookie banner, legal pages).
  */
-export function isAdsEnabled(flag: string | undefined, adFree: boolean): boolean {
-    return !adFree && flag === "true";
+export function isAdsEnabled(advertisingLayout: boolean, advertisingClientId: string | undefined): boolean {
+    return advertisingLayout && (advertisingClientId ?? "").trim() !== "";
 }
 
 /**

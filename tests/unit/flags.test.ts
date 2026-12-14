@@ -18,16 +18,17 @@ describe("isAiEnabled", () => {
 });
 
 describe("isAdsEnabled", () => {
-    it("flag set and not ad-free => enabled", () => {
-        expect(isAdsEnabled("true", false)).toBe(true);
+    it("advertising layout and a client id => enabled", () => {
+        expect(isAdsEnabled(true, "ca-pub-123")).toBe(true);
     });
     it.each([
-        ["true", true],
-        ["false", false],
-        [undefined, false],
-        [undefined, true],
-    ] as const)("otherwise disabled (%j, adFree %j)", (flag, adFree) => {
-        expect(isAdsEnabled(flag, adFree)).toBe(false);
+        [true, ""],
+        [true, "   "],
+        [true, undefined],
+        [false, "ca-pub-123"],
+        [false, undefined],
+    ] as const)("otherwise disabled (layout %j, client id %j)", (layout, clientId) => {
+        expect(isAdsEnabled(layout, clientId)).toBe(false);
     });
 });
 

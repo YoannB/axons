@@ -144,11 +144,12 @@ symmetric and thin (160px wide). Never 300+300 (that steals 600px from the conte
 the feature strip). Three SEO resources are listed full-width in a single column (no auto-fill
 grid that leaves an orphan gap); horizontal leaderboards are centered (`margin-inline:auto`).
 
-A site that will never show ads sets `AD_FREE = true` (`constants/site.ts`): `PageShell` then renders
-only its `Container` (no `.page-shell` grid, no rail, no reserved width), so the content gets the
-full `.container` (1280px max, one column). `AD_FREE` is the intended way for a derived site to
-remove the rails: never bypass `PageShell` in the pages (nor drop it for a bare `Container`), so
-the single-column rule and any future layout mode stay decided in one place.
+Rails exist only on a site designed for ads: `NEXT_PUBLIC_ADVERTISING_LAYOUT=true`
+(`ADVERTISING_LAYOUT`). By default (false) the site is wide: `PageShell` renders only its
+`Container` (no `.page-shell` grid, no rail, no reserved width), so the content gets the full
+`.container` (1280px max, one column). This variable is the intended way for a derived site to
+keep or remove the rails: never bypass `PageShell` in the pages (nor drop it for a bare
+`Container`), so the single-column rule and any future layout mode stay decided in one place.
 
 ## SEO block empty state
 
@@ -159,8 +160,7 @@ slots); both empty => the `#seo` section is not rendered. The detach-on-scroll h
 
 ## Site chrome switches
 
-`constants/site.ts`: `AD_FREE` (true = no ad rail and no ad slot, in development and production;
-see _Container & rails discipline_ and _Ads_ below), `HEADER_NAV_ENABLED` (false = no header nav and no burger; the footer and the
+`constants/site.ts`: `HEADER_NAV_ENABLED` (false = no header nav and no burger; the footer and the
 HTML sitemap page still list every page), `GITHUB_LINK_ENABLED` (header and footer GitHub links),
 `BRAND_ACCENT_FROM` (the brand word is `SITE_NAME[0..n)` plain + the rest in `<b>`, header and
 footer). Optional messages: `nav.tagline` (+ `nav.taglineSub`) render a two-line tagline after
@@ -185,12 +185,19 @@ the viewport (`max-height: calc(100dvh - 64px)` with a `vh` fallback, `overflow-
 
 ## Ads, bots, and the dev-only reset
 
-Ad slots render placeholders in development and are hidden in production until real tags and
-consent exist (`components/ui/AdSlot.tsx`, `ADS_ENABLED`). `AD_FREE` (a code constant, not an env
-variable: never showing ads is a site identity choice) wins over everything: every `AdSlot` (rails
-and the `SeoResources` leaderboards) renders `null` in every environment, and
-`ADS_ENABLED = isAdsEnabled(NEXT_PUBLIC_ADS_ENABLED, AD_FREE)` (`lib/flags.ts`) is forced false, so
-neither the cookie banner nor the legal pages mention ads. The cookie banner itself renders
+Two build-inlined env variables (`constants/site.ts`):
+
+- `NEXT_PUBLIC_ADVERTISING_LAYOUT` (`ADVERTISING_LAYOUT`, default false): the site is designed for
+  ads or not. True: rails and ad slots (`components/ui/AdSlot.tsx`: the rails and the
+  `SeoResources` leaderboards) exist in development (placeholders) and production (nothing shown
+  until real tags exist, the rails keep their width). False: a wide site, no rail, no slot, no
+  placeholder, no reserved space anywhere (why reserve space for something never wanted).
+- `NEXT_PUBLIC_ADVERTISING_CLIENT_ID` (`ADVERTISING_CLIENT_ID`): the ad network key, which may
+  arrive after go-live; only meaningful with the layout. The real tag integration is not wired yet.
+
+`ADS_ENABLED = isAdsEnabled(ADVERTISING_LAYOUT, ADVERTISING_CLIENT_ID)` (`lib/flags.ts`): ads are
+declared (cookie banner purpose, legal pages) only with the layout AND a client id, because a
+tracker that does not run is never declared. The cookie banner itself renders
 only when a tracker needing consent is configured (`CONSENT_REQUIRED` = GTM id set or ads
 enabled or comments active, pure `lib/flags.ts`): no banner theatre on a tracker-free site (CNIL).
 It lists exactly the configured purposes (`cookie.purposes.{analytics,ads,comments}`); "Accept"
@@ -198,7 +205,7 @@ grants them all, "Refuse" none (Disqus comments: docs/articles.md → Comments).
 the footer "Manage cookies" button re-opens it (`reopenConsent`, in-memory; the stored choice
 stays in effect until a new one is made) and withdrawing a previous "yes" reloads the page,
 because an injected GTM (or Disqus) cannot be unloaded. The decision to render is taken solely
-on the build-inlined `ADS_ENABLED` and `AD_FREE` constants — never on `typeof window !== 'undefined'` inside an
+on the build-inlined `ADVERTISING_LAYOUT` and `ADS_ENABLED` constants — never on `typeof window !== 'undefined'` inside an
 SSR'd component, because the server (window undefined) and client (window defined) would render
 different trees and throw a hydration mismatch (the exact class of bug already killed in
 `AdSlot` and the `ENVIRONMENT_FALLBACK` family). When `ADS_ENABLED` is true and real tags/consent

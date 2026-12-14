@@ -91,15 +91,16 @@ Server-only (never prefixed `NEXT_PUBLIC_`, never inlined in the browser bundle)
 
 Public (inlined by Next.js):
 
-| Variable                     | Purpose                                                                                           |
-| ---------------------------- | ------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`       | Canonical site URL (metadata, sitemap, social images).                                            |
-| `NEXT_PUBLIC_LOCALES`        | Served locales, a subset of `fr,en,es,de,it,pt`. Empty = all six.                                 |
-| `NEXT_PUBLIC_DEFAULT_LOCALE` | Default locale (`en` when served). Must be a served locale.                                       |
-| `NEXT_PUBLIC_AI_DAILY_LIMIT` | Daily AI calls per visitor (browser and server). `0` or empty hides the AI.                       |
-| `NEXT_PUBLIC_AI_QUOTA_TZ`    | IANA time zone where the AI day starts (e.g. `Europe/Paris`). Empty = UTC.                        |
-| `NEXT_PUBLIC_ADS_ENABLED`    | Ad placeholders (and the cookie banner).                                                          |
-| `NEXT_PUBLIC_GTM_ID`         | Google Tag Manager id. Empty = not loaded. The cookie banner exists only with GTM or ads enabled. |
+| Variable                            | Purpose                                                                                                     |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`              | Canonical site URL (metadata, sitemap, social images).                                                      |
+| `NEXT_PUBLIC_LOCALES`               | Served locales, a subset of `fr,en,es,de,it,pt`. Empty = all six.                                           |
+| `NEXT_PUBLIC_DEFAULT_LOCALE`        | Default locale (`en` when served). Must be a served locale.                                                 |
+| `NEXT_PUBLIC_AI_DAILY_LIMIT`        | Daily AI calls per visitor (browser and server). `0` or empty hides the AI.                                 |
+| `NEXT_PUBLIC_AI_QUOTA_TZ`           | IANA time zone where the AI day starts (e.g. `Europe/Paris`). Empty = UTC.                                  |
+| `NEXT_PUBLIC_ADVERTISING_LAYOUT`    | `true` = site designed for ads (ad rails and slots). Empty or `false` = wide site, no ad space.             |
+| `NEXT_PUBLIC_ADVERTISING_CLIENT_ID` | Ad network client id. Ads enter the cookie banner and legal pages only with the layout and this id.         |
+| `NEXT_PUBLIC_GTM_ID`                | Google Tag Manager id. Empty = not loaded. The cookie banner exists only with GTM, ads or comments enabled. |
 
 Legal publisher information (server-side, shown on the legal pages, not secrets):
 `LEGAL_EDITOR_NAME`, `LEGAL_EDITOR_TRADE_NAME`, `LEGAL_EDITOR_SIREN`, `LEGAL_EDITOR_APE_CODE`,

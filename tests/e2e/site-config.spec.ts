@@ -4,7 +4,7 @@ import { acceptCookiesButton, cookieBanner } from "./support/home";
 
 // Site configuration: consent can be re-opened from the footer, the scripted terminal
 // demo runs without any network call, and the security headers keep same-origin framing.
-// These specs assume a consent-requiring tracker is configured (CI sets NEXT_PUBLIC_ADS_ENABLED).
+// These specs assume a consent-requiring tracker is configured (CI sets a fake Disqus shortname).
 
 async function hydrated(page: Page) {
     await expect(page.locator("#app-splash")).toHaveClass(/is-leaving/);
@@ -102,6 +102,16 @@ test.describe("Site configuration", () => {
         await page.goto("/");
         await hydrated(page);
         await expect(page.locator(".ad-slot")).toHaveCount(0);
+    });
+
+    test("the default wide layout reserves no ad space", async ({ page }) => {
+        // CI sets no NEXT_PUBLIC_ADVERTISING_LAYOUT: no rail grid, the content is the single
+        // .container (docs/seo-layout.md → Container & rails discipline).
+        test.skip(!process.env.CI, "a local .env.local may turn the advertising layout on");
+        await page.goto("/");
+        await hydrated(page);
+        await expect(page.locator(".page-shell, .page-shell__rail")).toHaveCount(0);
+        await expect(page.locator("main .container").first()).toBeVisible();
     });
 
     test("the body keeps the --bg-0 token over MUI CssBaseline, in both themes", async ({ page }) => {

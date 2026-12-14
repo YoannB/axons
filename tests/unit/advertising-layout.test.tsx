@@ -4,13 +4,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Mutable stand-ins for the two ad switches (read at render through live bindings).
-const site = vi.hoisted(() => ({ adFree: false, adsEnabled: false }));
+const site = vi.hoisted(() => ({ advertisingLayout: true, adsEnabled: false }));
 vi.mock("@/constants/site", async (importOriginal) => {
     const actual = await importOriginal<Record<string, unknown>>();
     return {
         ...actual,
-        get AD_FREE() {
-            return site.adFree;
+        get ADVERTISING_LAYOUT() {
+            return site.advertisingLayout;
         },
         get ADS_ENABLED() {
             return site.adsEnabled;
@@ -28,7 +28,7 @@ vi.mock("@/i18n/routing", () => ({
 }));
 
 beforeEach(() => {
-    site.adFree = false;
+    site.advertisingLayout = true;
     site.adsEnabled = false;
     vi.stubEnv("NODE_ENV", "development");
 });
@@ -37,7 +37,7 @@ afterEach(() => {
 });
 
 describe("PageShell", () => {
-    it("ads layout: two rails around the single container", () => {
+    it("advertising layout: two rails around the single container", () => {
         const html = renderToStaticMarkup(<PageShell>content</PageShell>);
         expect(html).toContain('class="page-shell"');
         expect(html.match(/page-shell__rail /g)).toHaveLength(2);
@@ -46,8 +46,8 @@ describe("PageShell", () => {
         expect(html).toContain("rail-right");
     });
 
-    it("AD_FREE: only the container, no grid, no rail, no slot", () => {
-        site.adFree = true;
+    it("wide site (no advertising layout): only the container, no grid, no rail, no slot", () => {
+        site.advertisingLayout = false;
         const html = renderToStaticMarkup(<PageShell>content</PageShell>);
         expect(html).toBe('<div class="container">content</div>');
     });
@@ -67,12 +67,12 @@ describe("AdSlot", () => {
         expect(render()).toContain('aria-label="Espace publicitaire"');
     });
 
-    it("AD_FREE renders nothing, even in development", () => {
-        site.adFree = true;
+    it("no advertising layout renders nothing, even in development", () => {
+        site.advertisingLayout = false;
         expect(render("seo-top")).toBe("");
     });
 
-    it("ads enabled renders nothing until real tags are wired", () => {
+    it("ads enabled (layout + client id) renders nothing until real tags are wired", () => {
         site.adsEnabled = true;
         expect(render("seo-top")).toBe("");
     });
