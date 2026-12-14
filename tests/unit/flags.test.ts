@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { isAiEnabled, isConsentRequired } from "@/lib/flags";
+import { isAdsEnabled, isAiEnabled, isConsentRequired } from "@/lib/flags";
 import { describe, expect, it } from "vitest";
 
 describe("isAiEnabled", () => {
@@ -14,6 +14,20 @@ describe("isAiEnabled", () => {
         ["true", -1],
     ] as const)("otherwise disabled (%j, %j)", (flag, limit) => {
         expect(isAiEnabled(flag, limit)).toBe(false);
+    });
+});
+
+describe("isAdsEnabled", () => {
+    it("flag set and not ad-free => enabled", () => {
+        expect(isAdsEnabled("true", false)).toBe(true);
+    });
+    it.each([
+        ["true", true],
+        ["false", false],
+        [undefined, false],
+        [undefined, true],
+    ] as const)("otherwise disabled (%j, adFree %j)", (flag, adFree) => {
+        expect(isAdsEnabled(flag, adFree)).toBe(false);
     });
 });
 

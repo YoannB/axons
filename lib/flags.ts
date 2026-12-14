@@ -10,6 +10,14 @@ export function isAiEnabled(flag: string | undefined, dailyLimit: number): boole
 }
 
 /**
+ * Ads are on only when the build sets the flag (`flag === "true"`) and the site is not ad-free:
+ * AD_FREE (constants/site.ts) wins over NEXT_PUBLIC_ADS_ENABLED.
+ */
+export function isAdsEnabled(flag: string | undefined, adFree: boolean): boolean {
+    return !adFree && flag === "true";
+}
+
+/**
  * A consent banner is needed only when a tracker that requires consent is configured: GTM, ads,
  * or a third-party comment service (Disqus places its own cookies).
  */

@@ -1,5 +1,5 @@
 "use client";
-import { ADS_ENABLED } from "@/constants/site";
+import { AD_FREE, ADS_ENABLED } from "@/constants/site";
 
 // 100% declarative component: no effect, no setState (complies with
 // "You Might Not Need an Effect", react.dev — no external system here).
@@ -18,6 +18,8 @@ export interface AdSlotProps {
 }
 
 export function AdSlot({ w, h, label }: AdSlotProps) {
+    // An ad-free site (AD_FREE) renders no slot at all, placeholders included, in every environment.
+    if (AD_FREE) return null;
     // Placeholders are a development aid only (docs/seo-layout.md → Ads): a production build
     // renders nothing until real tags and consent are wired. NODE_ENV and ADS_ENABLED are both
     // inlined at build time, so server and client render the same tree (no hydration mismatch).
