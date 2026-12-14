@@ -122,3 +122,28 @@ describe("boot script — js class and splash safety net", () => {
         expect(d.classList.contains(JS_CLASS)).toBe(true);
     });
 });
+
+describe("boot script — host-injected <head> markup", () => {
+    afterEach(() => {
+        document.head.replaceChildren();
+    });
+
+    it("removes the head's direct comment and whitespace-only text children, never an element", () => {
+        document.head.innerHTML =
+            '<meta charset="utf-8">\n<!-- This site is hosted on Netlify. -->\n  <meta name="viewport" content="x"><title>T</title>';
+        const title = document.head.querySelector("title")!;
+        title.append(document.createComment("nested"), " ");
+        run("dark");
+        expect(Array.from(document.head.childNodes).map((n) => n.nodeName)).toEqual(["META", "META", "TITLE"]);
+        // Only direct children: nested nodes and non-blank text are left alone.
+        expect(title.childNodes).toHaveLength(3);
+    });
+
+    it("keeps the rest of the script running when the head cannot be cleaned", () => {
+        const spy = vi.spyOn(document, "head", "get").mockReturnValue(null as unknown as HTMLHeadElement);
+        const html = run("dark");
+        spy.mockRestore();
+        expect(html.classList.contains(JS_CLASS)).toBe(true);
+        expect(html.dataset.theme).toBe("dark");
+    });
+});
