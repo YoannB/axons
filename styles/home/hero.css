@@ -103,6 +103,27 @@
     }
 }
 
+/* Wide site only (page-shell--wide, docs/seo-layout.md → Container & rails discipline): the whole
+   hero top is centered, the subtitle keeps a reading measure and each tech item sits in the
+   middle of its cell. The ads layout keeps the rules above unchanged. */
+.page-shell--wide .hero__copy {
+    text-align: center;
+}
+.page-shell--wide .hero__sub {
+    max-width: var(--wide-measure);
+    margin-inline: auto;
+}
+.page-shell--wide .hero__tech {
+    justify-items: center;
+    align-items: center;
+}
+@media (min-width: 901px) {
+    /* Icon + two text lines read better left-aligned inside a centered item. */
+    .page-shell--wide .hero__tech li {
+        text-align: left;
+    }
+}
+
 .scroll-cue {
     display: flex;
     justify-content: center;

@@ -39,6 +39,11 @@
     display: block;
     min-width: 0;
 }
+/* Wide site (no advertising layout, PageShell): one container, no rail. Reading measure of the
+   centered zones (hero subtitle, FAQ), about the old content column between two rails. */
+.page-shell--wide {
+    --wide-measure: 912px;
+}
 @media (max-width: 1280px) {
     .page-shell {
         grid-template-columns: minmax(0, 1fr);

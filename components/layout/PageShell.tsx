@@ -8,9 +8,10 @@ import type { ReactNode } from "react";
 // Without ADVERTISING_LAYOUT (build-inlined, so server and client agree) there are no rails and no
 // reserved width: the content is the single .container (wide site). Derived sites choose this
 // with the env variable, never by bypassing PageShell in their pages (docs/seo-layout.md →
-// Container & rails discipline).
+// Container & rails discipline). The page-shell--wide class scopes the wide-only CSS fixes
+// (centered hero, centered grid items, reading measure): the ads layout is untouched.
 export function PageShell({ children }: { children: ReactNode }) {
-    if (!ADVERTISING_LAYOUT) return <Container>{children}</Container>;
+    if (!ADVERTISING_LAYOUT) return <Container className="page-shell--wide">{children}</Container>;
     const { verticalLeft: vl, verticalRight: vr } = AD_SIZES;
     return (
         <div className="page-shell">

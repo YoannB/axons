@@ -61,3 +61,8 @@
     color: var(--muted);
     font-size: 0.78rem;
 }
+/* Wide site only (page-shell--wide): each item sits in the middle of its cell. */
+.page-shell--wide .feature-strip {
+    justify-items: center;
+    align-items: center;
+}

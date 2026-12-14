@@ -49,7 +49,7 @@ describe("PageShell", () => {
     it("wide site (no advertising layout): only the container, no grid, no rail, no slot", () => {
         site.advertisingLayout = false;
         const html = renderToStaticMarkup(<PageShell>content</PageShell>);
-        expect(html).toBe('<div class="container">content</div>');
+        expect(html).toBe('<div class="container page-shell--wide">content</div>');
     });
 });
 

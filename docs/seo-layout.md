@@ -150,6 +150,12 @@ Rails exist only on a site designed for ads: `NEXT_PUBLIC_ADVERTISING_LAYOUT=tru
 `.container` (1280px max, one column). This variable is the intended way for a derived site to
 keep or remove the rails: never bypass `PageShell` in the pages (nor drop it for a bare
 `Container`), so the single-column rule and any future layout mode stay decided in one place.
+In the wide layout that `Container` carries `page-shell--wide` (build-inlined, no effect), which
+scopes CSS-only fixes the narrow column used to hide: the hero top is centered (badge, title,
+subtitle, tech list, CTA), the hero subtitle and the FAQ (title + items) keep a centered reading
+measure (`--wide-measure`, 912px, about the old column between two rails), and the hero tech
+items and the feature-strip items sit in the middle of their grid cells. Every such rule is
+prefixed with `.page-shell--wide` in the file that owns the block: the ads layout is unchanged.
 
 ## SEO block empty state
 
