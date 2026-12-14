@@ -117,10 +117,25 @@
     justify-items: center;
     align-items: center;
 }
-@media (min-width: 901px) {
-    /* Icon + two text lines read better left-aligned inside a centered item. */
+/* Icon + two text lines read better left-aligned inside a centered item. */
+.page-shell--wide .hero__tech li {
+    text-align: left;
+}
+@media (max-width: 900px) {
+    /* Columns sized to their widest item and centered as a block; items start-aligned with the
+       text left-aligned next to the icon, so the icons line up (no ragged centered list). */
+    .page-shell--wide .hero__tech {
+        grid-template-columns: repeat(2, max-content);
+        justify-content: center;
+        justify-items: start;
+    }
     .page-shell--wide .hero__tech li {
-        text-align: left;
+        justify-content: flex-start;
+    }
+}
+@media (max-width: 560px) {
+    .page-shell--wide .hero__tech {
+        grid-template-columns: max-content;
     }
 }
 

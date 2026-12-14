@@ -59,3 +59,10 @@
         transform: translateY(-0.4em);
     }
 }
+/* Wide site only (page-shell--wide, centered hero): the layer and the outgoing word span the ghost
+   width (sized for the longest word), so the visible word is centered instead of hugging its left. */
+.page-shell--wide .roulette__layer,
+.page-shell--wide .roulette__out {
+    left: 0;
+    right: 0;
+}
