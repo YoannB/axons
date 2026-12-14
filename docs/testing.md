@@ -98,11 +98,41 @@ availability / impact; never claim "zero vulnerabilities" from direct-dependency
   A branch without a pull request runs nothing.
 - Steps: `npm ci`, typecheck, lint, format check, unit tests (with the coverage thresholds),
   build, Playwright E2E, Storybook build, and an informative `npm audit`. The Playwright report is
-  uploaded when a step fails; browsers are cached per version.
+  uploaded when a step fails; browsers are cached per version. The nightly and manual runs end
+  with the Lighthouse performance budget (next heading).
 - No secret needed: browser specs mock `/api/*`, server-contract specs stop at validation (see
   the environment set by `ci.yml` above).
 - To make it mandatory, add a ruleset on `main` (Settings → Rules → Rulesets): require a pull
   request and the `verify` status check, block force pushes, keep the bypass list empty.
+
+## Performance budget (Lighthouse CI, `lighthouserc.json`)
+
+A regression guard, not a gate: the last step of `verify` runs Lighthouse CI on the build the job
+just made, in the nightly `schedule` and `workflow_dispatch` runs only (never on pull requests).
+
+- Tool: `npx --yes @lhci/cli@<exact version>` (version pinned in `ci.yml`), deliberately not a
+  devDependency: pull requests and Netlify builds do not install it, and `npm audit` of the project
+  does not cover it. Bump it by hand and audit it in a scratch folder when you do.
+- Target: the built app served by `npm run start` (lhci `startServerCommand`, same environment as
+  the E2E), not the Netlify site. It measures the commit under test without CDN or network noise;
+  the deployed site's real-world numbers come from PageSpeed Insights.
+- URLs: `/`, `/articles`, one article, and a 404 (`ignoreStatusCode` lets Lighthouse measure an
+  error page). Default locale, no prefix (`localePrefix: "as-needed"`).
+- 3 runs per URL, Lighthouse default mobile profile with simulated throttling; every assertion
+  sets `aggregationMethod: "median"` (lhci's default, `optimistic`, would hide regressions).
+- Assertions are all `warn`: performance score >= 0.90, LCP <= 2500 ms, FCP <= 1800 ms,
+  CLS <= 0.1 (Google's "good" thresholds). The step also has `continue-on-error: true`, so neither
+  a warning nor a Lighthouse crash fails the workflow.
+- Reports: written to `.lighthouseci/` (git-, Prettier- and ESLint-ignored), uploaded as the
+  `lighthouse-report` artifact (7 days), and the median run per URL is tabled in the run summary.
+  Never use lhci's `temporary-public-storage` target: it publishes the reports publicly.
+- Next step (not automated, a separate change on request): after about a week of nightly runs,
+  tighten the budgets from the observed medians (+25 % on LCP/FCP, score minus 0.05), still `warn`;
+  turning them into `error` is a later, separate decision once they are proven stable.
+- Derived site: set the repository variable `LIGHTHOUSE` to `off` (Settings → Secrets and
+  variables → Actions → Variables) to skip the step without touching code; otherwise edit the
+  URLs and budgets in `lighthouserc.json` (the article slug must exist; drop the article URLs when
+  `ARTICLES_ENABLED` is false).
 
 ## Cross-tool invariants (alias, audit --force, preview deploy, versions)
 

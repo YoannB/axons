@@ -200,7 +200,7 @@ definition of done after each step.
 | Material UI adapter and theme                                          | [`docs/ui-material.md`](docs/ui-material.md)         |
 | Global CSS map and cascade                                             | [`docs/styles.md`](docs/styles.md)                   |
 | Text diff and similarity kit                                           | [`docs/text-tools.md`](docs/text-tools.md)           |
-| Tests, coverage thresholds, CI, npm audit                              | [`docs/testing.md`](docs/testing.md)                 |
+| Tests, coverage thresholds, CI, npm audit, Lighthouse budget           | [`docs/testing.md`](docs/testing.md)                 |
 | Storybook                                                              | [`docs/storybook.md`](docs/storybook.md)             |
 
 ## License
