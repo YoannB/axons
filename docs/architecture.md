@@ -79,6 +79,19 @@ on `<html>` (JavaScript runs: the splash and the JS-only controls show) and, whe
 arms the splash safety net (`splash-timeout` after `SPLASH.maxMs`; docs/seo-layout.md →
 Pre-hydration splash).
 
+Host-injected `<head>` markup: production `*.netlify.app` (never deploy previews) inserts a
+promotional HTML comment plus line breaks right after `<meta charSet>`, and no setting turns it
+off. Left in place it fails hydration (minified React error #418): React discards the server HTML
+and client-renders the whole document (body children after the RSC scripts, ~400 ms of blocking
+time). So, before anything else and in its own try/catch, the boot script removes every comment
+and whitespace-only text node that is a direct child of `<head>`: React and Next never render
+those there (their `<!--$-->` markers live in `<body>`), so the rule matches host markup only,
+whatever its text, and never touches an element. The line breaks must go too (they alone still
+trigger #418). A deploy preview cannot show the fix; the real check is production. Tests:
+`tests/unit/boot-script.test.ts`, `tests/e2e/host-head-comment.spec.ts` (replays the exact
+injection on a legal page). Netlify's deploy-preview drawer, appended at the end of `<body>`, does
+not break hydration and is left alone.
+
 ## Security headers
 
 `next.config.ts` applies `buildSecurityHeaders` (pure `lib/security-headers.ts`, unit-tested) to

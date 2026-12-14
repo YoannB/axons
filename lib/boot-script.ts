@@ -12,6 +12,13 @@
 // localStorage first, JSON-decoded (writeLS stores `"dark"`, quotes included), then the theme
 // cookie (URI-encoded by setCookie); "light"/"dark" win, anything else follows the system.
 // Keys come from lib/storage.ts and lib/cookies.ts: one declaration, no literal copy here.
+//
+// Before anything else, in its own try/catch, it removes the comment nodes and whitespace-only text
+// nodes that are direct children of <head>. React and Next never render those in <head> (their
+// `<!--$-->` markers live in <body>), so only host-injected markup matches: production
+// `*.netlify.app` inserts a promotional comment and line breaks after <meta charSet>, which fails
+// hydration (#418) and makes React discard the server HTML (docs/architecture.md → Boot-script
+// placement). Elements are never touched.
 import { COOKIE_CONSENT, COOKIE_THEME } from "./cookies";
 import type { SplashConfig } from "./splash";
 import { LS_THEME_MODE } from "./storage";
@@ -26,7 +33,10 @@ export function buildBootScript(locales: readonly string[], splash: Pick<SplashC
     const themeCookie = new RegExp(`(?:^|; )${COOKIE_THEME}=([^;]*)`).source;
     const consentCookie = new RegExp(`(?:^|; )${COOKIE_CONSENT}=`).source;
     return (
-        "(function(){try{var d=document.documentElement;" +
+        "(function(){" +
+        "try{for(var h=document.head,k=h.childNodes,i=k.length-1;i>=0;i--){var n=k[i];" +
+        "if(n.nodeType===8||(n.nodeType===3&&!/\\S/.test(n.data)))h.removeChild(n);}}catch(e){}" +
+        "try{var d=document.documentElement;" +
         `d.classList.add(${JSON.stringify(JS_CLASS)});` +
         (splash.enabled
             ? `setTimeout(function(){d.classList.add(${JSON.stringify(SPLASH_TIMEOUT_CLASS)})},${splash.maxMs});`
