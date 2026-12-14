@@ -98,7 +98,7 @@ Public (inlined by Next.js):
 | `NEXT_PUBLIC_DEFAULT_LOCALE`        | Default locale (`en` when served). Must be a served locale.                                                 |
 | `NEXT_PUBLIC_AI_DAILY_LIMIT`        | Daily AI calls per visitor (browser and server). `0` or empty hides the AI.                                 |
 | `NEXT_PUBLIC_AI_QUOTA_TZ`           | IANA time zone where the AI day starts (e.g. `Europe/Paris`). Empty = UTC.                                  |
-| `NEXT_PUBLIC_ADVERTISING_LAYOUT`    | `true` = site designed for ads (ad rails and slots). Empty or `false` = wide site, no ad space.             |
+| `NEXT_PUBLIC_ADVERTISING_LAYOUT`    | `true` = site designed for ads (ad rails and slots). Empty or `false` = no ad space (width: `PAGE_WIDTH`).  |
 | `NEXT_PUBLIC_ADVERTISING_CLIENT_ID` | Ad network client id. Ads enter the cookie banner and legal pages only with the layout and this id.         |
 | `NEXT_PUBLIC_GTM_ID`                | Google Tag Manager id. Empty = not loaded. The cookie banner exists only with GTM, ads or comments enabled. |
 

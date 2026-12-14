@@ -1,17 +1,21 @@
 import { AdSlot, Container } from "@/components/ui";
-import { AD_SIZES, ADVERTISING_LAYOUT } from "@/constants/site";
+import { AD_SIZES, ADVERTISING_LAYOUT, PAGE_WIDTH } from "@/constants/site";
 import type { ReactNode } from "react";
 
 // Page wrapper: left ad rail (160x600) + content (<=1280px) + right ad rail (160x600).
 // AdSlot is a Client Component; only primitives are passed here (w, h, label),
 // so it is serializable. In production, AdSlot renders null until real tags exist.
-// Without ADVERTISING_LAYOUT (build-inlined, so server and client agree) there are no rails and no
-// reserved width: the content is the single .container (wide site). Derived sites choose this
-// with the env variable, never by bypassing PageShell in their pages (docs/seo-layout.md →
-// Container & rails discipline). The page-shell--wide class scopes the wide-only CSS fixes
-// (centered hero, centered grid items, reading measure): the ads layout is untouched.
+// Single decision point of the page column, on build-inlined constants only (server and client
+// agree). Without ADVERTISING_LAYOUT there are no rails and no reserved width, and PAGE_WIDTH
+// picks the column: page-shell--default (the rails layout's ~912px center column, centered) or
+// page-shell--wide (1280px; scopes the wide-only centering fixes). Derived sites choose with these
+// settings, never by bypassing PageShell in their pages (docs/seo-layout.md → Container & rails
+// discipline).
 export function PageShell({ children }: { children: ReactNode }) {
-    if (!ADVERTISING_LAYOUT) return <Container className="page-shell--wide">{children}</Container>;
+    if (!ADVERTISING_LAYOUT) {
+        const width = PAGE_WIDTH === "wide" ? "page-shell--wide" : "page-shell--default";
+        return <Container className={width}>{children}</Container>;
+    }
     const { verticalLeft: vl, verticalRight: vr } = AD_SIZES;
     return (
         <div className="page-shell">

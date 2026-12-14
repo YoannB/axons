@@ -39,8 +39,13 @@
     display: block;
     min-width: 0;
 }
-/* Wide site (no advertising layout, PageShell): one container, no rail. Reading measure of the
-   centered zones (hero subtitle, FAQ), about the old content column between two rails. */
+/* No advertising layout (PageShell): one container, no rail. PAGE_WIDTH "default" keeps the
+   rails layout's center column (1280 - 2 x (160 + 24) = 912px), centered. */
+.page-shell--default {
+    max-width: min(912px, 100%);
+}
+/* PAGE_WIDTH "wide": the full container. Reading measure of its centered zones (hero subtitle,
+   FAQ), the same 912px as the default column. */
 .page-shell--wide {
     --wide-measure: 912px;
 }

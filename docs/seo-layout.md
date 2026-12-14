@@ -144,14 +144,22 @@ symmetric and thin (160px wide). Never 300+300 (that steals 600px from the conte
 the feature strip). Three SEO resources are listed full-width in a single column (no auto-fill
 grid that leaves an orphan gap); horizontal leaderboards are centered (`margin-inline:auto`).
 
-Rails exist only on a site designed for ads: `NEXT_PUBLIC_ADVERTISING_LAYOUT=true`
-(`ADVERTISING_LAYOUT`). By default (false) the site is wide: `PageShell` renders only its
-`Container` (no `.page-shell` grid, no rail, no reserved width), so the content gets the full
-`.container` (1280px max, one column). This variable is the intended way for a derived site to
-keep or remove the rails: never bypass `PageShell` in the pages (nor drop it for a bare
-`Container`), so the single-column rule and any future layout mode stay decided in one place.
-In the wide layout that `Container` carries `page-shell--wide` (build-inlined, no effect), which
-scopes CSS-only fixes the narrow column used to hide: the hero top is centered (badge, title,
+Having no ads does not make the page wide: the column is decided by two build-inlined settings,
+in `PageShell` only (`constants/site.ts`):
+
+| `ADVERTISING_LAYOUT` (env) | `PAGE_WIDTH` (code) | Result                                                                      |
+| -------------------------- | ------------------- | --------------------------------------------------------------------------- |
+| `true`                     | ignored             | `.page-shell` grid: two 160px rails around the ~912px center column         |
+| `false` (default)          | `"default"` (Axons) | `.container.page-shell--default`: the same ~912px column, centered, no rail |
+| `false`                    | `"wide"`            | `.container.page-shell--wide`: 1280px, with the wide centering fixes below  |
+
+`PAGE_WIDTH` is a design choice (`validatePageWidth`, `lib/flags.ts`: any other value fails the
+build). Without the advertising layout there is no `.page-shell` grid, no rail and no reserved
+width. These settings are the intended way for a derived site to keep or remove the rails and
+pick the width: never bypass `PageShell` in the pages (nor drop it for a bare `Container`), so
+the single-column rule and any future layout mode (v0.27.0 wide background) stay decided in one
+place. The default column has none of the wide fixes. `page-shell--wide` scopes CSS-only fixes
+the narrow column used to hide: the hero top is centered (badge, title,
 subtitle, tech list, CTA), the hero subtitle and the FAQ (title + items) keep a centered reading
 measure (`--wide-measure`, 912px, about the old column between two rails), and the hero tech
 items and the feature-strip items sit in the middle of their grid cells. Every such rule is
@@ -196,8 +204,9 @@ Two build-inlined env variables (`constants/site.ts`):
 - `NEXT_PUBLIC_ADVERTISING_LAYOUT` (`ADVERTISING_LAYOUT`, default false): the site is designed for
   ads or not. True: rails and ad slots (`components/ui/AdSlot.tsx`: the rails and the
   `SeoResources` leaderboards) exist in development (placeholders) and production (nothing shown
-  until real tags exist, the rails keep their width). False: a wide site, no rail, no slot, no
-  placeholder, no reserved space anywhere (why reserve space for something never wanted).
+  until real tags exist, the rails keep their width). False: no rail, no slot, no placeholder,
+  no reserved space anywhere (why reserve space for something never wanted); the content width
+  is then `PAGE_WIDTH` (see _Container & rails discipline_).
 - `NEXT_PUBLIC_ADVERTISING_CLIENT_ID` (`ADVERTISING_CLIENT_ID`): the ad network key, which may
   arrive after go-live; only meaningful with the layout. The real tag integration is not wired yet.
 

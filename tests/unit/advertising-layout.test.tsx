@@ -4,7 +4,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Mutable stand-ins for the two ad switches (read at render through live bindings).
-const site = vi.hoisted(() => ({ advertisingLayout: true, adsEnabled: false }));
+const site = vi.hoisted(() => ({
+    advertisingLayout: true,
+    adsEnabled: false,
+    pageWidth: "default" as "default" | "wide",
+}));
 vi.mock("@/constants/site", async (importOriginal) => {
     const actual = await importOriginal<Record<string, unknown>>();
     return {
@@ -14,6 +18,9 @@ vi.mock("@/constants/site", async (importOriginal) => {
         },
         get ADS_ENABLED() {
             return site.adsEnabled;
+        },
+        get PAGE_WIDTH() {
+            return site.pageWidth;
         },
     };
 });
@@ -30,6 +37,7 @@ vi.mock("@/i18n/routing", () => ({
 beforeEach(() => {
     site.advertisingLayout = true;
     site.adsEnabled = false;
+    site.pageWidth = "default";
     vi.stubEnv("NODE_ENV", "development");
 });
 afterEach(() => {
@@ -46,8 +54,22 @@ describe("PageShell", () => {
         expect(html).toContain("rail-right");
     });
 
-    it("wide site (no advertising layout): only the container, no grid, no rail, no slot", () => {
+    it("advertising layout ignores PAGE_WIDTH", () => {
+        site.pageWidth = "wide";
+        const html = renderToStaticMarkup(<PageShell>content</PageShell>);
+        expect(html).toContain('class="page-shell"');
+        expect(html).not.toContain("page-shell--wide");
+    });
+
+    it('no advertising layout, PAGE_WIDTH "default": the ~912px column only, no grid, no rail, no slot', () => {
         site.advertisingLayout = false;
+        const html = renderToStaticMarkup(<PageShell>content</PageShell>);
+        expect(html).toBe('<div class="container page-shell--default">content</div>');
+    });
+
+    it('no advertising layout, PAGE_WIDTH "wide": the full container, no grid, no rail, no slot', () => {
+        site.advertisingLayout = false;
+        site.pageWidth = "wide";
         const html = renderToStaticMarkup(<PageShell>content</PageShell>);
         expect(html).toBe('<div class="container page-shell--wide">content</div>');
     });

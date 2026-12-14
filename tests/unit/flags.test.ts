@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { isAdsEnabled, isAiEnabled, isConsentRequired } from "@/lib/flags";
+import { isAdsEnabled, isAiEnabled, isConsentRequired, validatePageWidth } from "@/lib/flags";
 import { describe, expect, it } from "vitest";
 
 describe("isAiEnabled", () => {
@@ -46,5 +46,14 @@ describe("isConsentRequired", () => {
     it("third-party comments active => banner", () => {
         expect(isConsentRequired({ gtmId: "", adsEnabled: false, commentsEnabled: true })).toBe(true);
         expect(isConsentRequired({ gtmId: "", adsEnabled: false, commentsEnabled: false })).toBe(false);
+    });
+});
+
+describe("validatePageWidth", () => {
+    it.each(["default", "wide"])("accepts %j", (value) => {
+        expect(validatePageWidth(value)).toBe(value);
+    });
+    it.each(["", "Wide", "full", undefined, 912])("throws on %j (fail-fast at build)", (value) => {
+        expect(() => validatePageWidth(value)).toThrow(/Invalid PAGE_WIDTH/);
     });
 });

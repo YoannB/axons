@@ -24,3 +24,13 @@ export function isAdsEnabled(advertisingLayout: boolean, advertisingClientId: st
 export function isConsentRequired(cfg: { gtmId: string; adsEnabled: boolean; commentsEnabled?: boolean }): boolean {
     return cfg.gtmId.trim() !== "" || cfg.adsEnabled || cfg.commentsEnabled === true;
 }
+
+/** Content width of a site without the advertising layout (docs/seo-layout.md → Container & rails). */
+export const PAGE_WIDTHS = ["default", "wide"] as const;
+export type PageWidth = (typeof PAGE_WIDTHS)[number];
+
+/** Returns `value` as a PageWidth, or throws (fail-fast at build) when it is not one. */
+export function validatePageWidth(value: unknown): PageWidth {
+    if ((PAGE_WIDTHS as readonly unknown[]).includes(value)) return value as PageWidth;
+    throw new Error(`Invalid PAGE_WIDTH: expected one of ${PAGE_WIDTHS.join(", ")} (got ${String(value)}).`);
+}

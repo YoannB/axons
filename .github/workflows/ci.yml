@@ -42,7 +42,7 @@ jobs:
             # server-contract specs stop at validation or talk to the fake OpenRouter that
             # playwright.config.ts starts and wires with OPENROUTER_BASE_URL).
             OPENROUTER_API_KEY: "ci-placeholder-never-sent"
-            # No NEXT_PUBLIC_ADVERTISING_* variable: CI builds the default wide layout (no ad rail).
+            # No NEXT_PUBLIC_ADVERTISING_* variable: CI builds the default layout (no ad rail, ~912px column).
             # Fake Disqus shortname: turns the demo comments on so tests/e2e/comments.spec.ts
             # runs, and is the consent-requiring tracker that makes the cookie banner (and its
             # E2E) exist. Every request to Disqus is intercepted and aborted by the specs.
