@@ -147,11 +147,11 @@ grid that leaves an orphan gap); horizontal leaderboards are centered (`margin-i
 Having no ads does not make the page wide: the column is decided by two build-inlined settings,
 in `PageShell` only (`constants/site.ts`):
 
-| `ADVERTISING_LAYOUT` (env) | `PAGE_WIDTH` (code) | Result                                                                      |
-| -------------------------- | ------------------- | --------------------------------------------------------------------------- |
-| `true`                     | ignored             | `.page-shell` grid: two 160px rails around the ~912px center column         |
-| `false` (default)          | `"default"` (Axons) | `.container.page-shell--default`: the same ~912px column, centered, no rail |
-| `false`                    | `"wide"`            | `.container.page-shell--wide`: 1280px, with the wide centering fixes below  |
+| `ADVERTISING_LAYOUT` (env) | `PAGE_WIDTH` (code) | Result                                                                                      |
+| -------------------------- | ------------------- | ------------------------------------------------------------------------------------------- |
+| `true`                     | ignored             | `.page-shell` grid: two 160px rails around the ~912px center column                         |
+| `false` (default)          | `"default"` (Axons) | `.container.page-shell--default`: the same column (912px above 1280px, full below), no rail |
+| `false`                    | `"wide"`            | `.container.page-shell--wide`: 1280px, with the wide centering fixes below                  |
 
 `PAGE_WIDTH` is a design choice (`validatePageWidth`, `lib/flags.ts`: any other value fails the
 build). Without the advertising layout there is no `.page-shell` grid, no rail and no reserved

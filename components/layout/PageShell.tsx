@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 // so it is serializable. In production, AdSlot renders null until real tags exist.
 // Single decision point of the page column, on build-inlined constants only (server and client
 // agree). Without ADVERTISING_LAYOUT there are no rails and no reserved width, and PAGE_WIDTH
-// picks the column: page-shell--default (the rails layout's ~912px center column, centered) or
+// picks the column: page-shell--default (exactly the rails layout's center column: 912px, centered, above 1280px) or
 // page-shell--wide (1280px; scopes the wide-only centering fixes). Derived sites choose with these
 // settings, never by bypassing PageShell in their pages (docs/seo-layout.md → Container & rails
 // discipline).
