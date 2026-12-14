@@ -147,18 +147,19 @@ grid that leaves an orphan gap); horizontal leaderboards are centered (`margin-i
 Having no ads does not make the page wide: the column is decided by two build-inlined settings,
 in `PageShell` only (`constants/site.ts`):
 
-| `ADVERTISING_LAYOUT` (env) | `PAGE_WIDTH` (code) | Result                                                                                      |
-| -------------------------- | ------------------- | ------------------------------------------------------------------------------------------- |
-| `true`                     | ignored             | `.page-shell` grid: two 160px rails around the ~912px center column                         |
-| `false` (default)          | `"default"` (Axons) | `.container.page-shell--default`: the same column (912px above 1280px, full below), no rail |
-| `false`                    | `"wide"`            | `.container.page-shell--wide`: 1280px, with the wide centering fixes below                  |
+| `ADVERTISING_LAYOUT` (env) | `PAGE_WIDTH` (code)          | Result                                                                                      |
+| -------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------- |
+| `true`                     | ignored                      | `.page-shell` grid: two 160px rails around the ~912px center column                         |
+| `false` (default)          | `"default"` (Axons)          | `.container.page-shell--default`: the same column (912px above 1280px, full below), no rail |
+| `false`                    | `"wide"`                     | `.container.page-shell--wide`: 1280px, with the wide centering fixes below                  |
+| `false`                    | `"wide"` + `SITE_BACKGROUND` | the wide column over a fixed site background (see _Site background_)                        |
 
 `PAGE_WIDTH` is a design choice (`validatePageWidth`, `lib/flags.ts`: any other value fails the
 build). Without the advertising layout there is no `.page-shell` grid, no rail and no reserved
 width. These settings are the intended way for a derived site to keep or remove the rails and
 pick the width: never bypass `PageShell` in the pages (nor drop it for a bare `Container`), so
-the single-column rule and any future layout mode (v0.27.0 wide background) stay decided in one
-place.
+the single-column rule and the wide-background mode stay decided in one place (the column in
+`PageShell`, the background through the same constants, see _Site background_).
 
 In every layout, the hero tech items and the feature-strip items sit in the middle of their grid
 cells; below 901px the tech list is a centered block of `max-content` columns (2, then 1 below
@@ -168,6 +169,130 @@ is centered (badge, title with its rotating word, subtitle, tech list, CTA), and
 and the FAQ (title + items) keep a centered reading measure (`--wide-measure`, 912px, about the
 old column between two rails). Every such rule is prefixed with `.page-shell--wide` in the file
 that owns the block (hero, roulette, FAQ): the rails and default layouts keep a left-aligned hero.
+
+## Site background
+
+The "wide + background" page mode: `PAGE_WIDTH = "wide"` plus `SITE_BACKGROUND` (code constants in
+`constants/site.ts`, `null` in Axons, which ships no background image). `PageShell` still decides
+the column; the background covers every page (articles, legal pages and the localized 404 do not
+use `PageShell`), so `components/layout/SiteBackground.tsx` renders it once from the segment
+layout, on `isSiteBackgroundOn(ADVERTISING_LAYOUT, PAGE_WIDTH, SITE_BACKGROUND)` (`lib/flags.ts`):
+off with the advertising layout (ignored, like `PAGE_WIDTH`), off without a background.
+
+```ts
+export const SITE_BACKGROUND: SiteBackground | null = validateSiteBackground(
+    {
+        default: "/backgrounds/site-16x10.webp", // landscape (any screen without a better match)
+        wide: "/backgrounds/site-16x9.webp", // optional, screens at least 16:9
+        portrait: "/backgrounds/site-portrait.webp", // optional, screens at most 3:4
+        portraitPosition: "center bottom", // optional, default "center"
+        light: false, // optional, default false: dark theme only
+    },
+    PAGE_WIDTH,
+);
+```
+
+- Fail-fast at build: a background with `PAGE_WIDTH` other than `"wide"`, a path that is not a
+  root-relative `.webp`/`.avif`/`.jpg`/`.png`/`.svg` under `public/` (no quote, parenthesis,
+  backslash or space: the path reaches CSS `url()`), or a position that is not a plain CSS
+  `background-position`.
+- Images live in `public/` (convention: `public/backgrounds/`). Keep them light (webp, about
+  100 KB each).
+- Rendering (`.site-bg` in `styles/base.css`): a fixed decorative layer (`aria-hidden`,
+  `z-index: -1`, no pointer events), never `background-attachment: fixed` (ignored by iOS
+  Safari). The paths are inline custom properties (`--site-bg-default`, `--site-bg-wide`,
+  `--site-bg-portrait`); aspect-ratio media queries pick one, and a `url()` is fetched only where a
+  matching rule uses it: one image per screen shape is downloaded.
+- Light theme: hidden (`display: none`, so not downloaded) unless `light: true`. `data-theme` is
+  set by the boot script before the first paint: no flash. Without JavaScript the dark tokens and
+  the background apply.
+- No scrim: Axons does not darken the picture. Readability comes from the blocks over it (cards,
+  band shades); check the contrast of any text that sits directly on the background.
+- No hydration mismatch (build-inlined constants only) and no CLS (a fixed layer takes no room).
+- Performance: no preload by default. A CSS background can still become the LCP element on a
+  sparse page. If Lighthouse says so, preload the variants with matching media queries in the
+  segment layout (`<link rel="preload" as="image" href=... media="(min-aspect-ratio: 16/9)">`, one per
+  variant, with media queries that never match together). A foreground first-screen picture uses
+  `next/image` with `priority` instead. Axons' own budget (`lighthouserc.json`) is unaffected
+  (no background); a derived site checks its own.
+
+## Image-to-background fade
+
+These are MUST rules for anyone, human or AI, adding a background image, a full-bleed band or a
+hero picture. A picture never ends on a hard edge, and it never fades into a flat `--bg-0`
+colour, which would cut the textured site background into a stripe.
+
+1. Every edge of the picture that touches the page is MASKED to transparent (`mask-image`
+   linear-gradient), so the fixed site background shows through. Never paint the edge with
+   `--bg-0`.
+2. With copy on one side, two mask layers are intersected: the vertical top/bottom fade and a
+   horizontal fade towards the copy (`mask-composite: intersect` plus
+   `-webkit-mask-composite: source-in`).
+3. Readability comes from a local shade built from the theme tokens (`--bg-0` through
+   `color-mix`): a linear gradient on the copy side, or a radial wash, masked by the same
+   vertical fade. Never a hard-coded black: the light theme must follow.
+4. A foreground illustration on the band also fades at its bottom (`.band__figure`, depth
+   `--band-figure-fade`, default 22%).
+5. On mobile the copy sits under the picture or on it: the fade and the shade become vertical and
+   the crop position changes.
+
+`Band` (`components/ui/Band.tsx`, neutral, CSS in `styles/layout/containers.css`) applies all of
+them; use it instead of hand-written masks:
+
+```tsx
+<Band
+    image="/images/band.webp" // root-relative under public/, validated (fails the build)
+    position="right center" // background-position (default "center")
+    mobilePosition="center" // below 900px (default: position)
+    fade={["top", "bottom", "left"]} // edges masked to transparent (default top + bottom)
+    shade="left" // none | left | right | bottom (default none)
+    mobileShade="full" // none | bottom | full (default bottom when shade is set)
+    id="range"
+    ariaLabelledby="range-title"
+    className="range-teaser"
+>
+    {/* copy */}
+</Band>
+```
+
+- The picture (`::before`) spans the viewport width (`inset: 0 calc(50% - 50vw)`, cut by
+  `html { overflow-x: clip }`) while the children stay in the page column: place a band inside
+  `PageShell`, with no second `.container` and no `overflow: hidden` on it, which would clip the
+  bleed. Left/right fades apply above 900px only.
+- Tuning by custom properties on the band's own class (zero-specificity defaults, so a site class
+  wins): `--band-fade` (top/bottom depth, 25%), `--band-fade-side` (left/right depth, 50%),
+  `--band-image-opacity` (1), `--band-shade-strength` (shade at the copy edge, 85%),
+  `--band-shade-mid` (shade at 38%, 55%). A site may replace the shade gradient of its own band
+  (for example a radial wash on `.my-band::after`) as long as it is built from `--bg-0` and keeps
+  the mask.
+- Picture loading: a band picture is a CSS background (no preload). When a band is the first
+  screen, its LCP follows _Site background_ → Performance.
+
+### Derived-site upgrade
+
+A derived site that built the background and its bands by hand (gwivv-cs2 is the reference)
+moves to the Axons mechanism without changing its look:
+
+1. `PAGE_WIDTH = "wide"` and `SITE_BACKGROUND` with its three images (they may keep their current
+   paths, e.g. `/images/bg-desktop-16x10.webp`), `portraitPosition: "center bottom"`. Delete its
+   `body::before` rules and the `[data-theme="light"] body::before` rule from `styles/base.css`.
+2. Render the home through `PageShell` (no bare `.container`), and put the bands inside it. A
+   band then needs no inner wrapper capped at 1280px, no padding of its own and no
+   `overflow: hidden` (it would clip the bleed; the figure overflow is cut by `html`).
+3. Hero (`.hero::before` scene, bottom fade from 55%, `--bg-0` shade on the left, `70% center`
+   crop and a bottom shade below 900px):
+   `<Band image="/images/hero-scene.webp" position="right center" mobilePosition="70% center" fade={["bottom"]} shade="left" id="profile" ariaLabelledby="hero-title" className="hero">`
+   with `.hero { --band-fade: 45%; --band-image-opacity: 0.9; --band-shade-strength: 100%; --band-shade-mid: 70%; }`.
+   The character keeps its own bottom fade, or takes `className="band__figure"`.
+4. Range teaser (picture right, faded top, bottom and towards the copy on the left, radial shade
+   behind the copy, full-width shade on mobile):
+   `<Band image="/images/range-band.webp" position="right center" mobilePosition="center" fade={["top", "bottom", "left"]} shade="left" mobileShade="full" id="range" ariaLabelledby="range-title" className="range-teaser">`
+   with `.range-teaser { --band-fade-side: 60%; --band-image-opacity: 0.9; }` and, to keep its
+   radial wash, `.range-teaser::after { background: radial-gradient(ellipse 70% 85% at 18% 50%, ...) }`
+   above 900px. Its mobile switch moves from 640px to the band's 900px; keep a 640px rule for
+   `--band-image-opacity: 0.6` if wanted.
+5. Delete the hand-written `::before`/`::after` masks of both blocks; keep their copy styles and
+   their `ch` measures.
 
 ## SEO block empty state
 

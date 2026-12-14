@@ -250,3 +250,27 @@ export interface AppTerminalProps {
     live?: boolean;
     className?: string;
 }
+/** An edge of a Band image that touches the page (masked to transparent). */
+export type AppBandEdge = "top" | "bottom" | "left" | "right";
+/** Side of the copy, where a Band lays its readability shade (built from --bg-0). */
+export type AppBandShade = "none" | "left" | "right" | "bottom";
+/** Band shade below the mobile breakpoint (900px), where the copy sits under the picture or on it. */
+export type AppBandMobileShade = "none" | "bottom" | "full";
+export interface AppBandProps {
+    /** Root-relative image path under public/ (e.g. "/images/band.webp"); fails the build otherwise. */
+    image: string;
+    /** CSS background-position of the picture (default "center"). */
+    position?: string;
+    /** Below 900px (default: `position`). */
+    mobilePosition?: string;
+    /** Edges masked to transparent (default top + bottom). Left/right fades apply above 900px only. */
+    fade?: readonly AppBandEdge[];
+    /** Readability shade on the copy side (default "none"). */
+    shade?: AppBandShade;
+    /** Shade below 900px (default "bottom" when `shade` is set, else "none"). */
+    mobileShade?: AppBandMobileShade;
+    id?: string;
+    className?: string;
+    ariaLabelledby?: string;
+    children: ReactNode;
+}

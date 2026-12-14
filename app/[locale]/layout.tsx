@@ -2,6 +2,7 @@ import { CookieBanner } from "@/components/layout/CookieBanner";
 import { Footer } from "@/components/layout/Footer";
 import { GtmScript } from "@/components/layout/GtmScript";
 import { Header } from "@/components/layout/Header";
+import { SiteBackground } from "@/components/layout/SiteBackground";
 import { SplashLoader } from "@/components/ui";
 import { CLIENT_MESSAGES } from "@/i18n/client-messages";
 import { routing } from "@/i18n/routing";
@@ -43,6 +44,8 @@ export default async function LocaleLayout({
             <a href={`#${MAIN_ID}`} className="skip-link">
                 {t("skipToContent")}
             </a>
+            {/* Fixed site background of the wide page mode (null unless SITE_BACKGROUND is set). */}
+            <SiteBackground />
             <Header />
             <main id={MAIN_ID} tabIndex={-1}>
                 {children}
