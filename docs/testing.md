@@ -64,8 +64,8 @@ language-independent structural asserts stay on `/` and use `toBeVisible()` (nev
 substring); asserts that need an exact FR label navigate to `/fr` (forced locale).
 CI serves the production build (`next start`, `playwright.config.ts` switches on `CI`) with
 `AI_QUOTA_FAIL_MODE=open`, `NEXT_PUBLIC_AI_DAILY_LIMIT=3`, a placeholder `OPENROUTER_API_KEY`
-(AI layer on, never called) and `NEXT_PUBLIC_ADS_ENABLED=true` (cookie banner present) set in
-`ci.yml`: under `next dev`
+(AI layer on, never called) and a fake `NEXT_PUBLIC_DISQUS_SHORTNAME` (comments on, so the cookie
+banner is present) set in `ci.yml`, with no `NEXT_PUBLIC_ADVERTISING_*` (default layout: no rail, ~912px column): under `next dev`
 the on-demand compilation made specs time out, and a missing daily limit (0) disables the AI
 button and makes the server quota answer 429 to every call. Pull requests run the `chromium`
 project only; nightly/manual runs add `mobile`.

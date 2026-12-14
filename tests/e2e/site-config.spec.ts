@@ -4,7 +4,7 @@ import { acceptCookiesButton, cookieBanner } from "./support/home";
 
 // Site configuration: consent can be re-opened from the footer, the scripted terminal
 // demo runs without any network call, and the security headers keep same-origin framing.
-// These specs assume a consent-requiring tracker is configured (CI sets NEXT_PUBLIC_ADS_ENABLED).
+// These specs assume a consent-requiring tracker is configured (CI sets a fake Disqus shortname).
 
 async function hydrated(page: Page) {
     await expect(page.locator("#app-splash")).toHaveClass(/is-leaving/);
@@ -102,6 +102,23 @@ test.describe("Site configuration", () => {
         await page.goto("/");
         await hydrated(page);
         await expect(page.locator(".ad-slot")).toHaveCount(0);
+    });
+
+    test("the default layout reserves no ad space and keeps the ~912px column", async ({ page }) => {
+        // CI sets no NEXT_PUBLIC_ADVERTISING_LAYOUT and Axons ships PAGE_WIDTH "default": no rail
+        // grid, the content is a single .container as wide as the rails layout's center column,
+        // centered (docs/seo-layout.md → Container & rails discipline).
+        test.skip(!process.env.CI, "a local .env.local may turn the advertising layout on");
+        await page.setViewportSize({ width: 1600, height: 900 });
+        await page.goto("/");
+        await hydrated(page);
+        await expect(page.locator(".page-shell, .page-shell__rail")).toHaveCount(0);
+        const column = page.locator("main > .container.page-shell--default");
+        await expect(column).toHaveCount(1);
+        const box = await column.boundingBox();
+        expect(box).not.toBeNull();
+        expect(Math.abs(box!.width - 912)).toBeLessThanOrEqual(2);
+        expect(Math.abs(box!.x + box!.width / 2 - 800)).toBeLessThanOrEqual(10);
     });
 
     test("the body keeps the --bg-0 token over MUI CssBaseline, in both themes", async ({ page }) => {

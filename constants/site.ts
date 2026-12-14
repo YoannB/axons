@@ -16,7 +16,7 @@ import {
     type SiteComments,
 } from "../lib/comments";
 import { resolveTimeZone } from "../lib/day";
-import { isAiEnabled, isConsentRequired } from "../lib/flags";
+import { isAdsEnabled, isAiEnabled, isConsentRequired, validatePageWidth, type PageWidth } from "../lib/flags";
 import { buildOgPages } from "../lib/og/model";
 import { normalizeSiteUrl } from "../lib/site-url";
 import { validateSplash, type SplashConfig } from "../lib/splash";
@@ -42,7 +42,18 @@ export const AI_DAILY_LIMIT = Number(process.env.NEXT_PUBLIC_AI_DAILY_LIMIT ?? 0
 export const AI_ENABLED = isAiEnabled(process.env.NEXT_PUBLIC_AI_ENABLED, AI_DAILY_LIMIT);
 // Time zone of the AI "day" (client counter and server quota keys): empty => UTC.
 export const AI_QUOTA_TZ = resolveTimeZone(process.env.NEXT_PUBLIC_AI_QUOTA_TZ);
-export const ADS_ENABLED = process.env.NEXT_PUBLIC_ADS_ENABLED === "true";
+// Advertising layout (docs/seo-layout.md → Ads): true = the site is designed for ads (ad rails
+// and slots, placeholders in development, reserved width in production); false (default) = a
+// wide site with no rail, no slot and no reserved space anywhere.
+export const ADVERTISING_LAYOUT: boolean = process.env.NEXT_PUBLIC_ADVERTISING_LAYOUT === "true";
+// Ad network client id; may arrive after go-live. Only meaningful with ADVERTISING_LAYOUT.
+export const ADVERTISING_CLIENT_ID: string = process.env.NEXT_PUBLIC_ADVERTISING_CLIENT_ID ?? "";
+// Ads declared (cookie banner purpose, legal pages) only with the layout AND a client id.
+export const ADS_ENABLED = isAdsEnabled(ADVERTISING_LAYOUT, ADVERTISING_CLIENT_ID);
+// Content width without the advertising layout (a design choice, not an env variable; no effect
+// when ADVERTISING_LAYOUT is true): "default" = the rails layout's center column (~912px),
+// centered, with no rail; "wide" = the full 1280px container with the centered wide home.
+export const PAGE_WIDTH: PageWidth = validatePageWidth("default");
 export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? "";
 
 // Site chrome switches. A one-page tool can drop the header nav (the footer and the HTML sitemap

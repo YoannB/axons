@@ -1,4 +1,9 @@
 /* ===== FAQ ===== */
+/* Wide site only (page-shell--wide): the FAQ (title + items) keeps a reading measure, centered. */
+.page-shell--wide .faq {
+    max-width: var(--wide-measure);
+    margin-inline: auto;
+}
 .faq__list {
     display: flex;
     flex-direction: column;

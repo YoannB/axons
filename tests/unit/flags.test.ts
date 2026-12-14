@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { isAiEnabled, isConsentRequired } from "@/lib/flags";
+import { isAdsEnabled, isAiEnabled, isConsentRequired, validatePageWidth } from "@/lib/flags";
 import { describe, expect, it } from "vitest";
 
 describe("isAiEnabled", () => {
@@ -17,6 +17,21 @@ describe("isAiEnabled", () => {
     });
 });
 
+describe("isAdsEnabled", () => {
+    it("advertising layout and a client id => enabled", () => {
+        expect(isAdsEnabled(true, "ca-pub-123")).toBe(true);
+    });
+    it.each([
+        [true, ""],
+        [true, "   "],
+        [true, undefined],
+        [false, "ca-pub-123"],
+        [false, undefined],
+    ] as const)("otherwise disabled (layout %j, client id %j)", (layout, clientId) => {
+        expect(isAdsEnabled(layout, clientId)).toBe(false);
+    });
+});
+
 describe("isConsentRequired", () => {
     it("no tracker configured => no banner", () => {
         expect(isConsentRequired({ gtmId: "", adsEnabled: false })).toBe(false);
@@ -31,5 +46,14 @@ describe("isConsentRequired", () => {
     it("third-party comments active => banner", () => {
         expect(isConsentRequired({ gtmId: "", adsEnabled: false, commentsEnabled: true })).toBe(true);
         expect(isConsentRequired({ gtmId: "", adsEnabled: false, commentsEnabled: false })).toBe(false);
+    });
+});
+
+describe("validatePageWidth", () => {
+    it.each(["default", "wide"])("accepts %j", (value) => {
+        expect(validatePageWidth(value)).toBe(value);
+    });
+    it.each(["", "Wide", "full", undefined, 912])("throws on %j (fail-fast at build)", (value) => {
+        expect(() => validatePageWidth(value)).toThrow(/Invalid PAGE_WIDTH/);
     });
 });

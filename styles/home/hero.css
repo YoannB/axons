@@ -45,12 +45,17 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
+    /* Each item sits in the middle of its cell (every layout). */
+    justify-items: center;
+    align-items: center;
 }
+/* Icon + two text lines read better left-aligned inside a centered item. */
 .hero__tech li {
     display: flex;
     gap: 10px;
     align-items: center;
     min-width: 0;
+    text-align: left;
 }
 .hero__tech li > span {
     min-width: 0;
@@ -85,22 +90,32 @@
     justify-content: center;
 }
 @media (max-width: 900px) {
+    /* Columns sized to their widest item and centered as a block; items start-aligned with the
+       text left-aligned next to the icon, so the icons line up (no ragged centered list). */
     .hero__tech {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        justify-items: center;
-    }
-    .hero__tech li {
+        grid-template-columns: repeat(2, max-content);
         justify-content: center;
-        text-align: center;
+        justify-items: start;
     }
 }
 @media (max-width: 560px) {
     .hero__tech {
-        grid-template-columns: 1fr;
+        grid-template-columns: max-content;
     }
     .hero__title {
         font-size: clamp(1.25rem, 6.5vw, 2rem);
     }
+}
+
+/* Wide site only (page-shell--wide, docs/seo-layout.md → Container & rails discipline): the whole
+   hero top is centered and the subtitle keeps a reading measure. Other layouts keep the rules
+   above unchanged. */
+.page-shell--wide .hero__copy {
+    text-align: center;
+}
+.page-shell--wide .hero__sub {
+    max-width: var(--wide-measure);
+    margin-inline: auto;
 }
 
 .scroll-cue {

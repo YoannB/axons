@@ -144,6 +144,31 @@ symmetric and thin (160px wide). Never 300+300 (that steals 600px from the conte
 the feature strip). Three SEO resources are listed full-width in a single column (no auto-fill
 grid that leaves an orphan gap); horizontal leaderboards are centered (`margin-inline:auto`).
 
+Having no ads does not make the page wide: the column is decided by two build-inlined settings,
+in `PageShell` only (`constants/site.ts`):
+
+| `ADVERTISING_LAYOUT` (env) | `PAGE_WIDTH` (code) | Result                                                                                      |
+| -------------------------- | ------------------- | ------------------------------------------------------------------------------------------- |
+| `true`                     | ignored             | `.page-shell` grid: two 160px rails around the ~912px center column                         |
+| `false` (default)          | `"default"` (Axons) | `.container.page-shell--default`: the same column (912px above 1280px, full below), no rail |
+| `false`                    | `"wide"`            | `.container.page-shell--wide`: 1280px, with the wide centering fixes below                  |
+
+`PAGE_WIDTH` is a design choice (`validatePageWidth`, `lib/flags.ts`: any other value fails the
+build). Without the advertising layout there is no `.page-shell` grid, no rail and no reserved
+width. These settings are the intended way for a derived site to keep or remove the rails and
+pick the width: never bypass `PageShell` in the pages (nor drop it for a bare `Container`), so
+the single-column rule and any future layout mode (v0.27.0 wide background) stay decided in one
+place.
+
+In every layout, the hero tech items and the feature-strip items sit in the middle of their grid
+cells; below 901px the tech list is a centered block of `max-content` columns (2, then 1 below
+561px) with start-aligned items and left-aligned text, so the icons line up.
+`page-shell--wide` alone scopes the CSS-only fixes the narrow column used to hide: the hero top
+is centered (badge, title with its rotating word, subtitle, tech list, CTA), and the hero subtitle
+and the FAQ (title + items) keep a centered reading measure (`--wide-measure`, 912px, about the
+old column between two rails). Every such rule is prefixed with `.page-shell--wide` in the file
+that owns the block (hero, roulette, FAQ): the rails and default layouts keep a left-aligned hero.
+
 ## SEO block empty state
 
 `SeoResources` follows the site's data: `HERO_VIDEO_ID` empty => no player block at all (no black
@@ -178,8 +203,20 @@ the viewport (`max-height: calc(100dvh - 64px)` with a `vh` fallback, `overflow-
 
 ## Ads, bots, and the dev-only reset
 
-Ad slots render placeholders in development and are hidden in production until real tags and
-consent exist (`components/ui/AdSlot.tsx`, `ADS_ENABLED`). The cookie banner itself renders
+Two build-inlined env variables (`constants/site.ts`):
+
+- `NEXT_PUBLIC_ADVERTISING_LAYOUT` (`ADVERTISING_LAYOUT`, default false): the site is designed for
+  ads or not. True: rails and ad slots (`components/ui/AdSlot.tsx`: the rails and the
+  `SeoResources` leaderboards) exist in development (placeholders) and production (nothing shown
+  until real tags exist, the rails keep their width). False: no rail, no slot, no placeholder,
+  no reserved space anywhere (why reserve space for something never wanted); the content width
+  is then `PAGE_WIDTH` (see _Container & rails discipline_).
+- `NEXT_PUBLIC_ADVERTISING_CLIENT_ID` (`ADVERTISING_CLIENT_ID`): the ad network key, which may
+  arrive after go-live; only meaningful with the layout. The real tag integration is not wired yet.
+
+`ADS_ENABLED = isAdsEnabled(ADVERTISING_LAYOUT, ADVERTISING_CLIENT_ID)` (`lib/flags.ts`): ads are
+declared (cookie banner purpose, legal pages) only with the layout AND a client id, because a
+tracker that does not run is never declared. The cookie banner itself renders
 only when a tracker needing consent is configured (`CONSENT_REQUIRED` = GTM id set or ads
 enabled or comments active, pure `lib/flags.ts`): no banner theatre on a tracker-free site (CNIL).
 It lists exactly the configured purposes (`cookie.purposes.{analytics,ads,comments}`); "Accept"
@@ -187,7 +224,7 @@ grants them all, "Refuse" none (Disqus comments: docs/articles.md → Comments).
 the footer "Manage cookies" button re-opens it (`reopenConsent`, in-memory; the stored choice
 stays in effect until a new one is made) and withdrawing a previous "yes" reloads the page,
 because an injected GTM (or Disqus) cannot be unloaded. The decision to render is taken solely
-on the build-inlined `ADS_ENABLED` constant — never on `typeof window !== 'undefined'` inside an
+on the build-inlined `ADVERTISING_LAYOUT` and `ADS_ENABLED` constants — never on `typeof window !== 'undefined'` inside an
 SSR'd component, because the server (window undefined) and client (window defined) would render
 different trees and throw a hydration mismatch (the exact class of bug already killed in
 `AdSlot` and the `ENVIRONMENT_FALLBACK` family). When `ADS_ENABLED` is true and real tags/consent
