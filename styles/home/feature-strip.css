@@ -2,6 +2,9 @@
 .feature-strip {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
+    /* Each item sits in the middle of its cell (every layout). */
+    justify-items: center;
+    align-items: center;
     gap: 14px;
     padding: 18px 20px;
     border: 1px solid var(--border-1);
@@ -60,9 +63,4 @@
     font-style: normal;
     color: var(--muted);
     font-size: 0.78rem;
-}
-/* Wide site only (page-shell--wide): each item sits in the middle of its cell. */
-.page-shell--wide .feature-strip {
-    justify-items: center;
-    align-items: center;
 }

@@ -158,12 +158,16 @@ build). Without the advertising layout there is no `.page-shell` grid, no rail a
 width. These settings are the intended way for a derived site to keep or remove the rails and
 pick the width: never bypass `PageShell` in the pages (nor drop it for a bare `Container`), so
 the single-column rule and any future layout mode (v0.27.0 wide background) stay decided in one
-place. The default column has none of the wide fixes. `page-shell--wide` scopes CSS-only fixes
-the narrow column used to hide: the hero top is centered (badge, title,
-subtitle, tech list, CTA), the hero subtitle and the FAQ (title + items) keep a centered reading
-measure (`--wide-measure`, 912px, about the old column between two rails), and the hero tech
-items and the feature-strip items sit in the middle of their grid cells. Every such rule is
-prefixed with `.page-shell--wide` in the file that owns the block: the ads layout is unchanged.
+place.
+
+In every layout, the hero tech items and the feature-strip items sit in the middle of their grid
+cells; below 901px the tech list is a centered block of `max-content` columns (2, then 1 below
+561px) with start-aligned items and left-aligned text, so the icons line up.
+`page-shell--wide` alone scopes the CSS-only fixes the narrow column used to hide: the hero top
+is centered (badge, title with its rotating word, subtitle, tech list, CTA), and the hero subtitle
+and the FAQ (title + items) keep a centered reading measure (`--wide-measure`, 912px, about the
+old column between two rails). Every such rule is prefixed with `.page-shell--wide` in the file
+that owns the block (hero, roulette, FAQ): the rails and default layouts keep a left-aligned hero.
 
 ## SEO block empty state
 
