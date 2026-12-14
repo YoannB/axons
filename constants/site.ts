@@ -16,7 +16,15 @@ import {
     type SiteComments,
 } from "../lib/comments";
 import { resolveTimeZone } from "../lib/day";
-import { isAdsEnabled, isAiEnabled, isConsentRequired, validatePageWidth, type PageWidth } from "../lib/flags";
+import {
+    isAdsEnabled,
+    isAiEnabled,
+    isConsentRequired,
+    validatePageWidth,
+    validateSiteBackground,
+    type PageWidth,
+    type SiteBackground,
+} from "../lib/flags";
 import { buildOgPages } from "../lib/og/model";
 import { normalizeSiteUrl } from "../lib/site-url";
 import { validateSplash, type SplashConfig } from "../lib/splash";
@@ -54,6 +62,13 @@ export const ADS_ENABLED = isAdsEnabled(ADVERTISING_LAYOUT, ADVERTISING_CLIENT_I
 // when ADVERTISING_LAYOUT is true): "default" = the rails layout's center column (~912px),
 // centered, with no rail; "wide" = the full 1280px container with the centered wide home.
 export const PAGE_WIDTH: PageWidth = validatePageWidth("default");
+// Fixed site background of the wide page mode (docs/seo-layout.md → Site background): images under
+// public/ (e.g. public/backgrounds/), one per screen shape, only the matching one is downloaded.
+// Example: { default: "/backgrounds/site-16x10.webp", wide: "/backgrounds/site-16x9.webp",
+// portrait: "/backgrounds/site-portrait.webp", portraitPosition: "center bottom" }.
+// null (Axons) = no background. Needs PAGE_WIDTH "wide" (any other value fails the build); ignored
+// with ADVERTISING_LAYOUT, like PAGE_WIDTH (components/layout/SiteBackground.tsx decides).
+export const SITE_BACKGROUND: SiteBackground | null = validateSiteBackground(null, PAGE_WIDTH);
 export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? "";
 
 // Site chrome switches. A one-page tool can drop the header nav (the footer and the HTML sitemap
