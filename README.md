@@ -78,16 +78,17 @@ npm run typecheck && npm run lint && npm run format:check && npm run test && npm
 
 Server-only (never prefixed `NEXT_PUBLIC_`, never inlined in the browser bundle):
 
-| Variable              | Required          | Purpose                                                                                                           |
-| --------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `OPENROUTER_API_KEY`  | Yes for AI        | OpenRouter key. Empty = the AI layer is off. Read at build time too: on Netlify scope it to Builds and Functions. |
-| `OPENROUTER_MODEL`    | No                | Site default model id (default `openrouter/free`) for every agent/skill without `model:`.                         |
-| `AI_QUOTA_SECRET`     | Yes in production | HMAC secret (>= 32 chars) hashing visitor IPs in the server quota.                                                |
-| `AI_GLOBAL_DAILY_CAP` | No                | AI calls per day across all visitors (default `1000`).                                                            |
-| `AI_RATE_PER_MIN`     | No                | Burst limit per IP and minute (default `2`).                                                                      |
-| `AI_QUOTA_FAIL_MODE`  | No                | `closed` (default: `503` when the quota store is down in production) or `open`.                                   |
-| `FRAME_ANCESTORS`     | No                | Extra origins allowed to embed the site in an iframe. Empty = same origin only.                                   |
-| `OPENROUTER_BASE_URL` | Tests only        | Points the server at the E2E fake provider. Never set it in a deployment.                                         |
+| Variable                   | Required          | Purpose                                                                                                             |
+| -------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `OPENROUTER_API_KEY`       | Yes for AI        | OpenRouter key. Empty = the AI layer is off. Read at build time too: on Netlify scope it to Builds and Functions.   |
+| `OPENROUTER_MODEL`         | No                | Site default model id (default `openrouter/free`) for every agent/skill without `model:`.                           |
+| `AI_QUOTA_SECRET`          | Yes in production | HMAC secret (>= 32 chars) hashing visitor IPs in the server quota.                                                  |
+| `AI_GLOBAL_DAILY_CAP`      | No                | AI calls per day across all visitors (default `1000`).                                                              |
+| `AI_RATE_PER_MIN`          | No                | Burst limit per IP and minute (default `2`).                                                                        |
+| `AI_QUOTA_FAIL_MODE`       | No                | `closed` (default: `503` when the quota store is down in production) or `open`.                                     |
+| `FRAME_ANCESTORS`          | No                | Extra origins allowed to embed the site in an iframe. Empty = same origin only.                                     |
+| `GOOGLE_SITE_VERIFICATION` | No                | Google Search Console token (the `content` of the HTML tag; not a secret). Empty = no tag. Redeploy after a change. |
+| `OPENROUTER_BASE_URL`      | Tests only        | Points the server at the E2E fake provider. Never set it in a deployment.                                           |
 
 Public (inlined by Next.js):
 
