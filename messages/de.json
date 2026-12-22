@@ -485,6 +485,12 @@
             "description": "Eine moderne, schnelle und SEO-fähige Next.js-16-Basis für mehrsprachige KI-Web-Apps, auf Netlify deploybar."
         }
     },
+    "entryCover": {
+        "open": "Bild vergrößern",
+        "dialog": "Vergrößertes Bild",
+        "zoomIn": "Hineinzoomen",
+        "zoomOut": "An Bildschirm anpassen"
+    },
     "entryStatus": {
         "new": "Neu",
         "archive": "Archiv",

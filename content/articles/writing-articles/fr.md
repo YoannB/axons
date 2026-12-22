@@ -4,6 +4,7 @@ slug: ecrire-un-article
 date: 2026-11-10
 description: "Un dossier par article, un fichier Markdown par langue : le fonctionnement des articles, de l'entête YAML au sitemap."
 image: /articles/writing-articles/cover.svg
+imageFull: /articles/writing-articles/cover-full.svg
 ---
 
 Axons publie ses articles directement depuis le dépôt : ni CMS, ni base de données. Un article est un dossier sous `content/articles/`, et chaque langue est un fichier Markdown nommé d'après sa locale.

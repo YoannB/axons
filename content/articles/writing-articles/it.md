@@ -4,6 +4,7 @@ slug: scrivere-un-articolo
 date: 2026-11-10
 description: "Una cartella per articolo, un file Markdown per lingua: come funzionano gli articoli, dall'intestazione YAML alla sitemap."
 image: /articles/writing-articles/cover.svg
+imageFull: /articles/writing-articles/cover-full.svg
 ---
 
 Axons pubblica gli articoli direttamente dal repository: niente CMS, niente database. Un articolo è una cartella in `content/articles/`, e ogni lingua è un file Markdown che porta il nome della sua locale.

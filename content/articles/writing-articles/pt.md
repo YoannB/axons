@@ -4,6 +4,7 @@ slug: escrever-um-artigo
 date: 2026-11-10
 description: "Uma pasta por artigo, um ficheiro Markdown por idioma: como funcionam os artigos, do cabeçalho YAML ao sitemap."
 image: /articles/writing-articles/cover.svg
+imageFull: /articles/writing-articles/cover-full.svg
 ---
 
 O Axons publica os artigos diretamente a partir do repositório: sem CMS nem base de dados. Um artigo é uma pasta em `content/articles/`, e cada idioma é um ficheiro Markdown com o nome da sua locale.

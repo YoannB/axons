@@ -4,6 +4,7 @@ slug: einen-artikel-schreiben
 date: 2026-11-10
 description: "Ein Ordner pro Artikel, eine Markdown-Datei pro Sprache: So funktionieren die Artikel, vom YAML-Header bis zur Sitemap."
 image: /articles/writing-articles/cover.svg
+imageFull: /articles/writing-articles/cover-full.svg
 ---
 
 Axons veröffentlicht Artikel direkt aus dem Repository: kein CMS, keine Datenbank. Ein Artikel ist ein Ordner unter `content/articles/`, und jede Sprache ist eine Markdown-Datei, die nach ihrer Locale benannt ist.

@@ -485,6 +485,12 @@
             "description": "Una base Next.js 16 moderna, rápida y optimizada para SEO para crear aplicaciones de IA multilingües, desplegables en Netlify."
         }
     },
+    "entryCover": {
+        "open": "Ampliar la imagen",
+        "dialog": "Imagen ampliada",
+        "zoomIn": "Acercar",
+        "zoomOut": "Ajustar a la pantalla"
+    },
     "entryStatus": {
         "new": "Nuevo",
         "archive": "Archivo",

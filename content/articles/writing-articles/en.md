@@ -4,6 +4,7 @@ slug: writing-an-article
 date: 2026-11-10
 description: "One folder per article, one Markdown file per language: how the article pipeline works, from the front matter to the sitemap."
 image: /articles/writing-articles/cover.svg
+imageFull: /articles/writing-articles/cover-full.svg
 ---
 
 Axons publishes articles straight from the repository: no CMS, no database. An article is a folder under `content/articles/`, and each language is a Markdown file named after its locale.
