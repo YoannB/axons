@@ -485,6 +485,12 @@
             "description": "A modern, fast, SEO-ready Next.js 16 foundation for multilingual AI web apps, deployable on Netlify."
         }
     },
+    "entryCover": {
+        "open": "Enlarge the image",
+        "dialog": "Enlarged image",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Fit to screen"
+    },
     "entryStatus": {
         "new": "New",
         "archive": "Archive",

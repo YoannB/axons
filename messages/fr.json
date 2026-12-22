@@ -485,6 +485,12 @@
             "description": "Un socle Next.js 16 moderne, rapide et SEO pour créer des applications IA multilingues, déployables sur Netlify."
         }
     },
+    "entryCover": {
+        "open": "Agrandir l'image",
+        "dialog": "Image agrandie",
+        "zoomIn": "Zoomer",
+        "zoomOut": "Ajuster à l'écran"
+    },
     "entryStatus": {
         "new": "Nouveau",
         "archive": "Archive",
