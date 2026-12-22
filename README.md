@@ -164,7 +164,8 @@ already imported Axons tags can delete them locally (`git tag -d <tag>`) after c
 `content/articles/architecture-tour/` and `public/articles/` (or `ARTICLES_ENABLED = false`), the
 demo expectations in `tests/e2e/articles.spec.ts` and `tests/e2e/comments.spec.ts`, `mockups/`,
 and `capabilities/agents/json-demo.md` with `tests/e2e/api-run-output.spec.ts` (unless the site
-keeps an `output: json` agent). Then `git grep -i axons` should only find what the site keeps.
+keeps an `output: json` agent). Then `git grep -i axons` should only find what the site
+keeps, including `lib/axons.ts`: it records the Axons version the site runs, never edit it.
 
 **4. Merge an Axons update.** Releases are tagged `vX.Y.Z`; their notes list what changed and how
 to migrate. Take one on a branch:
@@ -174,6 +175,9 @@ git checkout -b chore/upstream-vX.Y.Z
 git fetch --no-tags upstream "refs/tags/vX.Y.Z:refs/tags/axons/vX.Y.Z"
 git merge axons/vX.Y.Z
 ```
+
+The merge updates `lib/axons.ts`, the Axons version the site runs (also shown by `/version.json`):
+never edit it by hand; the site's own version stays in its `package.json`.
 
 Resolve each conflict on purpose: for **identity** files keep the site's version and port by hand
 any new key or constant the release added (e.g. a message key in every locale); for the

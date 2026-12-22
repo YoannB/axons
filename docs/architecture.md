@@ -129,6 +129,41 @@ is a 308 to the listing (docs/articles.md → Pagination): answered before any r
 real 308 whatever streams in the page (a `redirect()` after streaming started degrades to a client
 redirect with HTTP 200). `proxy.ts.disabled` mirrors it.
 
+## Versions
+
+| Version | Source                         | Who changes it                                      |
+| ------- | ------------------------------ | --------------------------------------------------- |
+| site    | `package.json` `version`       | the site, at each of its releases                   |
+| Axons   | `lib/axons.ts` `AXONS_VERSION` | each Axons release only; a site gets it by merge    |
+| deploy  | Netlify's `DEPLOY_ID` at build | nobody: unique per deploy, even for the same commit |
+
+- `GET /version.json` (`app/version.json/route.ts`) answers `{ deployId, site, axons }` for the
+  published deploy. `next.config.ts` inlines the deploy id and the site version at build
+  (`DEPLOY_ID` is a build variable), so the answer describes the build that serves it. `no-store`:
+  no browser or CDN copy survives a deploy or a rollback; do not make it static. `deployId` is
+  `local` outside a real Netlify deploy (`lib/deploy-id.ts`). Its dot keeps it out of the middleware.
+- `<meta name="generator" content="Axons X.Y.Z">` on every page (root metadata).
+- Both are public: they tell anyone whether a site lags behind an Axons fix. Keep sites up to date.
+- Footer (`constants/site.ts`): `SITE_VERSION_DISPLAY` (`enabled`, `href`: a URL or `null` for plain
+  text) and `MADE_WITH_AXONS` (credit linking to the Axons repository, never with its version).
+
+**Axons release:** bump `lib/axons.ts` together with `package.json` (and `package-lock.json`);
+`tests/unit/axons-version.test.ts` fails when they differ. The Axons footer version links to the
+GitHub release of its tag: that link answers 404 from the deploy until the release is published,
+which is expected.
+
+**Derived-site upgrade (v0.30.0):**
+
+1. Never edit `lib/axons.ts`, so that it always merges without conflict. In a site, whose
+   `package.json` has its own name and version, the test only checks that `AXONS_VERSION` is a valid
+   version.
+2. In `constants/site.ts`, choose `SITE_VERSION_DISPLAY`. The Axons value builds a GitHub release link
+   from the site's own `GITHUB_URL`: keep it only if the site publishes releases tagged `vX.Y.Z`,
+   else set `href: null` or another URL, or `enabled: false`.
+3. Set `MADE_WITH_AXONS` to `true` to show the credit.
+4. A site with its own locale files adds `footer.version` (`{version}`) and `footer.madeWith`
+   (rich tag `<axons>`).
+
 ## Site identity (one source per concern)
 
 The app is one plain Next.js app; nothing merges a second source into it. What makes the site

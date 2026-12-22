@@ -170,7 +170,9 @@
     "footer": {
         "tagline": "Your base for modern AI apps",
         "rights": "© {year} {site}. All rights reserved.",
-        "builtWith": "Built with Next.js, Material UI, next-intl and OpenRouter"
+        "builtWith": "Built with Next.js, Material UI, next-intl and OpenRouter",
+        "madeWith": "Made with <axons>Axons</axons>",
+        "version": "Version {version}"
     },
     "cookie": {
         "message": "This site uses cookies and third-party services that require your consent, for the purposes below. You can accept or refuse them.",
