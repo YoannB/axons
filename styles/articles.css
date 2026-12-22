@@ -274,6 +274,10 @@
     overflow: auto;
     overscroll-behavior: contain;
 }
+/* The vertical bar's width counts in the hugged size: no sideways scroll when the width fits. */
+.image-viewer__scroll.is-zoomed {
+    scrollbar-gutter: stable;
+}
 .image-viewer__scroll:focus-visible {
     outline-offset: -2px;
 }

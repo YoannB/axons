@@ -85,7 +85,7 @@ function ImageViewer({ src, alt, labels }: { src: string; alt: string; labels: C
             {/* Focusable while it scrolls: the arrow keys move the enlarged image. */}
             <div
                 ref={scrollRef}
-                className="image-viewer__scroll"
+                className={zoomed ? "image-viewer__scroll is-zoomed" : "image-viewer__scroll"}
                 {...(zoomed ? { tabIndex: 0, role: "group", "aria-label": labels.dialog } : {})}
             >
                 {status === "loading" ? <Loader showText={false} /> : null}

@@ -98,6 +98,8 @@ test.describe("Article cover", () => {
                     return { top: el.scrollTop, right: el.getBoundingClientRect().right };
                 });
                 expect(scrolled.top).toBeGreaterThan(0);
+                // Sideways only when the image is wider than the screen.
+                expect(await area.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(viewport.width < 1080);
                 expect(scrolled.right).toBeLessThanOrEqual(viewport.width);
                 // Neither the page nor the dialog overflows sideways.
                 expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(

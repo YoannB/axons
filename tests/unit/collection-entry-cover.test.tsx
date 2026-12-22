@@ -36,6 +36,11 @@ vi.mock("@/lib/articles/source", () => ({
     getEntries: () => [],
     collectionToday: async () => "2026-11-18",
 }));
+// No comments, whatever the build env says (CI sets a Disqus shortname): not under test.
+vi.mock("@/constants/site", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@/constants/site")>()),
+    COMMENTS: null,
+}));
 // The interactive part is covered by tests/unit/cover-zoom.test.tsx: here, what the page passes to it.
 vi.mock("@/components/content/CoverZoom", () => ({
     CoverZoom: ({ href, alt, labels, children }: CoverZoomProps) => (
