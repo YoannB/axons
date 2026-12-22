@@ -170,7 +170,9 @@
     "footer": {
         "tagline": "Deine Basis für moderne KI-Apps",
         "rights": "© {year} {site}. Alle Rechte vorbehalten.",
-        "builtWith": "Erstellt mit Next.js, Material UI, next-intl und OpenRouter"
+        "builtWith": "Erstellt mit Next.js, Material UI, next-intl und OpenRouter",
+        "madeWith": "Erstellt mit <axons>Axons</axons>",
+        "version": "Version {version}"
     },
     "cookie": {
         "message": "Diese Website verwendet Cookies und Dienste Dritter, die deine Einwilligung erfordern, für die unten genannten Zwecke. Du kannst sie akzeptieren oder ablehnen.",
