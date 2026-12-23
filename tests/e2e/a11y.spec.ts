@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { ARTICLES_ENABLED } from "../../constants/site";
+import { ARTICLES_ENABLED, BUILT_WITH_ENABLED } from "../../constants/site";
 import { blockDisqus } from "./support/disqus";
 import { lp } from "./support/locale-path";
 import { localized, pagePath } from "./support/pathnames";
@@ -65,6 +65,7 @@ for (const theme of THEMES) {
                 ["sitemap", localized(locale, "/sitemap")],
                 ["404", lp(locale, "/this-page-does-not-exist")],
             ];
+            if (BUILT_WITH_ENABLED) pages.push(["built with", localized(locale, "/built-with")]);
             // Page 2 exists because the E2E server lists 1 entry per page (support/pagination.ts).
             if (ARTICLES_ENABLED) {
                 pages.push(["articles list", localized(locale, "/articles")]);

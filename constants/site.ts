@@ -30,6 +30,7 @@ import { buildOgPages } from "../lib/og/model";
 import { normalizeSiteUrl } from "../lib/site-url";
 import { validateSplash, type SplashConfig } from "../lib/splash";
 import type { SiteModule, UpdateNoticeMode } from "../lib/update-check";
+import { BUILT_WITH } from "./built-with";
 
 // Relative imports only (never `@/`): next.config.ts imports this file, and the config loader
 // does not resolve `@/` aliases in the files it imports.
@@ -188,12 +189,17 @@ export const collectionRules = (collection: CollectionConfig): ResolvedRules =>
 /** Entries per listing page of a collection: its own pageSize, else the site default. */
 export const collectionPageSize = (collection: CollectionConfig): number =>
     collection.pageSize ?? COLLECTION_DEFAULTS.pageSize ?? DEFAULT_PAGE_SIZE;
-/** Routes of the disabled collections (nav and sitemap.xml skip them). */
-export const HIDDEN_HREFS: readonly string[] = hiddenHrefs(COLLECTIONS);
+/** The "Built with" page is on when it has a site to show (constants/built-with.ts). */
+export const BUILT_WITH_ENABLED: boolean = BUILT_WITH.length > 0;
+/** Routes of the disabled collections and pages (nav and sitemap.xml skip them). */
+export const HIDDEN_HREFS: readonly string[] = [
+    ...hiddenHrefs(COLLECTIONS),
+    ...(BUILT_WITH_ENABLED ? [] : ["/built-with"]),
+];
 export const ENABLED_COLLECTIONS = COLLECTIONS.filter((c) => c.enabled);
 
 // Footer + HTML sitemap: every entry, in this order (labels: messages `nav.<id>`). A disabled
-// collection drops its entry. Header: HEADER_NAV (an entry with `header: false` stays out of it,
+// collection or page drops its entry. Header: HEADER_NAV (an entry with `header: false` stays out of it,
 // keeping the header short).
 interface NavEntry {
     readonly href: string;
@@ -202,11 +208,12 @@ interface NavEntry {
 }
 const ALL_NAV = [
     { href: "/", key: "nav.home" },
+    { href: "/built-with", key: "nav.builtWith" },
     { href: "/articles", key: "nav.articles" },
     { href: "/sitemap", key: "nav.sitemap" },
-    { href: "/legal", key: "nav.legal" },
-    { href: "/privacy", key: "nav.privacy" },
-    { href: "/cookies", key: "nav.cookies" },
+    { href: "/legal", key: "nav.legal", header: false },
+    { href: "/privacy", key: "nav.privacy", header: false },
+    { href: "/cookies", key: "nav.cookies", header: false },
 ] as const satisfies readonly NavEntry[];
 export const NAV: readonly (NavEntry & (typeof ALL_NAV)[number])[] = ALL_NAV.filter(
     (n) => !HIDDEN_HREFS.includes(n.href),
@@ -237,6 +244,7 @@ export const CONSENT_REQUIRED = isConsentRequired({
 export const OG_PAGES: Readonly<Record<string, string>> = buildOgPages(
     {
         "/": "meta.home",
+        ...(BUILT_WITH_ENABLED ? { "/built-with": "pages.builtWith" } : {}),
         "/sitemap": "pages.sitemap",
         "/legal": "pages.legal",
         "/privacy": "pages.privacy",

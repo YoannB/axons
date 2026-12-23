@@ -1,6 +1,7 @@
 {
     "nav": {
         "home": "Accueil",
+        "builtWith": "Réalisations",
         "articles": "Articles",
         "sitemap": "Plan du site",
         "legal": "Mentions légales",
@@ -18,7 +19,7 @@
         "rotating": ["agents IA", "sites SEO", "apps Next.js", "démos OpenRouter"],
         "subtitle": "Un socle moderne, rapide et SEO pour créer facilement des applications web avec l'IA. Composants prêts à l'emploi, multilingue, déployable sur Netlify.",
         "ctaDemo": "Voir la démo",
-        "ctaPlan": "Plan du site",
+        "ctaBuiltWith": "Voir les réalisations",
         "scrollCue": "Faire défiler vers le bas",
         "limitSuffix": "Limité : {count} appels IA / jour",
         "tech": {
@@ -212,6 +213,35 @@
         "notifications": "Notifications"
     },
     "pages": {
+        "builtWith": {
+            "title": "Réalisations",
+            "description": "Des sites en ligne construits avec Axons : portfolio, profil de joueur, correcteur de texte par IA, artisan.",
+            "headingLead": "Un même socle,",
+            "headingAccent": "des sites uniques",
+            "intro": "Des sites en ligne, construits avec Axons.",
+            "filtersLabel": "Filtrer par type de projet",
+            "all": "Tous",
+            "empty": "Aucun site de ce type pour l'instant.",
+            "types": {
+                "ai-agents": "Agents IA",
+                "seo-sites": "Sites SEO",
+                "next-apps": "Apps Next.js",
+                "openrouter-demos": "Démos OpenRouter"
+            },
+            "sites": {
+                "axons": "Le socle lui-même : ce site est sa propre démo.",
+                "ezjsdev": "Le portfolio d'un développeur, présenté comme un éditeur de code.",
+                "gwivv-cs2": "Le profil d'un joueur de Counter-Strike 2, avec son mini-jeu.",
+                "correctai": "Corrige un texte avec l'IA sans changer son style.",
+                "atelier-chene-fil": "Une menuiserie sur mesure à Nantes. Démo, entreprise fictive."
+            },
+            "codedBy": {
+                "cloud": "Codé avec {model}",
+                "local": "Codé par {model} en local"
+            },
+            "nextTitle": "Le prochain, c'est le vôtre",
+            "nextCta": "Parler de votre projet"
+        },
         "sitemap": {
             "title": "Plan du site",
             "intro": "Toutes les pages disponibles du site."

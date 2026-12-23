@@ -303,6 +303,10 @@ slots); both empty => the `#seo` section is not rendered. The detach-on-scroll h
 
 ## Site chrome switches
 
+Header menu: `HEADER_NAV` = the `NAV` entries without `header: false`. Axons keeps legal, privacy and
+cookies out of it (footer and HTML sitemap only): the full list ran under the header tools below
+about 960px. Keep the header short enough for 901px.
+
 `constants/site.ts`: `HEADER_NAV_ENABLED` (false = no header nav and no burger; the footer and the
 HTML sitemap page still list every page), `GITHUB_LINK_ENABLED` (header and footer GitHub links),
 `BRAND_ACCENT_FROM` (the brand word is `SITE_NAME[0..n)` plain + the rest in `<b>`, header and
@@ -378,7 +382,7 @@ section badge on collection entries) in the page's language. `lib/seo.ts` adds `
   like the page itself. `next start` serves them from the build cache (`x-nextjs-cache: HIT`); on
   Netlify the adapter serves the prerendered responses from its cache and the CDN, purged on deploy.
 - Which page has its own image: `OG_PAGES` (`constants/site.ts`) = the app's pages (home
-  `meta.home`, sitemap, legal, privacy, cookies; a new page adds `"/about": "pages.about"`: logical
+  `meta.home`, built-with when on, sitemap, legal, privacy, cookies; a new page adds `"/about": "pages.about"`: logical
   href → messages namespace with `title` and `description`, else `intro`), then the listing of
   every enabled collection. Entries are automatic (front matter title/description, collection
   title as the section badge). A page outside `OG_PAGES` shares the home image (alt = site name).

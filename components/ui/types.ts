@@ -211,7 +211,8 @@ export type IconName =
     | "rocket"
     | "link"
     | "code"
-    | "expand";
+    | "expand"
+    | "cpu";
 export interface AppIconProps {
     name: IconName;
     size?: number;

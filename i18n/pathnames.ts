@@ -27,6 +27,14 @@ export const PATHNAMES = {
         it: "/privacy",
         pt: "/privacidade",
     },
+    "/built-with": {
+        fr: "/realisations",
+        en: "/built-with-axons",
+        es: "/creado-con-axons",
+        de: "/erstellt-mit-axons",
+        it: "/creato-con-axons",
+        pt: "/criado-com-axons",
+    },
     "/articles": {
         fr: "/articles",
         en: "/articles",

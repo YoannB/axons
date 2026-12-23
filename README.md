@@ -7,7 +7,7 @@ add a focused AI feature (a greeting, a correction, a rewrite) without turning i
 platform. Clone it, rewrite the identity, delete the demo, ship.
 
 **Live preview:** [axons-preview.netlify.app](https://axons-preview.netlify.app/) ·
-**License:** [AGPL-3.0-only](LICENSE) (commercial license on request)
+**License:** [AGPL-3.0-only](LICENSE)
 
 > Status: work in progress. The preview validates the architecture end to end; it is not yet a
 > stable production release.
@@ -151,6 +151,7 @@ already imported Axons tags can delete them locally (`git tag -d <tag>`) after c
 | File                                                         | What to rewrite                                                                                         |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | `constants/site.ts`                                          | name, titles, URLs, chrome switches, MUI `PALETTE`, `NAV`, collections, comments, `SPLASH`, `OG_PAGES`… |
+| `constants/built-with.ts`                                    | the sites and filters of the "Built with" page (empty = no page)                                        |
 | `messages/<locale>.json` (every served locale)               | all the copy: home, navigation, metadata, FAQ, legal pages                                              |
 | `i18n/locales.ts`, `i18n/pathnames.ts`                       | supported locales, the site's localized routes                                                          |
 | `components/home/*`                                          | the home body and its sections                                                                          |
@@ -160,7 +161,8 @@ already imported Axons tags can delete them locally (`git tag -d <tag>`) after c
 | `capabilities/agents/`, `capabilities/skills/`               | the demo `hello` agent and any skill                                                                    |
 | `README.md`, `package.json`, `LICENSE`, `AGENTS.md` (line 1) | the project's own description, metadata and license                                                     |
 
-**3. Delete the Axons demo:** `content/articles/writing-articles/`,
+**3. Delete the Axons demo:** the sites of `constants/built-with.ts` (`BUILT_WITH = []` turns the page
+off) and `public/built-with/`, `content/articles/writing-articles/`,
 `content/articles/architecture-tour/` and `public/articles/` (or `ARTICLES_ENABLED = false`), the
 demo expectations in `tests/e2e/articles.spec.ts` and `tests/e2e/comments.spec.ts`, `mockups/`,
 and `capabilities/agents/json-demo.md` with `tests/e2e/api-run-output.spec.ts` (unless the site
@@ -217,9 +219,9 @@ too; if you distribute a modified version or **run it as a network service** (a 
 a SaaS), you must publish its complete source under the same license and keep the notices. No
 warranty. This summary is informative; the `LICENSE` file is the binding text.
 
-If the AGPL does not fit your project (e.g. a closed-source product), a commercial license can be
-discussed, and if you need an expert to build your next SEO and AI application on this
-architecture, reach out through the [GitHub profile](https://github.com/YoannB).
+Need a website, an app or an AI system built on this architecture? I am available for client
+projects, contract work or a permanent position:
+[let's talk about your project](https://ezjsdev.netlify.app/contact).
 
 Built with Next.js, React, TypeScript, Material UI, next-intl, the Vercel AI SDK, OpenRouter,
 Vitest, Playwright, Storybook and Netlify.

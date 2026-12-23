@@ -23,6 +23,7 @@ const OUTLINE: Record<IconName, string> = {
     rocket: "M5 15c-1 1-1 4-1 4s3 0 4-1M9 11a8 8 0 018-8c2 0 3 1 3 3a8 8 0 01-8 8l-3 3-3-3zM14 8h.01",
     link: "M9 15l6-6M10 6l1-1a4 4 0 016 6l-1 1M14 18l-1 1a4 4 0 01-6-6l1-1",
     code: "M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12",
+    cpu: "M7 7h10v10H7zM10 7V3M14 7V3M10 21v-4M14 21v-4M7 10H3M7 14H3M21 10h-4M21 14h-4",
     expand: "M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7",
 };
 

@@ -1,5 +1,6 @@
 "use client";
 import { Button, Icon, ScrollCue } from "@/components/ui";
+import { BUILT_WITH_ENABLED } from "@/constants/site";
 import { useTranslations } from "next-intl";
 import { ComponentShowcase } from "./ComponentShowcase";
 import { HeroRoulette } from "./HeroRoulette";
@@ -48,9 +49,11 @@ export function Hero() {
                         >
                             {t("ctaDemo")}
                         </Button>
-                        <Button variant="secondary" size="lg" href="/sitemap">
-                            {t("ctaPlan")}
-                        </Button>
+                        {BUILT_WITH_ENABLED ? (
+                            <Button variant="secondary" size="lg" href="/built-with">
+                                {t("ctaBuiltWith")}
+                            </Button>
+                        ) : null}
                     </div>
                     <ScrollCue />
                 </div>
