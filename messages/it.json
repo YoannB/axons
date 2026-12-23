@@ -1,6 +1,7 @@
 {
     "nav": {
         "home": "Home",
+        "builtWith": "Progetti",
         "articles": "Articoli",
         "sitemap": "Mappa del sito",
         "legal": "Note legali",
@@ -18,7 +19,7 @@
         "rotating": ["agenti IA", "siti SEO", "app Next.js", "demo OpenRouter"],
         "subtitle": "Una base moderna, veloce e SEO-friendly per creare facilmente applicazioni web con l'IA. Componenti pronti all'uso, multilingue, distribuibile su Netlify.",
         "ctaDemo": "Vedi la demo",
-        "ctaPlan": "Mappa del sito",
+        "ctaBuiltWith": "Vedi i progetti",
         "scrollCue": "Scorri verso il basso",
         "limitSuffix": "Limitato: {count} chiamate IA / giorno",
         "tech": {
@@ -212,6 +213,30 @@
         "notifications": "Notifiche"
     },
     "pages": {
+        "builtWith": {
+            "title": "Progetti",
+            "description": "Siti online creati con Axons: un portfolio, il profilo di un giocatore, un correttore con IA, un artigiano.",
+            "headingLead": "Una stessa base,",
+            "headingAccent": "siti unici",
+            "intro": "Siti online, creati con Axons.",
+            "filtersLabel": "Filtra per tipo di progetto",
+            "all": "Tutti",
+            "empty": "Ancora nessun sito di questo tipo.",
+            "types": {
+                "ai-agents": "Agenti IA",
+                "seo-sites": "Siti SEO",
+                "next-apps": "App Next.js",
+                "openrouter-demos": "Demo OpenRouter"
+            },
+            "sites": {
+                "ezjsdev": "Il portfolio di uno sviluppatore, presentato come un editor di codice.",
+                "gwivv-cs2": "Il profilo di un giocatore di Counter-Strike 2, con il suo minigioco.",
+                "correctai": "Corregge un testo con l'IA senza cambiarne lo stile.",
+                "atelier-chene-fil": "Falegnameria su misura a Nantes. Demo, azienda fittizia."
+            },
+            "nextTitle": "Il prossimo è il tuo",
+            "nextCta": "Crea il tuo sito con Axons"
+        },
         "sitemap": {
             "title": "Mappa del sito",
             "intro": "Tutte le pagine disponibili del sito."

@@ -1,0 +1,322 @@
+/* ===== Built-with page (app/[locale]/built-with, components/content/BuiltWithGrid.tsx) =====
+   One light line (the "axon": violet to cyan) starts under the title and runs behind the filters
+   and between the cards; each rendered card draws its own branch, in its --site-accent. Only
+   pseudo-elements: nothing to hide from assistive tech, and a filter or an odd number of cards
+   needs no computation. */
+.built-with {
+    --line-x: 50%;
+    --gap-x: 88px;
+    --gap-y: 40px;
+    /* Height of the branches, from the top of the card (on the screenshot). */
+    --branch-y: 150px;
+    padding: 48px 20px 72px;
+}
+.built-with__head {
+    text-align: center;
+}
+.built-with__title {
+    margin: 0 0 8px;
+    font-size: clamp(1.7rem, 4.4vw, 2.9rem);
+    font-weight: 800;
+    line-height: 1.2;
+    text-wrap: balance;
+}
+.built-with__title-accent {
+    background: linear-gradient(90deg, var(--accent-1-text), var(--accent-2-text));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.built-with__intro {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 1.08rem;
+}
+
+/* --- The line --- */
+.built-with__body {
+    position: relative;
+    isolation: isolate;
+    margin-top: 12px;
+    padding: 36px 0 56px;
+}
+.built-with__body::before,
+.built-with__body::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    left: calc(var(--line-x) - 1px);
+    width: 2px;
+    pointer-events: none;
+}
+.built-with__body::before {
+    background: linear-gradient(180deg, transparent, var(--accent-1) 48px, var(--accent-2) 82%, transparent);
+}
+/* The signal: a short bright pulse running down the line. */
+.built-with__body::after {
+    display: none;
+    background: linear-gradient(180deg, transparent, var(--text-1), transparent) 0 -140px / 100% 140px no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .built-with__body::after {
+        display: block;
+        animation: builtWithSignal 7s linear infinite;
+    }
+}
+@keyframes builtWithSignal {
+    to {
+        background-position: 0 calc(100% + 140px);
+    }
+}
+
+/* --- Filters: Tabs drawn as pills, on one line that scrolls sideways when it is too long --- */
+.built-with__filters {
+    border-bottom: 0;
+}
+.built-with__filters .tabs__list {
+    gap: 8px;
+    width: max-content;
+    max-width: 100%;
+    margin-inline: auto;
+    scrollbar-width: none;
+}
+.built-with__filters .tabs__list::-webkit-scrollbar {
+    display: none;
+}
+.built-with__filters .tabs__tab {
+    max-width: none;
+    border: 1px solid var(--border-2);
+    border-radius: 999px;
+    /* Opaque: the line passes behind. */
+    background: var(--surface-1);
+}
+.built-with__filters .tabs__tab:hover {
+    color: var(--text-1);
+}
+.built-with__filters .tabs__tab.is-active {
+    border-color: var(--accent-1);
+    background: color-mix(in oklab, var(--accent-1) 24%, var(--surface-1));
+}
+.built-with__filters .tabs__trigger {
+    padding: 7px 14px;
+    border-radius: 999px;
+}
+html:not(.js) .built-with__filters {
+    display: none;
+}
+
+/* --- Grid --- */
+.built-with__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-y) var(--gap-x);
+    margin: 40px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.built-with__item {
+    position: relative;
+    display: grid;
+    min-width: 0;
+}
+/* A branch: from the line to the card's inner edge, with a rounded elbow. */
+.built-with__item::before {
+    content: "";
+    position: absolute;
+    top: var(--branch-y);
+    left: 100%;
+    width: calc(var(--gap-x) / 2 + 1px);
+    height: 28px;
+    box-sizing: border-box;
+    border: solid var(--site-accent);
+    border-width: 2px 2px 0 0;
+    border-top-right-radius: 18px;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent);
+    mask-image: linear-gradient(180deg, #000 30%, transparent);
+}
+.built-with__item:nth-child(even)::before {
+    left: auto;
+    right: 100%;
+    border-width: 2px 0 0 2px;
+    border-radius: 18px 0 0;
+}
+@media (min-width: 901px) {
+    /* Alone on the last row (odd count, or a filter leaving one card): centred on the line, which
+   enters it from above and leaves below. */
+    .built-with__item:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+        justify-self: center;
+        width: calc((100% - var(--gap-x)) / 2);
+    }
+    .built-with__item:last-child:nth-child(odd)::before {
+        top: calc(-1 * var(--gap-y));
+        left: calc(50% - 1px);
+        width: 2px;
+        height: var(--gap-y);
+        border: 0;
+        border-radius: 0;
+        background: linear-gradient(180deg, transparent, var(--site-accent));
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+}
+
+/* --- Card --- */
+.built-with__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, var(--surface-1), var(--surface-2));
+    box-shadow: var(--shadow-1);
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+.built-with__shot {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-1);
+}
+.built-with__name {
+    margin: 14px 6px 2px;
+    font-size: 1.2rem;
+}
+.built-with__name a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+}
+.built-with__name a:focus-visible {
+    outline: none;
+}
+.built-with__name a:focus-visible::after {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 3px;
+}
+.built-with__desc {
+    margin: 0 6px 14px;
+    color: var(--text-2);
+}
+.built-with__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin: auto 6px 6px;
+    color: var(--text-2);
+    font-size: 0.86rem;
+}
+.built-with__types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.built-with__types li {
+    padding: 3px 10px;
+    border: 1px solid var(--border-1);
+    border-radius: 999px;
+    background: var(--surface-2);
+}
+.built-with__domain {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.built-with__domain .ui-icon {
+    flex: none;
+}
+/* The card lights up in its own colour. */
+.built-with__card:has(a:focus-visible) {
+    border-color: var(--site-accent);
+    box-shadow: 0 0 34px color-mix(in oklab, var(--site-accent) 45%, transparent);
+}
+@media (hover: hover) {
+    .built-with__card:hover {
+        border-color: var(--site-accent);
+        box-shadow: 0 0 34px color-mix(in oklab, var(--site-accent) 45%, transparent);
+    }
+}
+/* No hover on a touch screen: a quiet border in the card's colour instead. */
+@media (hover: none) {
+    .built-with__card {
+        border-color: color-mix(in oklab, var(--site-accent) 55%, var(--border-2));
+    }
+}
+.built-with__empty {
+    width: fit-content;
+    margin: 40px auto 0;
+    padding: 24px;
+    border: 1px dashed var(--border-2);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    color: var(--text-2);
+}
+.built-with__next {
+    text-align: center;
+}
+.built-with__next h2 {
+    margin: 8px 0 18px;
+    font-size: 1.5rem;
+}
+
+/* --- One column: the line on the left, a straight branch into each card --- */
+@media (max-width: 900px) {
+    .built-with {
+        --line-x: 9px;
+        --gutter: 36px;
+        --gap-y: 24px;
+        --branch-y: 96px;
+        padding-top: 32px;
+    }
+    .built-with__body {
+        padding: 28px 0 40px;
+    }
+    .built-with__grid {
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: 28px;
+        padding-left: var(--gutter);
+    }
+    .built-with__item:nth-child(n)::before {
+        top: var(--branch-y);
+        left: calc(var(--line-x) - var(--gutter));
+        right: auto;
+        width: calc(var(--gutter) - var(--line-x));
+        height: 2px;
+        border: 0;
+        border-radius: 0;
+        background: var(--site-accent);
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+    .built-with__empty {
+        margin-left: var(--gutter);
+    }
+    .built-with__card {
+        border-color: color-mix(in oklab, var(--site-accent) 55%, var(--border-2));
+    }
+}
+@media (max-width: 480px) {
+    .built-with {
+        --line-x: 3px;
+        --gutter: 16px;
+        padding-inline: 14px;
+    }
+    .built-with__card {
+        padding: 10px;
+    }
+}

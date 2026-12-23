@@ -1,6 +1,7 @@
 {
     "nav": {
         "home": "Startseite",
+        "builtWith": "Projekte",
         "articles": "Artikel",
         "sitemap": "Sitemap",
         "legal": "Impressum",
@@ -18,7 +19,7 @@
         "rotating": ["KI-Agenten", "SEO-Websites", "Next.js-Apps", "OpenRouter-Demos"],
         "subtitle": "Eine moderne, schnelle und SEO-freundliche Grundlage, um einfach Web-Apps mit KI zu erstellen. Einsatzfertige Komponenten, mehrsprachig, deploybar auf Netlify.",
         "ctaDemo": "Demo ansehen",
-        "ctaPlan": "Sitemap",
+        "ctaBuiltWith": "Projekte ansehen",
         "scrollCue": "Nach unten scrollen",
         "limitSuffix": "Begrenzt: {count} KI-Aufrufe / Tag",
         "tech": {
@@ -212,6 +213,30 @@
         "notifications": "Benachrichtigungen"
     },
     "pages": {
+        "builtWith": {
+            "title": "Projekte",
+            "description": "Websites, die mit Axons erstellt wurden: ein Portfolio, ein Spielerprofil, eine KI-Textkorrektur, ein Handwerker.",
+            "headingLead": "Eine Basis,",
+            "headingAccent": "einzigartige Websites",
+            "intro": "Websites, die mit Axons erstellt wurden.",
+            "filtersLabel": "Nach Projekttyp filtern",
+            "all": "Alle",
+            "empty": "Noch keine Website dieses Typs.",
+            "types": {
+                "ai-agents": "KI-Agenten",
+                "seo-sites": "SEO-Websites",
+                "next-apps": "Next.js-Apps",
+                "openrouter-demos": "OpenRouter-Demos"
+            },
+            "sites": {
+                "ezjsdev": "Das Portfolio eines Entwicklers, dargestellt als Code-Editor.",
+                "gwivv-cs2": "Das Profil eines Counter-Strike-2-Spielers, mit eigenem Minispiel.",
+                "correctai": "Korrigiert einen Text mit KI, ohne den Stil zu verändern.",
+                "atelier-chene-fil": "Schreinerei nach Maß in Nantes. Demo, fiktives Unternehmen."
+            },
+            "nextTitle": "Die nächste ist Ihre",
+            "nextCta": "Ihre Website mit Axons erstellen"
+        },
         "sitemap": {
             "title": "Sitemap",
             "intro": "Alle verfügbaren Seiten der Website."

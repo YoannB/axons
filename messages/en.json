@@ -1,6 +1,7 @@
 {
     "nav": {
         "home": "Home",
+        "builtWith": "Showcase",
         "articles": "Articles",
         "sitemap": "Sitemap",
         "legal": "Legal notice",
@@ -18,7 +19,7 @@
         "rotating": ["AI agents", "SEO sites", "Next.js apps", "OpenRouter demos"],
         "subtitle": "A modern, fast and SEO foundation to easily build web apps with AI. Ready-to-use components, multilingual, deployable on Netlify.",
         "ctaDemo": "See the demo",
-        "ctaPlan": "Sitemap",
+        "ctaBuiltWith": "See the showcase",
         "scrollCue": "Scroll down",
         "limitSuffix": "Limited: {count} AI calls / day",
         "tech": {
@@ -212,6 +213,30 @@
         "notifications": "Notifications"
     },
     "pages": {
+        "builtWith": {
+            "title": "Showcase",
+            "description": "Live sites built with Axons: a portfolio, a player profile, an AI proofreader, a craftsman.",
+            "headingLead": "One foundation,",
+            "headingAccent": "unique sites",
+            "intro": "Live sites, built with Axons.",
+            "filtersLabel": "Filter by project type",
+            "all": "All",
+            "empty": "No site of this type yet.",
+            "types": {
+                "ai-agents": "AI agents",
+                "seo-sites": "SEO sites",
+                "next-apps": "Next.js apps",
+                "openrouter-demos": "OpenRouter demos"
+            },
+            "sites": {
+                "ezjsdev": "A developer's portfolio, presented as a code editor.",
+                "gwivv-cs2": "A Counter-Strike 2 player's profile, with its own mini-game.",
+                "correctai": "Corrects a text with AI without changing its style.",
+                "atelier-chene-fil": "Custom joinery in Nantes. Demo, fictitious company."
+            },
+            "nextTitle": "The next one is yours",
+            "nextCta": "Create your site with Axons"
+        },
         "sitemap": {
             "title": "Sitemap",
             "intro": "All available pages of the site."

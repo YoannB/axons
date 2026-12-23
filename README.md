@@ -151,6 +151,7 @@ already imported Axons tags can delete them locally (`git tag -d <tag>`) after c
 | File                                                         | What to rewrite                                                                                         |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | `constants/site.ts`                                          | name, titles, URLs, chrome switches, MUI `PALETTE`, `NAV`, collections, comments, `SPLASH`, `OG_PAGES`… |
+| `constants/built-with.ts`                                    | the sites and filters of the "Built with" page (empty = no page)                                        |
 | `messages/<locale>.json` (every served locale)               | all the copy: home, navigation, metadata, FAQ, legal pages                                              |
 | `i18n/locales.ts`, `i18n/pathnames.ts`                       | supported locales, the site's localized routes                                                          |
 | `components/home/*`                                          | the home body and its sections                                                                          |
@@ -160,7 +161,8 @@ already imported Axons tags can delete them locally (`git tag -d <tag>`) after c
 | `capabilities/agents/`, `capabilities/skills/`               | the demo `hello` agent and any skill                                                                    |
 | `README.md`, `package.json`, `LICENSE`, `AGENTS.md` (line 1) | the project's own description, metadata and license                                                     |
 
-**3. Delete the Axons demo:** `content/articles/writing-articles/`,
+**3. Delete the Axons demo:** the sites of `constants/built-with.ts` (`BUILT_WITH = []` turns the page
+off) and `public/built-with/`, `content/articles/writing-articles/`,
 `content/articles/architecture-tour/` and `public/articles/` (or `ARTICLES_ENABLED = false`), the
 demo expectations in `tests/e2e/articles.spec.ts` and `tests/e2e/comments.spec.ts`, `mockups/`,
 and `capabilities/agents/json-demo.md` with `tests/e2e/api-run-output.spec.ts` (unless the site

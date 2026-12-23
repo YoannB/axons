@@ -246,6 +246,7 @@ itself lives in these files, edited in place:
 | Concern                                                                             | File                                            |
 | ----------------------------------------------------------------------------------- | ----------------------------------------------- |
 | name, titles, URLs, palette, nav, collections, comments, splash, social-image pages | `constants/site.ts` (plain values)              |
+| sites and filters of the _Built-with page_                                          | `constants/built-with.ts`                       |
 | every UI string, one file per supported locale                                      | `messages/<locale>.json`                        |
 | localized routes                                                                    | `i18n/pathnames.ts` (used by `i18n/routing.ts`) |
 | home body                                                                           | `components/home/Home.tsx`                      |
@@ -263,3 +264,44 @@ splash, the header and a loader can show the logo at once, and a literal id woul
 Creating a new site from this repository, and merging its later updates, is described in
 `README.md`. Never introduce structural changes (new folders, indirection layers, file moves,
 duplicated sources) without a written proposal approved by the user.
+
+## Built-with page
+
+`/built-with` (`/fr/realisations`, `/built-with-axons`…) shows the sites made from this one: a
+regular grid of cards (screenshot, name, sentence, types, domain), each a link to the site in a new
+tab. No detail page: it would repeat the card in six languages.
+
+- **Data**: `constants/built-with.ts`. `BUILT_WITH` = the sites, `PROJECT_TYPES` = the filters, in
+  order (Axons: the four words of the home hero). It has no import: `constants/site.ts`, so
+  `next.config.ts`, reads it.
+- **Adding a site**: one entry (`id`, `name`, `url`, `types`, `image`, `accent`), its sentence
+  `pages.builtWith.sites.<id>` in every `messages/<locale>.json`, and a 1440x900 WebP (quality 80,
+  under about 100 KB) in `public/built-with/`. Take the screenshot in the dark theme, without a
+  cookie banner nor a third-party character; `next/image` serves the smaller sizes.
+  `tests/unit/built-with.test.tsx` fails when one of them is missing.
+- **Changing the filters**: edit `PROJECT_TYPES` and `pages.builtWith.types.<id>`. Every declared type
+  is shown, with its count, even at 0 (the grid then says it is empty): remove a type to hide it.
+- **Switch**: an empty `BUILT_WITH` turns the page off (`BUILT_WITH_ENABLED`): 404, no nav entry, no
+  hero button, no `sitemap.xml` entry, no social image.
+- **Filters are client state, not URLs** (`components/content/BuiltWithGrid.tsx`, on the neutral
+  `Tabs`): with a handful of sites, one URL per type would be a thin page. Without JavaScript every
+  card shows and the filters are hidden.
+- **The light line** (`styles/pages/built-with.css`) is decorative and made of pseudo-elements only.
+  Each rendered card draws its own branch in its `accent`, so filters and odd counts need no code: a
+  card alone on the last row is centred on the line. One column up to 900px, with the line on the left.
+  The pulse runs only under `prefers-reduced-motion: no-preference`. This look is Axons' own: a
+  derived site rewrites the file rather than sharing it.
+- Tests: `tests/unit/built-with.test.tsx`, `tests/unit/built-with-off.test.ts`,
+  `tests/e2e/built-with.spec.ts`.
+
+### Derived-site upgrade (v0.32.0)
+
+1. The merge brings the Axons sites: **set `BUILT_WITH` to `[]`** and delete `public/built-with/`, or
+   declare the site's own (sites, filters, screenshots, `pages.builtWith` messages).
+2. New messages in every locale file: `nav.builtWith`, `hero.ctaBuiltWith`, `pages.builtWith`.
+   `hero.ctaPlan` is gone: a site whose own hero still reads it keeps the key.
+3. `NAV` (`constants/site.ts`): the legal, privacy and cookies entries are now `header: false` (footer
+   and HTML sitemap only). A site that wants them in its header removes that flag.
+4. A site with its own `NAV` or `OG_PAGES` adds the `/built-with` entries only if it keeps the page.
+   `HIDDEN_HREFS` must list `/built-with` when the page is off, as in Axons.
+5. The Axons hero links to the page instead of the HTML sitemap (still in the header and the footer).

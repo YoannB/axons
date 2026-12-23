@@ -40,3 +40,5 @@
 @import "../styles/text-tools.css";
 @import "../styles/ui/tabs.css";
 @import "../styles/ui/terminal.css";
+/* After ui/tabs.css: its filters restyle .tabs. */
+@import "../styles/pages/built-with.css";

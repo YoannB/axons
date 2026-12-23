@@ -1,6 +1,7 @@
 {
     "nav": {
         "home": "Inicio",
+        "builtWith": "Proyectos",
         "articles": "Artículos",
         "sitemap": "Mapa del sitio",
         "legal": "Aviso legal",
@@ -18,7 +19,7 @@
         "rotating": ["agentes de IA", "sitios SEO", "apps de Next.js", "demos de OpenRouter"],
         "subtitle": "Una base moderna, rápida y SEO para crear fácilmente aplicaciones web con IA. Componentes listos para usar, multilingüe y desplegable en Netlify.",
         "ctaDemo": "Ver la demo",
-        "ctaPlan": "Mapa del sitio",
+        "ctaBuiltWith": "Ver los proyectos",
         "scrollCue": "Desplázate hacia abajo",
         "limitSuffix": "Limitado: {count} llamadas de IA / día",
         "tech": {
@@ -212,6 +213,30 @@
         "notifications": "Notificaciones"
     },
     "pages": {
+        "builtWith": {
+            "title": "Proyectos",
+            "description": "Sitios en línea creados con Axons: un portafolio, el perfil de un jugador, un corrector con IA, un artesano.",
+            "headingLead": "Una misma base,",
+            "headingAccent": "sitios únicos",
+            "intro": "Sitios en línea, creados con Axons.",
+            "filtersLabel": "Filtrar por tipo de proyecto",
+            "all": "Todos",
+            "empty": "Todavía no hay ningún sitio de este tipo.",
+            "types": {
+                "ai-agents": "Agentes de IA",
+                "seo-sites": "Sitios SEO",
+                "next-apps": "Apps de Next.js",
+                "openrouter-demos": "Demos de OpenRouter"
+            },
+            "sites": {
+                "ezjsdev": "El portafolio de un desarrollador, presentado como un editor de código.",
+                "gwivv-cs2": "El perfil de un jugador de Counter-Strike 2, con su minijuego.",
+                "correctai": "Corrige un texto con IA sin cambiar su estilo.",
+                "atelier-chene-fil": "Carpintería a medida en Nantes. Demo, empresa ficticia."
+            },
+            "nextTitle": "El próximo es el suyo",
+            "nextCta": "Crear su sitio con Axons"
+        },
         "sitemap": {
             "title": "Mapa del sitio",
             "intro": "Todas las páginas disponibles del sitio."
