@@ -191,6 +191,9 @@ Rules:
 - A link click in an old tab already loads the new version: Next compares build ids and falls back to a
   full navigation. So `deploymentId` stays unset (it would only add `?dpl=` to every asset).
 
+To see it for real: open a deploy preview, push another commit to its pull request, wait for the new
+deploy, then click anywhere in the tab left open.
+
 ### Standalone module (e.g. a game)
 
 A module that imports nothing from the site exposes callbacks; its host page connects them:
