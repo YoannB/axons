@@ -96,6 +96,8 @@ export interface AppDialogProps {
      * before opening (the browser may then scroll it fully into view).
      */
     returnFocusRef?: RefObject<HTMLElement | null>;
+    /** Default true. false = no close button, Escape and outside clicks do nothing: `footer` must act. */
+    dismissible?: boolean;
     children?: ReactNode;
     footer?: ReactNode;
 }

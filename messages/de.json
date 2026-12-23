@@ -516,5 +516,14 @@
         "show": "Kommentare anzeigen",
         "always": "Kommentare immer anzeigen",
         "loading": "Kommentare werden geladen..."
+    },
+    "update": {
+        "title": "Update verfügbar",
+        "message": "Eine neue Version ist verfügbar.",
+        "reload": "Aktualisieren",
+        "notes": "Neuerungen",
+        "confirmTitle": "Seite aktualisieren?",
+        "confirmMessage": "Nicht gespeicherter Text auf dieser Seite geht verloren.",
+        "cancel": "Abbrechen"
     }
 }

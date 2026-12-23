@@ -17,6 +17,7 @@ export function Dialog({
     ariaLabel,
     size = "sm",
     returnFocusRef,
+    dismissible = true,
     children,
     footer,
 }: AppDialogProps) {
@@ -35,7 +36,7 @@ export function Dialog({
     return (
         <MuiDialog
             open={open}
-            onClose={onClose}
+            onClose={dismissible ? onClose : undefined}
             maxWidth={media ? false : "sm"}
             fullWidth={!media}
             disableRestoreFocus={!!returnFocusRef}
@@ -46,11 +47,13 @@ export function Dialog({
                 },
             }}
         >
-            <button type="button" className="dialog-close" onClick={onClose} aria-label={tc("dialogClose")}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M6 6l12 12M18 6L6 18" pathLength={1} />
-                </svg>
-            </button>
+            {dismissible ? (
+                <button type="button" className="dialog-close" onClick={onClose} aria-label={tc("dialogClose")}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6L6 18" pathLength={1} />
+                    </svg>
+                </button>
+            ) : null}
             {title && <DialogTitle>{title}</DialogTitle>}
             <DialogContent dividers={!media}>{children}</DialogContent>
             {footer && <DialogActions>{footer}</DialogActions>}

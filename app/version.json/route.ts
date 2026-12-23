@@ -1,5 +1,7 @@
-import { SITE_VERSION } from "@/constants/site";
+import { MODULES, SITE_VERSION } from "@/constants/site";
 import { AXONS_VERSION } from "@/lib/axons";
+import { DEPLOY_ID } from "@/lib/deploy-id";
+import { moduleVersions } from "@/lib/update-check";
 import { NextResponse } from "next/server";
 
 // GET /version.json: what the published deploy runs. Every value is inlined at build time
@@ -9,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export function GET() {
     return NextResponse.json(
-        { deployId: process.env.NEXT_PUBLIC_DEPLOY_ID, site: SITE_VERSION, axons: AXONS_VERSION },
+        { deployId: DEPLOY_ID, site: SITE_VERSION, axons: AXONS_VERSION, modules: moduleVersions(MODULES) },
         { headers: { "Cache-Control": "no-store" } },
     );
 }
