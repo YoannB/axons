@@ -181,7 +181,8 @@ other id is an update, a rollback included. Logic: `lib/update-check.ts`; wiring
 Rules:
 
 - **No timer.** An idle visitor triggers no request. Checks run on a click or key press (at most once
-  every 5 minutes), on return to the tab, and in `checkForUpdate()`. A failed check changes nothing.
+  every 5 minutes, counted from the page load: a short visit asks nothing), on return to the tab, and in
+  `checkForUpdate()`. A failed check changes nothing.
 - No check when the id is `local` (`next dev`, a local build). Deploy previews compare with themselves.
 - **Never an automatic reload.** The button does a normal reload (the HTML is `no-store`), after a
   confirmation if an input is dirty. If the old version still answers, that deploy no longer blocks:
@@ -192,7 +193,7 @@ Rules:
   full navigation. So `deploymentId` stays unset (it would only add `?dpl=` to every asset).
 
 To see it for real: open a deploy preview, push another commit to its pull request, wait for the new
-deploy, then click anywhere in the tab left open.
+deploy, then return to the tab left open (or click in it, 5 minutes after it was loaded).
 
 ### Standalone module (e.g. a game)
 

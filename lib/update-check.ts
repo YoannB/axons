@@ -75,7 +75,7 @@ export async function fetchDeployInfo(): Promise<DeployInfo | null> {
     }
 }
 
-/** Clicks and key presses check at most once per interval. There is no timer. */
+/** Clicks and key presses check at most once per interval, counted from the page load. There is no timer. */
 export const CHECK_INTERVAL_MS = 5 * 60_000;
 /** A key action never waits longer than this for the answer. */
 export const KEY_ACTION_WAIT_MS = 1500;
@@ -84,7 +84,8 @@ export const KEY_ACTION_WAIT_MS = 1500;
 export type CheckResult = AvailableUpdate | null | undefined;
 
 export function createUpdateChecker(running: DeployInfo) {
-    let lastCheckAt: number | null = null;
+    // Created when the page loads: a page just loaded is up to date, its first click asks nothing.
+    let lastCheckAt = Date.now();
     let inFlight: Promise<CheckResult> | null = null;
 
     const request = async (): Promise<CheckResult> => {
@@ -101,9 +102,9 @@ export function createUpdateChecker(running: DeployInfo) {
         }
         return inFlight;
     };
-    /** Checks only when the last check is older than the interval (click, key press). */
+    /** Checks only when the page load and the last check are older than the interval (click, key press). */
     const checkIfDue = (): Promise<CheckResult> =>
-        lastCheckAt !== null && Date.now() - lastCheckAt < CHECK_INTERVAL_MS ? Promise.resolve(undefined) : check();
+        Date.now() - lastCheckAt < CHECK_INTERVAL_MS ? Promise.resolve(undefined) : check();
 
     return { check, checkIfDue };
 }
