@@ -11,6 +11,9 @@ const URL_FR = localized("fr", "/built-with");
 const cards = (page: Page) => page.locator(".built-with__item");
 const filters = (page: Page) => page.getByRole("group", { name: "Filtrer par type de projet" }).getByRole("button");
 
+// A card opens its site, or the localized home when the site is this one.
+const target = (site: (typeof BUILT_WITH)[number]) => (site.self ? lp("fr", "/") : site.url);
+
 async function open(page: Page) {
     await page.goto(URL_FR);
     await expect(page.locator("#app-splash")).toHaveClass(/is-leaving/);
@@ -31,7 +34,7 @@ test.describe("Built-with page", () => {
             await expect(button).toContainText(`(${expected.length})`);
             await expect(cards(page)).toHaveCount(expected.length);
             for (const site of expected) {
-                await expect(page.locator(`.built-with__name a[href="${site.url}"]`)).toBeVisible();
+                await expect(page.locator(`.built-with__name a[href="${target(site)}"]`)).toBeVisible();
             }
         }
         await filters(page).first().click();
@@ -44,6 +47,60 @@ test.describe("Built-with page", () => {
             await image.scrollIntoViewIfNeeded();
             await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
         }
+    });
+
+    test("desktop: an odd count centres the first card, the others sit two by two with a branch each", async ({
+        page,
+        isMobile,
+    }) => {
+        test.skip(isMobile, "one column on mobile");
+        await open(page);
+        const body = (await page.locator(".built-with__body").boundingBox())!;
+        const middle = body.x + body.width / 2;
+        for (const button of await filters(page).all()) {
+            await button.click();
+            const items = await cards(page).evaluateAll((els) =>
+                els.map((el) => {
+                    const { left, width } = el.getBoundingClientRect();
+                    const branch = getComputedStyle(el, "::before");
+                    return { left, right: left + width, width, branchLeft: parseFloat(branch.left) };
+                }),
+            );
+            const odd = items.length % 2;
+            for (const [i, item] of items.entries()) {
+                expect(Math.abs(item.width - items[0].width)).toBeLessThan(2);
+                if (odd && i === 0) expect(Math.abs((item.left + item.right) / 2 - middle)).toBeLessThan(2);
+                else if ((i - odd) % 2 === 0) {
+                    // Left column: the branch leaves by the right edge.
+                    expect(item.right).toBeLessThan(middle);
+                    expect(item.branchLeft).toBeGreaterThan(item.width - 2);
+                } else {
+                    expect(item.left).toBeGreaterThan(middle);
+                    expect(item.branchLeft).toBeLessThan(0);
+                }
+            }
+        }
+    });
+
+    test("each card tells which AI coded the site, a local model with its own look", async ({ page }) => {
+        await open(page);
+        for (const [i, { codedBy }] of BUILT_WITH.entries()) {
+            const mention = cards(page).nth(i).locator(".built-with__coded");
+            await expect(mention).toContainText(codedBy.model);
+            await expect(mention).toHaveCSS("border-top-style", codedBy.runs === "local" ? "dashed" : "none");
+        }
+    });
+
+    test("the card of this very site opens the localized home in the same tab", async ({ page, context }) => {
+        const self = BUILT_WITH.findIndex((s) => s.self);
+        test.skip(self === -1, "this site is not in its own list");
+        await open(page);
+        await cards(page)
+            .nth(self)
+            .locator(".built-with__shot")
+            .click({ position: { x: 20, y: 20 } });
+        await expect(page).toHaveURL(lpRe("fr"));
+        expect(context.pages()).toHaveLength(1);
     });
 
     test("a card left alone sits centred on the line (desktop)", async ({ page, isMobile }) => {

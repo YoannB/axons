@@ -19,6 +19,7 @@ const ICON_NAMES: IconName[] = [
     "link",
     "code",
     "expand",
+    "cpu",
 ];
 
 const meta = {

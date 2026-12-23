@@ -229,10 +229,15 @@
                 "openrouter-demos": "OpenRouter-Demos"
             },
             "sites": {
+                "axons": "Die Basis selbst: Diese Website ist ihre eigene Demo.",
                 "ezjsdev": "Das Portfolio eines Entwicklers, dargestellt als Code-Editor.",
                 "gwivv-cs2": "Das Profil eines Counter-Strike-2-Spielers, mit eigenem Minispiel.",
                 "correctai": "Korrigiert einen Text mit KI, ohne den Stil zu verändern.",
                 "atelier-chene-fil": "Schreinerei nach Maß in Nantes. Demo, fiktives Unternehmen."
+            },
+            "codedBy": {
+                "cloud": "Programmiert mit {model}",
+                "local": "Programmiert von {model}, lokal ausgeführt"
             },
             "nextTitle": "Die nächste ist Ihre",
             "nextCta": "Ihre Website mit Axons erstellen"

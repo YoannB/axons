@@ -136,23 +136,25 @@ html:not(.js) .built-with__filters {
     -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent);
     mask-image: linear-gradient(180deg, #000 30%, transparent);
 }
-.built-with__item:nth-child(even)::before {
+/* Sides are counted from the END: the last card is always on the right. With an odd count, the
+   first card is alone on its row, centred on the line, which enters it from above and leaves below:
+   it reads as the origin, over full rows. A filter leaving one card is the same case. */
+.built-with__item:nth-last-child(odd)::before {
     left: auto;
     right: 100%;
     border-width: 2px 0 0 2px;
     border-radius: 18px 0 0;
 }
 @media (min-width: 901px) {
-    /* Alone on the last row (odd count, or a filter leaving one card): centred on the line, which
-   enters it from above and leaves below. */
-    .built-with__item:last-child:nth-child(odd) {
+    .built-with__item:first-child:nth-last-child(odd) {
         grid-column: 1 / -1;
         justify-self: center;
         width: calc((100% - var(--gap-x)) / 2);
     }
-    .built-with__item:last-child:nth-child(odd)::before {
+    .built-with__item:first-child:nth-last-child(odd)::before {
         top: calc(-1 * var(--gap-y));
         left: calc(50% - 1px);
+        right: auto;
         width: 2px;
         height: var(--gap-y);
         border: 0;
@@ -204,8 +206,35 @@ html:not(.js) .built-with__filters {
     outline-offset: 3px;
 }
 .built-with__desc {
+    margin: 0 6px 10px;
+    color: var(--text-2);
+}
+/* Which AI coded the site. */
+.built-with__coded {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 8px;
     margin: 0 6px 14px;
     color: var(--text-2);
+    font-size: 0.9rem;
+}
+.built-with__coded .ui-icon {
+    flex: none;
+}
+.built-with__coded.is-local {
+    padding: 5px 12px;
+    border: 1px dashed var(--site-accent);
+    border-radius: var(--radius-sm);
+    color: var(--text-1);
+    font-weight: 600;
+}
+/* Above the card's stretched link: its own target. */
+.built-with__coded a {
+    position: relative;
+    z-index: 1;
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 .built-with__meta {
     display: flex;
@@ -291,7 +320,7 @@ html:not(.js) .built-with__filters {
         margin-top: 28px;
         padding-left: var(--gutter);
     }
-    .built-with__item:nth-child(n)::before {
+    .built-with__item:nth-last-child(n)::before {
         top: var(--branch-y);
         left: calc(var(--line-x) - var(--gutter));
         right: auto;

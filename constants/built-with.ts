@@ -9,20 +9,42 @@
 export const PROJECT_TYPES = ["ai-agents", "seo-sites", "next-apps", "openrouter-demos"] as const;
 export type ProjectType = (typeof PROJECT_TYPES)[number];
 
+/** The AI that wrote the site's code, shown on its card (messages `pages.builtWith.codedBy.<runs>`). */
+export interface CodedBy {
+    readonly model: string;
+    /** "local" = a model running on the author's own machine: its mention stands out on the card. */
+    readonly runs: "cloud" | "local";
+    /** Page telling how the site was made, once published. Absent = plain text. */
+    readonly href?: `https://${string}`;
+}
+
 export interface BuiltWithSite {
     /** Key of its sentence in the messages. */
     readonly id: string;
     readonly name: string;
     readonly url: `https://${string}`;
+    /** This very site: its card opens the home of the current locale, in the same tab. */
+    readonly self?: true;
     /** At least one; the first ones are the most telling. */
     readonly types: readonly ProjectType[];
     /** Root-relative 16:10 screenshot under public/. */
     readonly image: string;
     /** The site's own colour (hex): its branch of the light line, its card's border and glow. */
     readonly accent: `#${string}`;
+    readonly codedBy: CodedBy;
 }
 
 export const BUILT_WITH: readonly BuiltWithSite[] = [
+    {
+        id: "axons",
+        name: "Axons",
+        url: "https://axons-preview.netlify.app/",
+        self: true,
+        types: ["next-apps", "openrouter-demos"],
+        image: "/built-with/axons.webp",
+        accent: "#22d3ee",
+        codedBy: { model: "Claude Opus", runs: "cloud" },
+    },
     {
         id: "ezjsdev",
         name: "ezjsdev",
@@ -30,6 +52,7 @@ export const BUILT_WITH: readonly BuiltWithSite[] = [
         types: ["seo-sites"],
         image: "/built-with/ezjsdev.webp",
         accent: "#1e96ff",
+        codedBy: { model: "Claude Opus", runs: "cloud" },
     },
     {
         id: "gwivv-cs2",
@@ -38,6 +61,7 @@ export const BUILT_WITH: readonly BuiltWithSite[] = [
         types: ["next-apps"],
         image: "/built-with/gwivv-cs2.webp",
         accent: "#ff7a1a",
+        codedBy: { model: "Claude Opus", runs: "cloud" },
     },
     {
         id: "correctai",
@@ -46,6 +70,7 @@ export const BUILT_WITH: readonly BuiltWithSite[] = [
         types: ["ai-agents", "openrouter-demos"],
         image: "/built-with/correctai.webp",
         accent: "#8b5cf6",
+        codedBy: { model: "Claude Opus", runs: "cloud" },
     },
     {
         id: "atelier-chene-fil",
@@ -54,5 +79,6 @@ export const BUILT_WITH: readonly BuiltWithSite[] = [
         types: ["seo-sites"],
         image: "/built-with/atelier-chene-fil.webp",
         accent: "#c08a4b",
+        codedBy: { model: "Qwen 4 (35B)", runs: "local" },
     },
 ];

@@ -17,7 +17,13 @@ describe("BUILT_WITH — the declared sites", () => {
             expect(site.types.length).toBeGreaterThan(0);
             for (const type of site.types) expect(PROJECT_TYPES).toContain(type);
             expect(site.accent).toMatch(/^#[0-9a-f]{6}$/i);
+            expect(site.codedBy.model.trim(), `${site.id}: which AI coded it?`).not.toBe("");
+            expect(["cloud", "local"]).toContain(site.codedBy.runs);
         }
+    });
+
+    it("declares this very site at most once", () => {
+        expect(BUILT_WITH.filter((s) => s.self).length).toBeLessThanOrEqual(1);
     });
 
     it("has a screenshot file per site", () => {
@@ -25,10 +31,11 @@ describe("BUILT_WITH — the declared sites", () => {
             expect(existsSync(join(process.cwd(), "public", site.image)), site.image).toBe(true);
     });
 
-    it.each(SUPPORTED_LOCALES)("has a sentence per site and a label per type in %s", async (locale) => {
+    it.each(SUPPORTED_LOCALES)("has a sentence per site a label per type and the AI mentions in %s", async (locale) => {
         const { builtWith } = (await import(`../../messages/${locale}.json`)).default.pages;
         for (const site of BUILT_WITH) expect(builtWith.sites[site.id], site.id).toBeTruthy();
         for (const type of PROJECT_TYPES) expect(builtWith.types[type], type).toBeTruthy();
+        for (const runs of ["cloud", "local"]) expect(builtWith.codedBy[runs]).toContain("{model}");
     });
 });
 
@@ -36,10 +43,13 @@ const site = (id: string, types: string[]) => ({
     id,
     name: `Site ${id}`,
     url: `https://${id}.example.com/` as const,
+    href: `https://${id}.example.com/`,
     types,
     image: `/${id}.webp`,
     accent: "#123456" as const,
     description: `About ${id}`,
+    codedBy: { model: "Model", runs: "cloud" as const },
+    codedByLabel: "Coded with Model",
 });
 
 const PROPS: BuiltWithGridProps = {
@@ -110,6 +120,43 @@ describe("BuiltWithGrid", () => {
             "SEO",
         ]);
         expect(card.style.getPropertyValue("--site-accent")).toBe("#123456");
+    });
+
+    const render = (sites: BuiltWithGridProps["sites"]) =>
+        act(() => root.render(<BuiltWithGrid {...PROPS} sites={sites} />));
+
+    it("opens this very site in the same tab, on the localized home, and shows its public domain", () => {
+        render([{ ...site("a", ["seo"]), self: true, href: "/fr" }]);
+        const link = host.querySelector("h2 a")!;
+        expect(link.getAttribute("href")).toBe("/fr");
+        expect(link.hasAttribute("target")).toBe(false);
+        expect(link.textContent).toBe("Site a");
+        expect(host.querySelector(".built-with__domain")?.textContent).toBe("a.example.com");
+    });
+
+    it("tells which AI coded the site: plain text without a link, a separate link with one", () => {
+        const codedBy = { model: "Local", runs: "local" as const };
+        render([site("a", []), { ...site("b", []), codedBy, codedByLabel: "Coded by Local, running locally" }]);
+        const [cloud, local] = host.querySelectorAll(".built-with__coded");
+        expect(cloud.textContent).toBe("Coded with Model");
+        expect(cloud.classList.contains("is-local")).toBe(false);
+        expect(local.textContent).toBe("Coded by Local, running locally");
+        expect(local.classList.contains("is-local")).toBe(true);
+        expect(host.querySelector(".built-with__coded a")).toBeNull();
+
+        render([{ ...site("a", []), codedBy: { ...codedBy, href: "https://example.com/how" } }]);
+        const link = host.querySelector<HTMLAnchorElement>(".built-with__coded a")!;
+        expect(link.href).toBe("https://example.com/how");
+        expect(link.target).toBe("_blank");
+        expect(link.closest("h2")).toBeNull();
+        expect(host.querySelectorAll("a")).toHaveLength(2);
+    });
+
+    it("loads the first row eagerly: one card when the count is odd, two when it is even", () => {
+        const eager = () => host.querySelectorAll("img[loading='eager']").length;
+        expect(eager()).toBe(1);
+        render(PROPS.sites.slice(0, 2));
+        expect(eager()).toBe(2);
     });
 
     it("renders every card on the server (no JavaScript)", () => {

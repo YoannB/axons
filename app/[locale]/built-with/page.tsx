@@ -1,6 +1,7 @@
 import { BuiltWithGrid } from "@/components/content/BuiltWithGrid";
 import { Button } from "@/components/ui";
 import { BUILT_WITH, PROJECT_TYPES } from "@/constants/built-with";
+import { getPathname } from "@/i18n/routing";
 import { AXONS_URL } from "@/lib/axons";
 import { pageMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
@@ -29,7 +30,12 @@ export default async function BuiltWithPage({ params }: { params: Promise<{ loca
                 <p className="built-with__intro">{t("intro")}</p>
             </header>
             <BuiltWithGrid
-                sites={BUILT_WITH.map((site) => ({ ...site, description: t(`sites.${site.id}`) }))}
+                sites={BUILT_WITH.map((site) => ({
+                    ...site,
+                    href: site.self ? getPathname({ locale, href: "/" }) : site.url,
+                    description: t(`sites.${site.id}`),
+                    codedByLabel: t(`codedBy.${site.codedBy.runs}`, { model: site.codedBy.model }),
+                }))}
                 types={PROJECT_TYPES.map((id) => ({ id, label: t(`types.${id}`) }))}
                 labels={{
                     filters: t("filtersLabel"),
