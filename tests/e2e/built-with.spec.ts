@@ -95,10 +95,11 @@ test.describe("Built-with page", () => {
         const self = BUILT_WITH.findIndex((s) => s.self);
         test.skip(self === -1, "this site is not in its own list");
         await open(page);
+        // On the screenshot: the stretched link covers the whole card.
         await cards(page)
             .nth(self)
-            .locator(".built-with__shot")
-            .click({ position: { x: 20, y: 20 } });
+            .locator(".built-with__card")
+            .click({ position: { x: 40, y: 60 } });
         await expect(page).toHaveURL(lpRe("fr"));
         expect(context.pages()).toHaveLength(1);
     });
