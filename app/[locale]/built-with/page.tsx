@@ -1,8 +1,7 @@
 import { BuiltWithGrid } from "@/components/content/BuiltWithGrid";
 import { Button } from "@/components/ui";
-import { BUILT_WITH, PROJECT_TYPES } from "@/constants/built-with";
+import { BUILT_WITH, CONTACT_URLS, PROJECT_TYPES } from "@/constants/built-with";
 import { getPathname } from "@/i18n/routing";
-import { AXONS_URL } from "@/lib/axons";
 import { pageMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -46,7 +45,7 @@ export default async function BuiltWithPage({ params }: { params: Promise<{ loca
             />
             <section className="built-with__next">
                 <h2>{t("nextTitle")}</h2>
-                <Button size="lg" href={`${AXONS_URL}#create-a-site-from-axons`} external>
+                <Button size="lg" href={CONTACT_URLS[locale] ?? CONTACT_URLS.default} external>
                     {t("nextCta")}
                 </Button>
             </section>

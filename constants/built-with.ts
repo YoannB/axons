@@ -34,6 +34,19 @@ export interface BuiltWithSite {
     readonly codedBy: CodedBy;
 }
 
+/** Target of the button under the grid ("your project"): the contact page, per locale when it has one. */
+export const CONTACT_URLS: {
+    readonly default: `https://${string}`;
+    readonly [locale: string]: `https://${string}` | undefined;
+} = {
+    default: "https://ezjsdev.netlify.app/contact",
+    en: "https://ezjsdev.netlify.app/en/contact",
+    es: "https://ezjsdev.netlify.app/es/contacto",
+    de: "https://ezjsdev.netlify.app/de/kontakt",
+    it: "https://ezjsdev.netlify.app/it/contatti",
+    pt: "https://ezjsdev.netlify.app/pt/contacto",
+};
+
 export const BUILT_WITH: readonly BuiltWithSite[] = [
     {
         id: "axons",

@@ -28,9 +28,9 @@ export interface BuiltWithGridProps {
 // Not a type id (those are kebab-case).
 const ALL = "*";
 // Filterable grid of site cards (docs/architecture.md → Built-with page). The filters are client
-// state, not URLs. Without JS every card shows and the filters are hidden (built-with.css). The
-// light line, its branches and the lone first card of an odd count are CSS pseudo-elements, one branch per rendered card: they follow the
-// filter by themselves and assistive tech never meets them.
+// state, not URLs. Without JS every card shows and the filters are hidden. The light line
+// and its branches are CSS pseudo-elements (built-with.css): each rendered card draws its own branch,
+// so they follow the filter by themselves and assistive tech never meets them.
 export function BuiltWithGrid({ sites, types, labels }: BuiltWithGridProps) {
     const [filter, setFilter] = useState(ALL);
     const shown = filter === ALL ? sites : sites.filter((s) => s.types.includes(filter));

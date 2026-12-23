@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BUILT_WITH, PROJECT_TYPES } from "../../constants/built-with";
+import { BUILT_WITH, CONTACT_URLS, PROJECT_TYPES } from "../../constants/built-with";
 import { BUILT_WITH_ENABLED, HEADER_NAV, HEADER_NAV_ENABLED, NAV } from "../../constants/site";
 import { header } from "./support/home";
 import { lp, lpRe } from "./support/locale-path";
@@ -101,6 +101,13 @@ test.describe("Built-with page", () => {
             .click({ position: { x: 20, y: 20 } });
         await expect(page).toHaveURL(lpRe("fr"));
         expect(context.pages()).toHaveLength(1);
+    });
+
+    test("the button under the grid opens the contact page in a new tab", async ({ page }) => {
+        await open(page);
+        const button = page.locator(".built-with__next a");
+        await expect(button).toHaveAttribute("href", CONTACT_URLS.fr ?? CONTACT_URLS.default);
+        await expect(button).toHaveAttribute("target", "_blank");
     });
 
     test("a card left alone sits centred on the line (desktop)", async ({ page, isMobile }) => {
