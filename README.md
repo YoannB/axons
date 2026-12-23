@@ -7,7 +7,7 @@ add a focused AI feature (a greeting, a correction, a rewrite) without turning i
 platform. Clone it, rewrite the identity, delete the demo, ship.
 
 **Live preview:** [axons-preview.netlify.app](https://axons-preview.netlify.app/) ·
-**License:** [AGPL-3.0-only](LICENSE) (commercial license on request)
+**License:** [AGPL-3.0-only](LICENSE)
 
 > Status: work in progress. The preview validates the architecture end to end; it is not yet a
 > stable production release.
@@ -219,9 +219,9 @@ too; if you distribute a modified version or **run it as a network service** (a 
 a SaaS), you must publish its complete source under the same license and keep the notices. No
 warranty. This summary is informative; the `LICENSE` file is the binding text.
 
-If the AGPL does not fit your project (e.g. a closed-source product), a commercial license can be
-discussed, and if you need an expert to build your next SEO and AI application on this
-architecture, reach out through the [GitHub profile](https://github.com/YoannB).
+Need a website, an app or an AI system built on this architecture? I am available for client
+projects, contract work or a permanent position:
+[let's talk about your project](https://ezjsdev.netlify.app/contact).
 
 Built with Next.js, React, TypeScript, Material UI, next-intl, the Vercel AI SDK, OpenRouter,
 Vitest, Playwright, Storybook and Netlify.
