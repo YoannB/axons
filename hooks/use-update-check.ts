@@ -21,7 +21,7 @@ async function apply(store: Store, result: Promise<CheckResult>) {
     if (update !== undefined) store.setAvailableUpdate(update);
 }
 
-/** The page's own checks: return to the tab, and clicks or key presses (at most every 5 minutes). */
+/** The page's own checks: return to the tab, and clicks or key presses (at most every 5 minutes, none in the first 5). */
 export function useUpdateChecks() {
     const store = useStore();
     useEffect(() => {

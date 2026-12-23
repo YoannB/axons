@@ -100,11 +100,15 @@ describe("createUpdateChecker", () => {
         await check();
         expect(fetchMock).toHaveBeenCalledTimes(2);
     });
-    it("interactions check at most once per 5 minutes, any check counting", async () => {
+    it("interactions check at most once per 5 minutes, the page load and any check counting", async () => {
         vi.useFakeTimers();
         const fetchMock = vi.fn(async () => answer({ deployId: "a" }));
         vi.stubGlobal("fetch", fetchMock);
         const { check, checkIfDue } = createUpdateChecker(RUNNING);
+        vi.advanceTimersByTime(CHECK_INTERVAL_MS - 1);
+        expect(await checkIfDue()).toBeUndefined();
+        expect(fetchMock).not.toHaveBeenCalled();
+        vi.advanceTimersByTime(1);
         expect(await checkIfDue()).toBeNull();
         vi.advanceTimersByTime(CHECK_INTERVAL_MS - 1);
         expect(await checkIfDue()).toBeUndefined();

@@ -25,6 +25,8 @@ async function open(page: Page) {
     await expect(page.locator("#app-splash")).toHaveClass(/is-leaving/);
 }
 const interact = (page: Page) => page.locator("h1").click();
+/** Returning to the tab checks at once; a click only does 5 minutes after the page load. */
+const comeBack = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
 
 test.describe("Update notice", () => {
     test.skip(UPDATE_NOTICE !== "banner", "this site does not use the banner mode (UPDATE_NOTICE)");
@@ -38,6 +40,7 @@ test.describe("Update notice", () => {
         const published = await publish(page, running);
         await page.clock.install();
         await open(page);
+        await interact(page); // a page just loaded is up to date
         await page.clock.runFor(60 * 60_000);
         expect(published.requests).toBe(0);
         await interact(page);
@@ -57,7 +60,7 @@ test.describe("Update notice", () => {
     test("the button loads the new version and the bar does not come back", async ({ page }) => {
         const published = await publish(page, "other-deploy");
         await open(page);
-        await interact(page);
+        await comeBack(page);
         await expect(bar(page)).toContainText("A new version is available.");
         await page.evaluate(() => document.documentElement.setAttribute("data-old-tab", ""));
         published.deployId = running;
@@ -65,7 +68,7 @@ test.describe("Update notice", () => {
         await expect(page.locator("html[data-old-tab]")).toHaveCount(0);
         await expect(page.locator("#app-splash")).toHaveClass(/is-leaving/);
         const before = published.requests;
-        await interact(page);
+        await comeBack(page);
         await expect.poll(() => published.requests).toBeGreaterThan(before);
         await expect(bar(page)).toHaveCount(0);
     });
@@ -77,11 +80,10 @@ test.describe("Update notice", () => {
             return requests === 1 ? route.abort() : route.fulfill({ json: { deployId: "other-deploy" } });
         });
         await open(page);
-        const comeBack = () => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-        await comeBack();
+        await comeBack(page);
         await expect.poll(() => requests).toBe(1);
         await expect(bar(page)).toHaveCount(0);
-        await comeBack();
+        await comeBack(page);
         await expect(bar(page)).toBeVisible();
     });
 
@@ -93,7 +95,7 @@ test.describe("Update notice", () => {
         page.on("pageerror", (e) => errors.push(e.message));
         await publish(page, "other-deploy");
         await open(page);
-        await interact(page);
+        await comeBack(page);
         await expect(bar(page)).toBeVisible();
         expect(errors).toEqual([]);
     });
@@ -105,7 +107,7 @@ test.describe("Update notice", () => {
                 await page.setViewportSize({ width, height: 800 });
                 await publish(page, "other-deploy");
                 await open(page);
-                await interact(page);
+                await comeBack(page);
                 await expect(bar(page)).toBeVisible();
                 const box = (await bar(page).boundingBox())!;
                 const header = (await page.getByRole("banner").boundingBox())!;
