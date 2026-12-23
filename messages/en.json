@@ -516,5 +516,14 @@
         "show": "Show comments",
         "always": "Always show comments",
         "loading": "Loading comments..."
+    },
+    "update": {
+        "title": "Update available",
+        "message": "A new version is available.",
+        "reload": "Refresh",
+        "notes": "What's new",
+        "confirmTitle": "Refresh the page?",
+        "confirmMessage": "The text you have not saved on this page will be lost.",
+        "cancel": "Cancel"
     }
 }

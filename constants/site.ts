@@ -29,6 +29,7 @@ import {
 import { buildOgPages } from "../lib/og/model";
 import { normalizeSiteUrl } from "../lib/site-url";
 import { validateSplash, type SplashConfig } from "../lib/splash";
+import type { SiteModule, UpdateNoticeMode } from "../lib/update-check";
 
 // Relative imports only (never `@/`): next.config.ts imports this file, and the config loader
 // does not resolve `@/` aliases in the files it imports.
@@ -95,6 +96,13 @@ export const SITE_VERSION_DISPLAY: SiteVersionDisplay = {
 };
 /** "Made with Axons" credit in the footer: a link to the Axons repository, without its version. */
 export const MADE_WITH_AXONS: boolean = false;
+// Notice shown in a tab left open when another deploy is published (docs/architecture.md → Update
+// notice). "off" = no check; "banner" = a bar that cannot be closed and never blocks; "blocking" = a
+// dialog the visitor must click, except during a game, unsaved input or an AI call.
+export const UPDATE_NOTICE: UpdateNoticeMode = "banner";
+// Standalone modules with their own version, e.g. { id: "my-game", version: GAME_VERSION, notesHref:
+// "/game/notes" }: the notice then names the new version (messages `update.modules.<id>`).
+export const MODULES: readonly SiteModule[] = [];
 /** Brand word: SITE_NAME[0..BRAND_ACCENT_FROM) plain, the rest accented. */
 export const BRAND_ACCENT_FROM: number = 1;
 

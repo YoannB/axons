@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { SITE_VERSION_DISPLAY } from "../../constants/site";
+import { MODULES, SITE_VERSION_DISPLAY } from "../../constants/site";
 import { AXONS_VERSION } from "../../lib/axons";
+import { moduleVersions } from "../../lib/update-check";
 import pkg from "../../package.json" with { type: "json" };
 import { lp } from "./support/locale-path";
 
@@ -14,7 +15,12 @@ test.describe("Versions", () => {
         expect(res.headers()["content-type"]).toContain("application/json");
         expect(res.headers()["cache-control"]).toContain("no-store");
         const body = await res.json();
-        expect(body).toEqual({ deployId: expect.any(String), site: pkg.version, axons: AXONS_VERSION });
+        expect(body).toEqual({
+            deployId: expect.any(String),
+            site: pkg.version,
+            axons: AXONS_VERSION,
+            modules: moduleVersions(MODULES),
+        });
         expect(body.deployId).not.toBe("");
     });
 

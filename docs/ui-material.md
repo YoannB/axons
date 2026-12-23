@@ -98,6 +98,8 @@ without the `disabled` attribute; clicks, Enter and Space are swallowed (`preven
 - `returnFocusRef`: the element focused on close, with `preventScroll`. Use it when the opener can be
   taller than the visible area or is a link: MUI's own restore scrolls a partly visible opener into
   view, and finds nothing to restore in Safari, which does not focus a clicked link.
+- `dismissible={false}`: no close button, and Escape or an outside click does nothing. Only for a dialog
+  whose `footer` always offers the way out (the blocking update notice).
 
 ## Chips
 

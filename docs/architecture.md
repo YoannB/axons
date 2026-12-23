@@ -137,8 +137,8 @@ redirect with HTTP 200). `proxy.ts.disabled` mirrors it.
 | Axons   | `lib/axons.ts` `AXONS_VERSION` | each Axons release only; a site gets it by merge    |
 | deploy  | Netlify's `DEPLOY_ID` at build | nobody: unique per deploy, even for the same commit |
 
-- `GET /version.json` (`app/version.json/route.ts`) answers `{ deployId, site, axons }` for the
-  published deploy. `next.config.ts` inlines the deploy id and the site version at build
+- `GET /version.json` (`app/version.json/route.ts`) answers `{ deployId, site, axons,
+modules }` for the published deploy (`modules`: _Update notice_ below). `next.config.ts` inlines the deploy id and the site version at build
   (`DEPLOY_ID` is a build variable), so the answer describes the build that serves it. `no-store`:
   no browser or CDN copy survives a deploy or a rollback; do not make it static. `deployId` is
   `local` outside a real Netlify deploy (`lib/deploy-id.ts`). Its dot keeps it out of the middleware.
@@ -163,6 +163,79 @@ which is expected.
 3. Set `MADE_WITH_AXONS` to `true` to show the credit.
 4. A site with its own locale files adds `footer.version` (`{version}`) and `footer.madeWith`
    (rich tag `<axons>`).
+
+## Update notice
+
+A tab left open keeps running the old JavaScript after a deploy. The notice compares the deploy id
+inlined in the tab's bundle (`DEPLOY_ID`, `lib/deploy-id.ts`) with the one `/version.json` answers: any
+other id is an update, a rollback included. Logic: `lib/update-check.ts`; wiring:
+`hooks/use-update-check.ts`; UI: `components/layout/UpdateBanner.tsx` (mounted by `app/[locale]/layout.tsx`).
+
+`UPDATE_NOTICE` (`constants/site.ts`):
+
+- `"off"`: nothing mounted, no request.
+- `"banner"`: a bar under the header. It cannot be closed and never blocks the page.
+- `"blocking"`: a dialog that only its button leaves. It is only the bar while an input is dirty
+  (`useDirtyGuard`) or an AI call runs.
+
+Rules:
+
+- **No timer.** An idle visitor triggers no request. Checks run on a click or key press (at most once
+  every 5 minutes), on return to the tab, and in `checkForUpdate()`. A failed check changes nothing.
+- No check when the id is `local` (`next dev`, a local build). Deploy previews compare with themselves.
+- **Never an automatic reload.** The button does a normal reload (the HTML is `no-store`), after a
+  confirmation if an input is dirty. If the old version still answers, that deploy no longer blocks:
+  the dialog becomes the bar (its id is kept in sessionStorage, `lib/storage.ts`).
+- The live region is rendered empty by the server and at hydration: no mismatch, and the message is
+  announced without moving the focus.
+- A link click in an old tab already loads the new version: Next compares build ids and falls back to a
+  full navigation. So `deploymentId` stays unset (it would only add `?dpl=` to every asset).
+
+To see it for real: open a deploy preview, push another commit to its pull request, wait for the new
+deploy, then click anywhere in the tab left open.
+
+### Standalone module (e.g. a game)
+
+A module that imports nothing from the site exposes callbacks; its host page connects them:
+
+```tsx
+const checkForUpdate = useCheckForUpdate(); // hooks/use-update-check.ts
+const [playing, setPlaying] = useState(false);
+useUpdateHold(playing);
+
+<Game
+    // Before start: await it, start only on true. false = the blocking dialog is now shown.
+    // It never rejects and never takes more than 1.5 s.
+    beforeStart={checkForUpdate}
+    // Playing: call with true when the game starts. Ended: call with false on results, abandon
+    // and return to the menu. Nothing shows in between; a waiting notice appears at the end.
+    onPlayingChange={setPlaying}
+/>;
+```
+
+Leaving the page releases the hold (unmount). In `banner` mode `checkForUpdate()` always resolves to
+`true`: the game starts, and the bar shows when it ends.
+
+Its version, to get "New game version: 1.3" instead of the generic message:
+
+1. The module exports its version; the site declares it in `constants/site.ts` (relative import):
+   `MODULES = [{ id: "my-game", version: GAME_VERSION, notesHref: "/game/notes" }]`. `notesHref` is an
+   internal route, an `https://` URL or `null`; it opens in a new tab.
+2. Each locale file gets the whole sentence: `"update": { "modules": { "my-game": "New game version: {version}." } }`.
+
+The old tab already holds the sentence and the link; it only reads the new number in `/version.json`. A
+module that did not change, that it does not know, or without a sentence gives the generic message. When
+several changed, the first in `MODULES` order is named.
+
+**Derived-site upgrade (v0.31.0):**
+
+1. Choose `UPDATE_NOTICE` in `constants/site.ts` and add `MODULES` (`[]` without a module).
+2. A site with its own locale files adds the `update` messages; one with its own
+   `i18n/client-messages.ts` adds `"update"`; one with its own `app/[locale]/layout.tsx` mounts
+   `UpdateBanner` right after the header.
+3. The bar sticks 64px below the top (the header height): adapt `.update-bar-region`
+   (`styles/pages/update-banner.css`) if the header differs.
+4. Tabs opened before this release have no detector: the notice works from the next deploy on.
 
 ## Site identity (one source per concern)
 

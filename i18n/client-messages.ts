@@ -17,4 +17,5 @@ export const CLIENT_MESSAGES: readonly string[] = [
     "seo",
     "showcase",
     "theme",
+    "update",
 ];

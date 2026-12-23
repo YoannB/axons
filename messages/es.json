@@ -516,5 +516,14 @@
         "show": "Mostrar los comentarios",
         "always": "Mostrar siempre los comentarios",
         "loading": "Cargando los comentarios..."
+    },
+    "update": {
+        "title": "Actualización disponible",
+        "message": "Hay una nueva versión disponible.",
+        "reload": "Actualizar",
+        "notes": "Novedades",
+        "confirmTitle": "¿Actualizar la página?",
+        "confirmMessage": "Se perderá el texto no guardado de esta página.",
+        "cancel": "Cancelar"
     }
 }
