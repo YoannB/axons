@@ -79,6 +79,31 @@ test.describe("Article cover", () => {
             expect(await page.evaluate(() => window.scrollY)).toBe(before);
         });
 
+        for (const type of ["png", "svg"]) {
+            test(`a body image smaller than the cover is never stretched (${type})`, async ({ page }) => {
+                await page.setViewportSize({ width: 1280, height: 800 });
+                await page.route("**/small.svg", (route) =>
+                    route.fulfill({
+                        contentType: "image/svg+xml",
+                        body: '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"></svg>',
+                    }),
+                );
+                const image = bodyImage(page).locator("img");
+                await image.scrollIntoViewIfNeeded();
+                await image.evaluate(async (img: HTMLImageElement, svg) => {
+                    const canvas = Object.assign(document.createElement("canvas"), { width: 300, height: 200 });
+                    img.src = svg ? "/small.svg" : canvas.toDataURL("image/png");
+                    await img.decode();
+                }, type === "svg");
+                const box = (await image.boundingBox())!;
+                expect(Math.abs(box.width - 300)).toBeLessThanOrEqual(2); // its border
+                const text = (await page.locator(".article-body").boundingBox())!;
+                expect(box.x + box.width / 2).toBeCloseTo(text.x + text.width / 2, 0);
+                const hint = (await bodyImage(page).locator(".article__cover-hint").boundingBox())!;
+                expect(box.x + box.width - (hint.x + hint.width)).toBeCloseTo(10, 0);
+            });
+        }
+
         test("the cover is centred over a wider text", async ({ page }) => {
             await page.setViewportSize({ width: 1280, height: 800 });
             const text = (await page.locator(".article-body").boundingBox())!;

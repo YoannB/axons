@@ -220,8 +220,9 @@ every collection, with nothing to change in the Markdown:
   `ArticleBody` renders those links with `CoverZoom`; the modal is a portal, so a paragraph only
   ever holds the link and its image.
 - **Size on the page**: centred, at most as wide as the cover (720px, the whole text on a phone):
-  `--body-image-max` in `styles/articles.css`. A smaller image keeps its size; an SVG always takes
-  the full width allowed. Images linked to a page follow the same rule.
+  `--body-image-max` in `styles/articles.css`. A smaller image keeps its size, it is never
+  stretched. Only an SVG without `width` and `height` takes the full width allowed: give it both to
+  set its size. Images linked to a page follow the same rule.
 - **Frame**: the images that open the modal have the cover's border and rounded corners, or none when
   the entry sets `imageFrame: false`.
 - Without JS or with a modified click, the browser opens the file.
