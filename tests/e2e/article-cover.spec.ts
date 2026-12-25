@@ -79,6 +79,13 @@ test.describe("Article cover", () => {
             expect(await page.evaluate(() => window.scrollY)).toBe(before);
         });
 
+        test("an SVG of the body without a size of its own fills the text's width", async ({ page }) => {
+            const image = bodyImage(page).locator("img");
+            await image.scrollIntoViewIfNeeded();
+            const text = (await page.locator(".article-body > p").first().boundingBox())!;
+            await expect.poll(async () => (await image.boundingBox())?.width).toBeCloseTo(text.width, 0);
+        });
+
         test("keyboard: Enter opens, Tab stays inside", async ({ page }) => {
             await cover(page).focus();
             await page.keyboard.press("Enter");

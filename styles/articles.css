@@ -318,6 +318,15 @@
     text-decoration: none;
     cursor: zoom-in;
 }
+/* An SVG with only a viewBox has no width of its own: it takes the text's width, and a link fitted to
+   it would collapse to 0. The hint moves left, always over the image whatever its width. */
+.article-body .article-body__zoom:has(img[src*=".svg" i]) {
+    width: auto;
+}
+.article-body__zoom:has(img[src*=".svg" i]) .article__cover-hint {
+    right: auto;
+    left: 10px;
+}
 .article-body ul,
 .article-body ol {
     padding-inline-start: 1.4em;
