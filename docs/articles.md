@@ -219,9 +219,11 @@ every collection, with nothing to change in the Markdown:
   host, ending in avif, gif, jpg, jpeg, png, svg or webp). It never puts a link inside a link.
   `ArticleBody` renders those links with `CoverZoom`; the modal is a portal, so a paragraph only
   ever holds the link and its image.
-- **Size on the page**: a centred preview, at most 350px wide and 70% of the text (so narrower on a
-  phone): `--body-image-max` in `styles/articles.css`. A smaller image keeps its size; an SVG always
-  takes the preview width. Images linked to a page follow the same rule.
+- **Size on the page**: centred, at most as wide as the cover (720px, the whole text on a phone):
+  `--body-image-max` in `styles/articles.css`. A smaller image keeps its size; an SVG always takes
+  the full width allowed. Images linked to a page follow the same rule.
+- **Frame**: the images that open the modal have the cover's border and rounded corners, or none when
+  the entry sets `imageFrame: false`.
 - Without JS or with a modified click, the browser opens the file.
 - **Write an alt text for each image**: it names the link (followed by `entryCover.open`) and the
   image in the modal. Without it, two images have the same name.
@@ -230,9 +232,10 @@ Tests: `tests/unit/body-images.test.ts`, `tests/unit/article-body.test.tsx`, `te
 
 ### Derived-site upgrade (v0.33.0)
 
-1. Body images open in the modal by themselves, and show as centred previews (350px at most) instead
-   of filling the text. No message to add. To keep them larger, set `--body-image-max` on
-   `.article-body`. The cover (720px at most) is now centred too.
+1. Body images open in the modal by themselves, and show centred, at most as wide as the cover
+   (720px), instead of filling a wider text. No message to add. To change that width, set
+   `--body-image-max` on `.article-body`. The cover is now centred too, and the images that open
+   the modal take its frame (none with `imageFrame: false`).
 2. **Review every article of every collection, in every language**: opening an image must no longer
    leave the page. List the candidates, then fix each case:
 

@@ -311,10 +311,10 @@
     color: var(--accent-2);
     text-decoration: underline;
 }
-/* Images of the body are centred previews, never as wide as the text: the modal shows them large.
-   350px at most, narrower on a phone (70% of the text). */
+/* Images of the body are centred, at most as wide as the cover (.article__cover): the modal shows
+   them large. */
 .article-body {
-    --body-image-max: min(350px, 70%);
+    --body-image-max: min(720px, 100%);
 }
 .article-body img {
     max-width: var(--body-image-max);
@@ -330,11 +330,18 @@
     text-decoration: none;
     cursor: zoom-in;
 }
+/* Same frame as the cover, and none either when the entry removes it (`imageFrame: false`). */
 .article-body .article-body__zoom img {
     max-width: 100%;
+    border: 1px solid var(--border-1);
+    border-radius: var(--radius-md);
+}
+:has(> .article__cover--bare, > .article__cover-link > .article__cover--bare) > .article-body .article-body__zoom img {
+    border: 0;
+    border-radius: 0;
 }
 /* An SVG with only a viewBox has no width of its own (a link fitted to it collapses to 0): every SVG
-   takes the full preview width. */
+   takes the full width allowed. */
 .article-body .article-body__zoom:has(img[src*=".svg" i]),
 .article-body .article-body__zoom img[src*=".svg" i] {
     width: 100%;

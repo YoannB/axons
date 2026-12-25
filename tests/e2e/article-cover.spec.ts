@@ -92,15 +92,17 @@ test.describe("Article cover", () => {
             { width: 1280, height: 800 },
             { width: 375, height: 700 },
         ]) {
-            test(`${viewport.width}px: a body image is a centred preview, its hint in the bottom right corner`, async ({
+            test(`${viewport.width}px: a body image is centred, as wide as the cover, its hint in the bottom right corner`, async ({
                 page,
             }) => {
                 await page.setViewportSize(viewport);
                 const image = bodyImage(page).locator("img");
                 await image.scrollIntoViewIfNeeded();
                 const text = (await page.locator(".article-body > p").first().boundingBox())!;
-                const expected = Math.min(350, text.width * 0.7);
+                const expected = (await cover(page).locator("img").boundingBox())!.width;
                 await expect.poll(async () => (await image.boundingBox())?.width).toBeCloseTo(expected, 0);
+                const frame = (el: Element) => [getComputedStyle(el).border, getComputedStyle(el).borderRadius];
+                expect(await image.evaluate(frame)).toEqual(await cover(page).locator("img").evaluate(frame));
                 const box = (await image.boundingBox())!;
                 expect(box.x + box.width / 2).toBeCloseTo(text.x + text.width / 2, 0);
                 const hint = (await bodyImage(page).locator(".article__cover-hint").boundingBox())!;
