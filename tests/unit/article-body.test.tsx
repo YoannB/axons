@@ -1,8 +1,25 @@
 import { ArticleBody } from "@/components/content/ArticleBody";
+import messages from "@/messages/en.json";
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-const html = (markdown: string) => renderToStaticMarkup(<ArticleBody markdown={markdown} />);
+// next-intl navigation is not resolvable under Vitest (reached through the components/ui barrel).
+vi.mock("@/i18n/routing", () => ({
+    Link: ({ children }: { children: ReactNode }) => children,
+    usePathname: () => "/",
+    useRouter: () => ({ replace: () => undefined }),
+    getPathname: () => "/",
+    routing: { locales: ["en"], defaultLocale: "en" },
+}));
+
+const html = (markdown: string) =>
+    renderToStaticMarkup(
+        <NextIntlClientProvider locale="en" messages={messages}>
+            <ArticleBody markdown={markdown} imageLabels={messages.entryCover} />
+        </NextIntlClientProvider>,
+    );
 const block = (lang: string, code: string) => "```" + lang + "\n" + code + "\n```";
 
 describe("ArticleBody — code highlighting (server render, no client JS)", () => {
@@ -41,5 +58,42 @@ describe("ArticleBody — code highlighting (server render, no client JS)", () =
 
     it("leaves inline code untouched", () => {
         expect(html("Use `const a = 1` here.")).toContain("<code>const a = 1</code>");
+    });
+});
+
+// The modal itself: tests/unit/cover-zoom.test.tsx. The rules: tests/unit/body-images.test.ts.
+describe("ArticleBody — images (server render: what a visitor without JS gets)", () => {
+    const parse = (markdown: string) => new DOMParser().parseFromString(html(markdown), "text/html");
+
+    it("an image is a link to itself, named by its alt text", () => {
+        const doc = parse("Before ![The layout](/a.png) after");
+        const link = doc.querySelector("p > a.article-body__zoom")!;
+        expect(link.getAttribute("href")).toBe("/a.png");
+        expect(link.hasAttribute("target")).toBe(false);
+        expect(link.hasAttribute("aria-label")).toBe(false);
+        expect(link.querySelector("img")?.getAttribute("alt")).toBe("The layout");
+        expect(link.textContent?.trim()).toBe("Enlarge the image");
+        expect(link.closest("p")?.textContent).toMatch(/^Before .* after$/);
+    });
+
+    it("an image linked to a larger file links to that file only, which is not loaded", () => {
+        const doc = parse("[![Small](/small.webp)](/large.png)");
+        expect([...doc.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["/large.png"]);
+        expect([...doc.querySelectorAll("img")].map((i) => i.getAttribute("src"))).toEqual(["/small.webp"]);
+        expect(doc.querySelector("a")?.className).toBe("article-body__zoom");
+    });
+
+    it("an image linked to a page or another site stays a normal link", () => {
+        const doc = parse("[![A](/a.png)](/page) [![B](/b.png)](https://example.com/b.png)");
+        const [page, site] = doc.querySelectorAll("a");
+        expect(page.outerHTML).toBe('<a href="/page"><img alt="A" loading="lazy" src="/a.png"></a>');
+        expect(site.getAttribute("target")).toBe("_blank");
+        expect(doc.querySelector(".article-body__zoom")).toBeNull();
+    });
+
+    it("an address refused by react-markdown gives no link", () => {
+        const doc = parse("![A](data:image/png;base64,AAAA)");
+        expect(doc.querySelector("a")).toBeNull();
+        expect(doc.querySelector("img")?.getAttribute("alt")).toBe("A");
     });
 });

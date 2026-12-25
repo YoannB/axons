@@ -33,5 +33,23 @@ type Story = StoryObj<typeof meta>;
 export const PortraitImage: Story = {};
 /** Front matter `imageFrame: false`: no border, square corners. */
 export const WithoutFrame: Story = { args: { children: cover("article__cover article__cover--bare") } };
+/** An image of a Markdown body: as wide as the image, named by its alt text (see Content/ArticleBody). */
+export const BodyImage: Story = {
+    args: {
+        variant: "body",
+        alt: "Folder layout",
+        children: (
+            // eslint-disable-next-line @next/next/no-img-element -- static Storybook asset
+            <img src="/storybook-assets/story-cover.svg" alt="Folder layout" width={320} />
+        ),
+    },
+    decorators: [
+        (Story) => (
+            <div className="article-body">
+                <Story />
+            </div>
+        ),
+    ],
+};
 /** Same ratio as the cover: the modal hugs a landscape image. */
 export const LandscapeImage: Story = { args: { href: "/storybook-assets/story-cover.svg" } };

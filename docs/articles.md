@@ -201,6 +201,37 @@ Nothing changes until an entry uses the fields. Then:
    finds it in `article.extra`: read `article.imageFull` / `article.imageFrame`.
 4. A site that replaced the demo articles rewrites or deletes `tests/e2e/article-cover.spec.ts`.
 
+## Images in the body
+
+Every image of a Markdown body opens in the modal of the cover (`CoverZoom`, `variant="body"`), in
+every collection, with nothing to change in the Markdown:
+
+| Markdown                            | A click opens                                                    |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| `![alt](/image.png)`                | that image                                                       |
+| `[![alt](/small.webp)](/large.png)` | `/large.png`, requested on opening only                          |
+| `[![alt](/image.png)](/a-page)`     | the page: a normal link                                          |
+| `[![alt](/image.png)](https://...)` | the other site: a normal link, even when the address is an image |
+| `[text](/large.png)`                | the file: a normal link (no image in it)                         |
+
+- `lib/articles/body-images.ts` (pure rehype plugin, 100% covered) wraps a lone image in a link to
+  itself, or marks the author's link when it targets an image file of this site (path without a
+  host, ending in avif, gif, jpg, jpeg, png, svg or webp). It never puts a link inside a link.
+  `ArticleBody` renders those links with `CoverZoom`; the modal is a portal, so a paragraph only
+  ever holds the link and its image.
+- Without JS or with a modified click, the browser opens the file.
+- **Write an alt text for each image**: it names the link (followed by `entryCover.open`) and the
+  image in the modal. Without it, two images have the same name.
+
+Tests: `tests/unit/body-images.test.ts`, `tests/unit/article-body.test.tsx`, `tests/e2e/article-cover.spec.ts`.
+
+### Derived-site upgrade (v0.33.0)
+
+1. Body images open in the modal by themselves. No message to add, no Markdown to change.
+2. `ArticleBody` has a new required prop, `imageLabels` (the `entryCover` messages): only a site that
+   renders it outside `CollectionPages.tsx` passes it.
+3. The demo article `writing-articles` has a new "Images" section, read by `article-cover.spec.ts`.
+
 ## Cards without an image
 
 `ArticleTeaser`'s thumbnail is the front-matter `image` when there is one. Otherwise it is a

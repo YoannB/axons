@@ -54,6 +54,16 @@ Ein ungültiger Header (fehlendes Feld, falsches Datum, doppelter Slug) lässt d
 
 Fehlt einer Sprache noch die Übersetzung, zeigt die Liste den Artikel in einer anderen Sprache mit einem Hinweis an und verlinkt auf seine Original-URL. Es entsteht keine doppelte Seite.
 
+## Die Bilder
+
+Ein Bild im Text öffnet sich beim Klick groß, im selben Fenster wie das Titelbild. Um eine größere Datei als die auf der Seite zu öffnen, setzen Sie das Bild in einen Link zu dieser Datei:
+
+```markdown
+[![Demo-Titelbild, verlinkt mit seiner Hochformat-Version](/articles/writing-articles/cover.svg)](/articles/writing-articles/cover-full.svg)
+```
+
+[![Demo-Titelbild, verlinkt mit seiner Hochformat-Version](/articles/writing-articles/cover.svg)](/articles/writing-articles/cover-full.svg)
+
 ## Veröffentlichen
 
 Fügen Sie die Dateien in einem Pull Request hinzu. Sobald die CI grün ist und der Branch gemergt wurde, baut Netlify die Website neu, und der Artikel ist wenige Minuten später online.

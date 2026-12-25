@@ -201,6 +201,12 @@ export function collectionEntry(id: string) {
         });
         const tb = await getTranslations({ locale, namespace: "entryStatus" });
         const tc = await getTranslations({ locale, namespace: "entryCover" });
+        const imageLabels = {
+            open: tc("open"),
+            dialog: tc("dialog"),
+            zoomIn: tc("zoomIn"),
+            zoomOut: tc("zoomOut"),
+        };
         const status = entryStatus(article, collectionRules(collection), await collectionToday(locale));
         const badges = badgesFor(status, { new: tb("new"), archive: tb("archive") });
         const jsonLd = articleJsonLd(entry, locale, SITE_NAME, { itemHref, schemaType: collection.schemaType });
@@ -252,22 +258,13 @@ export function collectionEntry(id: string) {
                                     <p className="article__archive-notice">{tb("archiveNotice")}</p>
                                 ) : null}
                                 {article.imageFull ? (
-                                    <CoverZoom
-                                        href={article.imageFull}
-                                        alt={article.title}
-                                        labels={{
-                                            open: tc("open"),
-                                            dialog: tc("dialog"),
-                                            zoomIn: tc("zoomIn"),
-                                            zoomOut: tc("zoomOut"),
-                                        }}
-                                    >
+                                    <CoverZoom href={article.imageFull} alt={article.title} labels={imageLabels}>
                                         {cover}
                                     </CoverZoom>
                                 ) : (
                                     cover
                                 )}
-                                <ArticleBody markdown={article.body} />
+                                <ArticleBody markdown={article.body} imageLabels={imageLabels} />
                             </article>
                             {comments ? (
                                 <EntryComments shortname={comments.shortname} config={comments.config} />

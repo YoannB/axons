@@ -54,6 +54,16 @@ Um cabeçalho inválido (campo em falta, data errada, slug duplicado) faz falhar
 
 Se um idioma ainda não tiver tradução, a lista mostra o artigo noutro idioma, com um selo, e aponta para o seu URL original. Não é criada nenhuma página duplicada.
 
+## As imagens
+
+Uma imagem do texto abre em grande ao clicar, na mesma janela que a capa. Para abrir um ficheiro maior do que o da página, coloque a imagem numa ligação para esse ficheiro:
+
+```markdown
+[![Capa de demonstração, ligada à sua versão vertical](/articles/writing-articles/cover.svg)](/articles/writing-articles/cover-full.svg)
+```
+
+[![Capa de demonstração, ligada à sua versão vertical](/articles/writing-articles/cover.svg)](/articles/writing-articles/cover-full.svg)
+
 ## Publicar
 
 Adicione os ficheiros num pull request. Quando a CI estiver verde e o branch tiver sido integrado, o Netlify reconstrói o site e o artigo fica online poucos minutos depois.

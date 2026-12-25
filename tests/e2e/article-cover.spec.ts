@@ -9,7 +9,10 @@ import { acceptCookiesButton, cookieBanner } from "./support/home";
 const ARTICLE = "/fr/articles/ecrire-un-article";
 const FULL = "/articles/writing-articles/cover-full.svg";
 
-const cover = (page: Page) => page.getByRole("link", { name: "Agrandir l'image" });
+const cover = (page: Page) => page.getByRole("link", { name: "Agrandir l'image", exact: true });
+// The image of the body (docs/articles.md → Images in the body), linked to the same full image.
+const BODY_ALT = "Couverture de démonstration, liée à sa version en hauteur";
+const bodyImage = (page: Page) => page.getByRole("link", { name: `${BODY_ALT} Agrandir l'image` });
 const modal = (page: Page) => page.getByRole("dialog", { name: "Image agrandie" });
 const fullImage = (page: Page) => modal(page).locator("img");
 
@@ -61,6 +64,20 @@ test.describe("Article cover", () => {
                 await expect(page).toHaveURL(new RegExp(`${ARTICLE}$`));
             });
         }
+
+        test("an image of the body opens in the same modal, then gets the focus back", async ({ page }) => {
+            await bodyImage(page).focus();
+            const before = await page.evaluate(() => window.scrollY);
+            expect(before).toBeGreaterThan(0);
+            await page.keyboard.press("Enter");
+            await expect(modal(page).getByRole("button", { name: "Zoomer" })).toBeVisible();
+            await expect(fullImage(page)).toHaveAttribute("src", FULL);
+            await expect(fullImage(page)).toHaveAttribute("alt", BODY_ALT);
+            await page.keyboard.press("Escape");
+            await expect(modal(page)).toBeHidden();
+            await expect(bodyImage(page)).toBeFocused();
+            expect(await page.evaluate(() => window.scrollY)).toBe(before);
+        });
 
         test("keyboard: Enter opens, Tab stays inside", async ({ page }) => {
             await cover(page).focus();
@@ -127,10 +144,12 @@ test.describe("Article cover", () => {
     test.describe("without JavaScript", () => {
         test.use({ javaScriptEnabled: false });
 
-        test("the cover is a plain link to the full image", async ({ page }) => {
-            await page.goto(ARTICLE);
-            await cover(page).click();
-            await expect(page).toHaveURL(new RegExp(`${FULL}$`));
+        test("the cover and the body image are plain links to the full image", async ({ page }) => {
+            for (const link of [cover, bodyImage]) {
+                await page.goto(ARTICLE);
+                await link(page).click();
+                await expect(page).toHaveURL(new RegExp(`${FULL}$`));
+            }
         });
     });
 });

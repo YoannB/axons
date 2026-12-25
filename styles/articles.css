@@ -234,8 +234,7 @@
         color 0.2s ease,
         border-color 0.2s ease;
 }
-.article__cover-link:hover .article__cover-hint,
-.article__cover-link:focus-visible .article__cover-hint {
+:is(.article__cover-link, .article-body__zoom):is(:hover, :focus-visible) .article__cover-hint {
     color: var(--accent-2-text);
     border-color: var(--accent-2-text);
 }
@@ -309,6 +308,15 @@
 .article-body a {
     color: var(--accent-2);
     text-decoration: underline;
+}
+/* An image of the body, opened by the same modal as the cover: as wide as the image. */
+.article-body .article-body__zoom {
+    position: relative;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    text-decoration: none;
+    cursor: zoom-in;
 }
 .article-body ul,
 .article-body ol {
