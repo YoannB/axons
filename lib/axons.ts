@@ -3,6 +3,6 @@
 // site NEVER edits this file (its own version is its package.json `version`), so the merge never
 // conflicts. Read by app/version.json, the root metadata (generator) and the footer credit.
 // docs/architecture.md → Versions.
-export const AXONS_VERSION = "0.33.0";
+export const AXONS_VERSION = "0.34.0";
 /** The Axons repository (a site's own repository is GITHUB_URL in constants/site.ts). */
 export const AXONS_URL = "https://github.com/YoannB/axons";

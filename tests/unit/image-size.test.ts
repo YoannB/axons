@@ -1,4 +1,4 @@
-import { imageSize } from "@/lib/articles/image-size";
+import { imageSize, publicImagePath } from "@/lib/articles/image-size";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -81,4 +81,15 @@ describe("imageSize", () => {
         ["another format", Buffer.from("%PDF-1.7, or any text that is not an image")],
         ["an empty file", Buffer.alloc(0)],
     ])("%s: no size", (_name, file) => expect(imageSize(file)).toBeUndefined());
+});
+
+describe("publicImagePath", () => {
+    it.each([
+        ["/a/b.png", "/a/b.png"],
+        ["/a.png?v=2#x", "/a.png"],
+        ["/my%20image.png", "/my image.png"],
+    ])("%s: a file of public/", (src, file) => expect(publicImagePath(src)).toBe(file));
+    it.each(["https://example.com/a.png", "//example.com/a.png", "a.png", "", "/bad%.png"])("'%s': none", (src) =>
+        expect(publicImagePath(src)).toBeUndefined(),
+    );
 });

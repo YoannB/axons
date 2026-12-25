@@ -275,4 +275,22 @@ describe("ArticleFeed marker", () => {
         expect(marked).toContain('<div class="article-feed" data-feed-items="">');
         expect(plain).toContain('<div class="article-feed">');
     });
+
+    it("a card shows imageCard, else image, else the title cover", async () => {
+        source.count = 3;
+        const { getEntries } = await import("@/lib/articles/source");
+        const [both, single, none] = getEntries("articles", "fr");
+        const items = [
+            { ...both, article: { ...both.article, image: "/cover.png", imageCard: "/card.png" } },
+            { ...single, article: { ...single.article, image: "/cover.png" } },
+            none,
+        ];
+        const html = renderToStaticMarkup(await RealArticleFeed({ items, locale: "fr" }));
+        const cards = [...new DOMParser().parseFromString(html, "text/html").querySelectorAll("article")];
+        expect(cards.map((c) => c.querySelector("img")?.getAttribute("src"))).toEqual([
+            "/card.png",
+            "/cover.png",
+            undefined,
+        ]);
+    });
 });

@@ -1,10 +1,21 @@
 // Pixel size of a PNG, GIF, JPEG, WebP or SVG file, read in its bytes (pure; the IO is
-// lib/articles/source.ts → coverSize). It goes into the cover's width/height attributes: the browser
-// reserves its place before loading it, and never enlarges it (docs/articles.md → Cover image).
+// lib/articles/source.ts → publicImageSize). It goes into the width/height attributes of the cover and
+// of the body images: the browser reserves their place before loading them, and never enlarges them
+// (docs/articles.md → Cover image, Images in the body).
 
 export interface ImageSize {
     width: number;
     height: number;
+}
+
+/** File path under public/ of an image address of this site; undefined for any other address. */
+export function publicImagePath(src: string): string | undefined {
+    if (!src.startsWith("/") || src.startsWith("//")) return undefined;
+    try {
+        return decodeURIComponent(src.replace(/[?#].*$/, ""));
+    } catch {
+        return undefined;
+    }
 }
 
 /** Undefined when the format is unknown or the file is damaged: the page then sends no size. */

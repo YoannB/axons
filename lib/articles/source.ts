@@ -3,10 +3,9 @@ import { routing } from "@/i18n/routing";
 import { dayIn } from "@/lib/day";
 import { getNow, getTimeZone } from "next-intl/server";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
-import { imageSize, type ImageSize } from "./image-size";
+import { imageSize, publicImagePath, type ImageSize } from "./image-size";
 import { buildCatalog, findArticle, listArticles, type ArticleEntry, type ArticleFile } from "./parse";
 
 // IO side of the Markdown collections (the pure logic is lib/articles/parse.ts, unit-tested).
@@ -61,12 +60,29 @@ export function getArticle(locale: string, slug: string) {
 // Same literal root as lib/og/render.tsx, which already ships public/ with the server function.
 const PUBLIC_ROOT = path.join(process.cwd(), "public");
 
-/** Pixel size of a front-matter image; undefined (no size in the page) if it cannot be read. */
-export async function coverSize(image: string): Promise<ImageSize | undefined> {
+const imageSizes = new Map<string, ImageSize | undefined>();
+
+/**
+ * Pixel size of an image of public/ (cover or body image); undefined (no size in the page) for another
+ * site's image or a file that cannot be read. Kept in memory in production, where files never change.
+ */
+export function publicImageSize(src: string): ImageSize | undefined {
+    const image = publicImagePath(src);
+    if (!image) return undefined;
     const file = path.join(PUBLIC_ROOT, image);
     if (!file.startsWith(PUBLIC_ROOT + path.sep)) return undefined;
-    const bytes = await readFile(file).catch(() => undefined);
-    return bytes && imageSize(bytes);
+    if (imageSizes.has(file)) return imageSizes.get(file);
+    const size = readImageSize(file);
+    if (process.env.NODE_ENV === "production") imageSizes.set(file, size);
+    return size;
+}
+
+function readImageSize(file: string): ImageSize | undefined {
+    try {
+        return imageSize(readFileSync(file));
+    } catch {
+        return undefined;
+    }
 }
 
 // "Today" for the New badge: the calendar day of the request in next-intl's `timeZone`

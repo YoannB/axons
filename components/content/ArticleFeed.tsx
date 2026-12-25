@@ -60,7 +60,7 @@ export async function ArticleFeed({
                         locale={article.locale as AppLocale}
                         date={article.date}
                         dateLabel={dateLabel}
-                        image={article.image}
+                        image={article.imageCard ?? article.image}
                         headingLevel={headingLevel}
                         collectionLabel={t("title")}
                         badges={badgesFor(entryStatus(article, rules, today), labels)}

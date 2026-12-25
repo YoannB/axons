@@ -91,6 +91,25 @@ describe("ArticleBody — images (server render: what a visitor without JS gets)
         expect(doc.querySelector(".article-body__zoom")).toBeNull();
     });
 
+    it("a known size goes on the image, linked or not; an unknown one adds nothing", () => {
+        const sizes: Record<string, { width: number; height: number }> = { "/a.png": { width: 400, height: 480 } };
+        const out = renderToStaticMarkup(
+            <NextIntlClientProvider locale="en" messages={messages}>
+                <ArticleBody
+                    markdown={"![A](/a.png) [![B](/a.png)](/page) ![C](https://example.com/c.png)"}
+                    imageLabels={messages.entryCover}
+                    imageSize={(src) => sizes[src]}
+                />
+            </NextIntlClientProvider>,
+        );
+        const images = [...new DOMParser().parseFromString(out, "text/html").querySelectorAll("img")];
+        expect(images.map((i) => [i.getAttribute("width"), i.getAttribute("height")])).toEqual([
+            ["400", "480"],
+            ["400", "480"],
+            [null, null],
+        ]);
+    });
+
     it("an address refused by react-markdown gives no link", () => {
         const doc = parse("![A](data:image/png;base64,AAAA)");
         expect(doc.querySelector("a")).toBeNull();

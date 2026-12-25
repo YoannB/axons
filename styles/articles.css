@@ -321,6 +321,7 @@
 }
 .article-body img {
     max-width: var(--body-image-max);
+    height: auto;
     margin-inline: auto;
 }
 /* The link that opens the modal hugs its image, so the hint sits in the image's corner. */

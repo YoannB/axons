@@ -15,6 +15,7 @@ date: 2026-11-10 # publication day YYYY-MM-DD (quoted or not: YAML 1.2 keeps it 
 description: "One sentence: meta description, listing summary, social cards."
 image: /articles/<id>/cover.png # optional, site-absolute, file in public/articles/<id>/
 imageFull: /articles/<id>/full.png # optional, site-absolute, needs `image`: the cover opens it in a modal
+imageCard: /articles/<id>/card.png # optional, site-absolute, needs `image`: shown on the cards instead of it
 imageFrame: false # optional boolean (default true): false = no border, square corners on the entry page cover
 archived: true # optional boolean: Archive badge; false exempts this translation from archiveBefore
 ---
@@ -32,11 +33,11 @@ thumbnail when it is PNG, JPEG or SVG (other formats are skipped); see docs/seo-
 Social images.
 
 Validation is fail-fast at build time (`lib/articles/parse.ts`): a missing/empty field, a bad
-slug or date, a non-boolean `archived` or `imageFrame`, a relative `image` or `imageFull`, an `imageFull` without `image`, an empty body, an unclosed header or a slug used twice in the
+slug or date, a non-boolean `archived` or `imageFrame`, a relative `image`, `imageFull` or `imageCard`, an `imageFull` or `imageCard` without `image`, an empty body, an unclosed header or a slug used twice in the
 same locale throws with the file path. Never "fix" a failing build by catching that error.
 
 Extra fields: any front-matter key other than `title`, `slug`, `date`, `description`, `image`,
-`imageFull`, `imageFrame` and `archived` is copied, as YAML parsed it, into `article.extra` (`Readonly<Record<string, unknown>>`).
+`imageFull`, `imageCard`, `imageFrame` and `archived` is copied, as YAML parsed it, into `article.extra` (`Readonly<Record<string, unknown>>`).
 Axons does not validate, sort on, render or serialize them; narrowing them is the derived site's
 job. When a file has no such key, `extra` is absent (not `undefined`, not `{}`). Every Axons output
 (pages, JSON-LD, sitemap, social images) picks fields explicitly, so `extra` only surfaces where a
@@ -168,11 +169,14 @@ redirected from `/1`), and `app/[locale]/<route>/page/[n]/page.tsx` delegating t
 ## Cover image (entry page)
 
 The entry page shows `image` whole and centred (`.article__cover`): at most 720px wide, never enlarged
-nor cropped. The server reads its size in the file (`coverSize`, `lib/articles/image-size.ts`: PNG,
+nor cropped. The server reads its size in the file (`publicImageSize`, `lib/articles/image-size.ts`: PNG,
 JPEG, GIF, WebP, SVG) and sends it as `width`/`height`, so the text does not jump when it loads. Another
-format, such as AVIF, shows the same way without that reservation. Cards still crop it. Two optional fields change that
-cover only; listing cards, teasers, social images and JSON-LD keep using `image` alone.
+format, such as AVIF, shows the same way without that reservation. Two optional fields change that cover only (`imageFrame`, `imageFull`), a third one the cards only
+(`imageCard`); social images and JSON-LD always use `image`.
 
+- **`imageCard`** is the image of the entry's cards (listings and home block, `ArticleFeed`) instead of
+  `image`, e.g. a tighter crop readable in a 200px thumb. Without it, the cards crop `image`. The entry
+  page never shows it.
 - **`imageFrame: false`** drops the border and the rounded corners (`.article__cover--bare`).
 - **`imageFull`** is a separate file because it can have any ratio (a portrait infographic with small
   text). The page wraps the server-rendered cover in `components/content/CoverZoom.tsx` (client), a
@@ -226,6 +230,9 @@ every collection, with nothing to change in the Markdown:
   `--body-image-max` in `styles/articles.css`. A smaller image keeps its size, it is never
   stretched. Only an SVG without `width` and `height` takes the full width allowed: give it both to
   set its size. Images linked to a page follow the same rule.
+- **No jump**: like the cover, an image of `public/` gets its file's size as `width`/`height`
+  (`imageSize` prop of `ArticleBody`), so its place is reserved before it loads. An image of another
+  site or an AVIF file has no reservation.
 - **Frame**: the images that open the modal have the cover's border and rounded corners, or none when
   the entry sets `imageFrame: false`.
 - Without JS or with a modified click, the browser opens the file.
@@ -266,9 +273,19 @@ Tests: `tests/unit/body-images.test.ts`, `tests/unit/article-body.test.tsx`, `te
    renders it outside `CollectionPages.tsx` passes it.
 4. The demo article `writing-articles` has a new "Images" section, read by `article-cover.spec.ts`.
 
+### Derived-site upgrade (v0.34.0)
+
+1. `imageCard`: nothing changes until an entry uses it. To give an entry its own card image, put the file
+   in `public/articles/<id>/` and add `imageCard: /articles/<id>/<file>` to each `<locale>.md`. A site that
+   already used a front-matter key of that name no longer finds it in `article.extra`: read
+   `article.imageCard`.
+2. Body images reserve their place before loading. Nothing to do, unless the site renders `ArticleBody`
+   outside `CollectionPages.tsx`: pass it `imageSize={publicImageSize}` (`lib/articles/source.ts`, server
+   only). `coverSize` (v0.33.0) is now `publicImageSize`, without `await`.
+
 ## Cards without an image
 
-`ArticleTeaser`'s thumbnail is the front-matter `image` when there is one. Otherwise it is a
+`ArticleTeaser`'s thumbnail is the front-matter `imageCard`, else `image`, when there is one. Otherwise it is a
 typographic cover (`.article-teaser__cover`, `styles/articles.css`) showing the entry's full
 title, clamped by CSS (`line-clamp`: 4 lines in the 200px desktop thumb, 3 in the wide mobile
 one, whole words per line, ellipsis at the end), sized on the thumb's width (container query
