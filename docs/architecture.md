@@ -309,6 +309,8 @@ the site in a new tab. No detail page: it would repeat the card in six languages
    declare the site's own (sites, each with its `codedBy`, filters, screenshots, `pages.builtWith`
    messages). The Axons entry has `self: true`: keep that flag for the site's own card only.
    **Set `CONTACT_URLS` too**: the button under the grid opens the ezjsdev contact page.
+   Since v0.32.1 a unit test fails while the `self` card is not named `SITE_NAME`: a forgotten Axons
+   list cannot go unnoticed.
 2. New messages in every locale file: `nav.builtWith`, `hero.ctaBuiltWith`, `pages.builtWith`.
    `hero.ctaPlan` is gone: a site whose own hero still reads it keeps the key.
 3. `NAV` (`constants/site.ts`): the legal, privacy and cookies entries are now `header: false` (footer

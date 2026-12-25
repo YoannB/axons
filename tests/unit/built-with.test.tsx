@@ -1,5 +1,6 @@
 import { BuiltWithGrid, type BuiltWithGridProps } from "@/components/content/BuiltWithGrid";
 import { BUILT_WITH, PROJECT_TYPES } from "@/constants/built-with";
+import { SITE_NAME } from "@/constants/site";
 import { SUPPORTED_LOCALES } from "@/i18n/locales";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -24,6 +25,17 @@ describe("BUILT_WITH — the declared sites", () => {
 
     it("declares this very site at most once", () => {
         expect(BUILT_WITH.filter((s) => s.self).length).toBeLessThanOrEqual(1);
+    });
+
+    // Fails in a derived site that merged Axons and still shows its sites. Compared with SITE_NAME, not
+    // with the package.json name, which some sites never changed.
+    it("the `self` card is this site, not Axons brought by a merge", () => {
+        const self = BUILT_WITH.find((s) => s.self);
+        expect(
+            self?.name ?? SITE_NAME,
+            "constants/built-with.ts still lists the sites of Axons: set BUILT_WITH to [] and delete " +
+                "public/built-with/, or declare this site's own (docs/architecture.md, Built-with page)",
+        ).toBe(SITE_NAME);
     });
 
     it("has a screenshot file per site", () => {
