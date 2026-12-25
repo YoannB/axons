@@ -193,14 +193,14 @@
     color: var(--text-2);
     font-size: 0.9rem;
 }
+/* Whole, centred, never enlarged: its width/height attributes (its own size) reserve its place. */
 .article__cover {
-    width: 100%;
-    max-width: 720px;
-    aspect-ratio: 1200 / 630;
-    object-fit: cover;
+    display: block;
+    max-width: min(720px, 100%);
+    height: auto;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-1);
-    margin-bottom: 18px;
+    margin: 0 auto 18px;
 }
 /* Front matter `imageFrame: false`. */
 .article__cover--bare {
@@ -211,9 +211,14 @@
 .article__cover-link {
     position: relative;
     display: block;
-    max-width: 720px;
-    margin-bottom: 18px;
+    width: fit-content;
+    max-width: min(720px, 100%);
+    margin: 0 auto 18px;
     cursor: zoom-in;
+}
+/* An SVG whose size could not be read would collapse to 0 in a link fitted to it. */
+.article__cover-link:has(img[src*=".svg" i]:not([width])) {
+    width: auto;
 }
 .article__cover-link .article__cover {
     margin-bottom: 0;
@@ -234,8 +239,7 @@
         color 0.2s ease,
         border-color 0.2s ease;
 }
-.article__cover-link:hover .article__cover-hint,
-.article__cover-link:focus-visible .article__cover-hint {
+:is(.article__cover-link, .article-body__zoom):is(:hover, :focus-visible) .article__cover-hint {
     color: var(--accent-2-text);
     border-color: var(--accent-2-text);
 }
@@ -309,6 +313,50 @@
 .article-body a {
     color: var(--accent-2);
     text-decoration: underline;
+}
+/* Images of the body are centred, at most as wide as the cover (.article__cover): the modal shows
+   them large. */
+.article-body {
+    --body-image-max: min(720px, 100%);
+}
+.article-body img {
+    max-width: var(--body-image-max);
+    margin-inline: auto;
+}
+/* The link that opens the modal hugs its image, so the hint sits in the image's corner. */
+.article-body .article-body__zoom {
+    position: relative;
+    display: block;
+    width: fit-content;
+    max-width: var(--body-image-max);
+    margin-inline: auto;
+    text-decoration: none;
+    cursor: zoom-in;
+}
+/* Same frame as the cover, and none either when the entry removes it (`imageFrame: false`). */
+.article-body .article-body__zoom img {
+    max-width: 100%;
+    border: 1px solid var(--border-1);
+    border-radius: var(--radius-md);
+}
+:has(> .article__cover--bare, > .article__cover-link > .article__cover--bare) > .article-body .article-body__zoom img {
+    border: 0;
+    border-radius: 0;
+}
+/* An SVG with only a viewBox has no width of its own (a link fitted to it collapses to 0): the link of
+   an SVG takes the full width allowed, the SVG keeps its own size when it has one, and the hint is
+   anchored to the SVG. A browser without anchor positioning keeps the hint in the link's corner. */
+.article-body .article-body__zoom:has(img[src*=".svg" i]) {
+    width: auto;
+    anchor-scope: --body-image;
+}
+.article-body__zoom img[src*=".svg" i] {
+    anchor-name: --body-image;
+}
+.article-body__zoom:has(img[src*=".svg" i]) .article__cover-hint {
+    position-anchor: --body-image;
+    right: calc(anchor(right) + 10px);
+    bottom: calc(anchor(bottom) + 10px);
 }
 .article-body ul,
 .article-body ol {

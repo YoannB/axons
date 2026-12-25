@@ -5,20 +5,23 @@ import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
 export interface CoverZoomProps {
-    /** Front-matter `imageFull`: the image opened in the modal, and the link's real target. */
+    /** The image opened in the modal, and the link's real target (cover: front-matter `imageFull`). */
     href: string;
-    /** Alt text of the full image (the entry's title). */
+    /** Alt text of the full image (cover: the entry's title). */
     alt: string;
     /** Already translated by the server (`entryCover` messages). */
     labels: { open: string; dialog: string; zoomIn: string; zoomOut: string };
-    /** The cover itself, rendered by the server. */
+    /** `body`: an image of the Markdown body (ArticleBody). Default: the entry's cover. */
+    variant?: "cover" | "body";
+    /** The image on the page, rendered by the server. */
     children: ReactNode;
 }
 
-// Cover of an entry that has an `imageFull` (docs/articles.md → Cover image). Server-rendered as a
-// real link to the image: without JS, or with a modified click, the browser opens the file. A plain
-// click opens it in a modal instead; the full image is only requested then.
-export function CoverZoom({ href, alt, labels, children }: CoverZoomProps) {
+// Cover of an entry that has an `imageFull`, or image of its body (docs/articles.md → Cover image,
+// Images in the body). Server-rendered as a real link to the image: without JS, or with a modified
+// click, the browser opens the file. A plain click opens it in a modal instead; the full image is
+// only requested then.
+export function CoverZoom({ href, alt, labels, variant = "cover", children }: CoverZoomProps) {
     const [open, setOpen] = useState(false);
     const linkRef = useRef<HTMLAnchorElement>(null);
 
@@ -30,8 +33,16 @@ export function CoverZoom({ href, alt, labels, children }: CoverZoomProps) {
 
     return (
         <>
-            <a ref={linkRef} href={href} className="article__cover-link" aria-label={labels.open} onClick={openViewer}>
+            <a
+                ref={linkRef}
+                href={href}
+                className={variant === "cover" ? "article__cover-link" : "article-body__zoom"}
+                aria-label={variant === "cover" ? labels.open : undefined}
+                onClick={openViewer}
+            >
                 {children}
+                {/* Named by its own content (the image's alt, then this): body images stay distinct. */}
+                {variant === "body" ? <span className="sr-only"> {labels.open}</span> : null}
                 <span className="article__cover-hint" aria-hidden="true">
                     <Icon name="expand" size={18} />
                 </span>

@@ -54,6 +54,16 @@ Un'intestazione non valida (campo mancante, data errata, slug duplicato) fa fall
 
 Se una lingua non ha ancora una traduzione, l'elenco mostra l'articolo in un'altra lingua, con un badge, e rimanda al suo URL originale. Non viene creata nessuna pagina duplicata.
 
+## Le immagini
+
+Un'immagine del testo si apre in grande al clic, nella stessa finestra della copertina. Per aprire un file più grande di quello della pagina, inserisci l'immagine in un link a quel file:
+
+```markdown
+[![Copertina dimostrativa, collegata alla sua versione verticale](/articles/writing-articles/cover.svg)](/articles/writing-articles/cover-full.svg)
+```
+
+[![Copertina dimostrativa, collegata alla sua versione verticale](/articles/writing-articles/cover.svg)](/articles/writing-articles/cover-full.svg)
+
 ## Pubblicare
 
 Aggiungi i file in una pull request. Quando la CI è verde e il branch è stato unito, Netlify ricostruisce il sito e l'articolo è online pochi minuti dopo.

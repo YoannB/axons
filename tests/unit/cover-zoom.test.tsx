@@ -112,6 +112,33 @@ describe("CoverZoom — opening", () => {
     });
 });
 
+describe("CoverZoom — image of a Markdown body", () => {
+    it("is named by its content, opens the same modal with its alt text, and gets the focus back", async () => {
+        act(() =>
+            root!.render(
+                <NextIntlClientProvider locale="en" messages={messages}>
+                    <p>
+                        <CoverZoom variant="body" href={FULL} alt="The layout" labels={messages.entryCover}>
+                            {/* eslint-disable-next-line @next/next/no-img-element -- test fixture */}
+                            <img src="/small.png" alt="The layout" />
+                        </CoverZoom>
+                    </p>
+                </NextIntlClientProvider>,
+            ),
+        );
+        const image = container.querySelector<HTMLAnchorElement>("p > a.article-body__zoom")!;
+        expect(image.hasAttribute("aria-label")).toBe(false);
+        expect(await click(image)).toBe(true);
+        expect(full()?.getAttribute("src")).toBe(FULL);
+        expect(full()?.alt).toBe("The layout");
+        // The modal is a portal: the paragraph stays valid HTML.
+        expect(container.querySelector("p div")).toBeNull();
+        await click(document.querySelector('button[aria-label="Close"]')!);
+        await closed();
+        expect(document.activeElement).toBe(image);
+    });
+});
+
 describe("CoverZoom — closing", () => {
     it.each<[string, () => Promise<unknown>]>([
         ["the close button", () => click(document.querySelector('button[aria-label="Close"]')!)],

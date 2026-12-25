@@ -54,6 +54,16 @@ An invalid header (missing field, bad date, duplicated slug) fails the build and
 
 If a language has no translation yet, the listing shows the article in another language with a badge, and links to its original URL. No duplicate page is created.
 
+## Images
+
+An image of the text opens large on click, in the same window as the cover. To open a larger file than the one on the page, put the image in a link to that file:
+
+```markdown
+[![Demo cover, linked to its portrait version](/articles/writing-articles/cover.svg)](/articles/writing-articles/cover-full.svg)
+```
+
+[![Demo cover, linked to its portrait version](/articles/writing-articles/cover.svg)](/articles/writing-articles/cover-full.svg)
+
 ## Publishing
 
 Add the files in a pull request. Once CI is green and the branch is merged, Netlify rebuilds the site and the article is online a few minutes later.

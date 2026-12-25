@@ -54,6 +54,16 @@ Une entête invalide (champ manquant, date erronée, slug en double) fait échou
 
 Si une langue n'a pas encore de traduction, la liste affiche l'article dans une autre langue, avec un badge, et pointe vers son URL d'origine. Aucune page en double n'est créée.
 
+## Les images
+
+Une image du texte s'ouvre en grand au clic, dans la même fenêtre que la couverture. Pour ouvrir un fichier plus grand que celui de la page, mettez l'image dans un lien vers ce fichier :
+
+```markdown
+[![Couverture de démonstration, liée à sa version en hauteur](/articles/writing-articles/cover.svg)](/articles/writing-articles/cover-full.svg)
+```
+
+[![Couverture de démonstration, liée à sa version en hauteur](/articles/writing-articles/cover.svg)](/articles/writing-articles/cover-full.svg)
+
 ## Publier
 
 Ajoutez les fichiers dans une pull request. Une fois la CI verte et la branche mergée, Netlify reconstruit le site et l'article est en ligne quelques minutes plus tard.

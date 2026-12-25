@@ -167,7 +167,10 @@ redirected from `/1`), and `app/[locale]/<route>/page/[n]/page.tsx` delegating t
 
 ## Cover image (entry page)
 
-The entry page shows `image` cropped to 1200x630 (`.article__cover`). Two optional fields change that
+The entry page shows `image` whole and centred (`.article__cover`): at most 720px wide, never enlarged
+nor cropped. The server reads its size in the file (`coverSize`, `lib/articles/image-size.ts`: PNG,
+JPEG, GIF, WebP, SVG) and sends it as `width`/`height`, so the text does not jump when it loads. Another
+format, such as AVIF, shows the same way without that reservation. Cards still crop it. Two optional fields change that
 cover only; listing cards, teasers, social images and JSON-LD keep using `image` alone.
 
 - **`imageFrame: false`** drops the border and the rounded corners (`.article__cover--bare`).
@@ -200,6 +203,68 @@ Nothing changes until an entry uses the fields. Then:
 3. A site that already used a front-matter key named `imageFull` or `imageFrame` for itself no longer
    finds it in `article.extra`: read `article.imageFull` / `article.imageFrame`.
 4. A site that replaced the demo articles rewrites or deletes `tests/e2e/article-cover.spec.ts`.
+
+## Images in the body
+
+Every image of a Markdown body opens in the modal of the cover (`CoverZoom`, `variant="body"`), in
+every collection, with nothing to change in the Markdown:
+
+| Markdown                            | A click opens                                                    |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| `![alt](/image.png)`                | that image                                                       |
+| `[![alt](/small.webp)](/large.png)` | `/large.png`, requested on opening only                          |
+| `[![alt](/image.png)](/a-page)`     | the page: a normal link                                          |
+| `[![alt](/image.png)](https://...)` | the other site: a normal link, even when the address is an image |
+| `[text](/large.png)`                | the file: a normal link (no image in it)                         |
+
+- `lib/articles/body-images.ts` (pure rehype plugin, 100% covered) wraps a lone image in a link to
+  itself, or marks the author's link when it targets an image file of this site (path without a
+  host, ending in avif, gif, jpg, jpeg, png, svg or webp). It never puts a link inside a link.
+  `ArticleBody` renders those links with `CoverZoom`; the modal is a portal, so a paragraph only
+  ever holds the link and its image.
+- **Size on the page**: centred, at most as wide as the cover (720px, the whole text on a phone):
+  `--body-image-max` in `styles/articles.css`. A smaller image keeps its size, it is never
+  stretched. Only an SVG without `width` and `height` takes the full width allowed: give it both to
+  set its size. Images linked to a page follow the same rule.
+- **Frame**: the images that open the modal have the cover's border and rounded corners, or none when
+  the entry sets `imageFrame: false`.
+- Without JS or with a modified click, the browser opens the file.
+- **Write an alt text for each image**: it names the link (followed by `entryCover.open`) and the
+  image in the modal. Without it, two images have the same name.
+
+Tests: `tests/unit/body-images.test.ts`, `tests/unit/article-body.test.tsx`, `tests/e2e/article-cover.spec.ts`.
+
+### Derived-site upgrade (v0.33.0)
+
+1. Body images open in the modal by themselves, and show centred, at most as wide as the cover
+   (720px), instead of filling a wider text. No message to add. To change that width, set
+   `--body-image-max` on `.article-body`. The images that open the modal take the cover's frame
+   (none with `imageFrame: false`). **The cover** is now centred and shown whole at its own size (720px
+   at most): it is no longer cropped to 1200x630 nor enlarged. Look at the covers that are small or
+   close to a square; a tall one takes more height.
+2. **Review every article of every collection, in every language**: opening an image must no longer
+   leave the page. List the candidates, then fix each case:
+
+    ```powershell
+    git grep -nE '!\[|\]\([^)]*\.(avif|gif|jpe?g|png|svg|webp)' -- 'content/**/*.md'
+    ```
+
+    | Found in the Markdown                                               | Replace with                                                              |
+    | ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+    | `[![alt](/small.webp)](https://this-site.com/large.png)`            | the path alone: `[![alt](/small.webp)](/large.png)`                       |
+    | an image linked to an image file on another host                    | the file copied to `public/` (if its rights allow it), linked by its path |
+    | an image linked to a page that only shows it larger                 | a link to the large file, by its path                                     |
+    | `[see the image](/large.png)`: a text link to an image              | the image itself: `![alt](/large.png)`                                    |
+    | a reduced image whose large version is in `public/`, without a link | `[![alt](/small.webp)](/large.png)`                                       |
+    | an image without an alt text                                        | the same image with an alt text                                           |
+
+    Already right, leave as is: `![alt](/image.png)`, and an image that really leads to a page or
+    another site (a product, a source). Then click each changed image: the modal opens and the
+    address of the page does not change.
+
+3. `ArticleBody` has a new required prop, `imageLabels` (the `entryCover` messages): only a site that
+   renders it outside `CollectionPages.tsx` passes it.
+4. The demo article `writing-articles` has a new "Images" section, read by `article-cover.spec.ts`.
 
 ## Cards without an image
 

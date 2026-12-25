@@ -54,6 +54,16 @@ Una cabecera no válida (campo ausente, fecha incorrecta, slug duplicado) hace f
 
 Si un idioma aún no tiene traducción, el listado muestra el artículo en otro idioma, con una insignia, y enlaza a su URL original. No se crea ninguna página duplicada.
 
+## Las imágenes
+
+Una imagen del texto se abre en grande al hacer clic, en la misma ventana que la portada. Para abrir un archivo más grande que el de la página, pon la imagen en un enlace a ese archivo:
+
+```markdown
+[![Portada de demostración, enlazada a su versión vertical](/articles/writing-articles/cover.svg)](/articles/writing-articles/cover-full.svg)
+```
+
+[![Portada de demostración, enlazada a su versión vertical](/articles/writing-articles/cover.svg)](/articles/writing-articles/cover-full.svg)
+
 ## Publicar
 
 Añade los archivos en una pull request. Cuando la CI está en verde y la rama se fusiona, Netlify reconstruye el sitio y el artículo está en línea unos minutos después.

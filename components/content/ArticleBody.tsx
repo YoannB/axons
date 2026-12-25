@@ -1,8 +1,10 @@
+import { rehypeBodyImages } from "@/lib/articles/body-images";
 import stylus from "highlight.js/lib/languages/stylus";
 import { common } from "lowlight";
 import Markdown, { type Components } from "react-markdown";
 import rehypeHighlight, { type Options as HighlightOptions } from "rehype-highlight";
 import remarkGfm from "remark-gfm";
+import { CoverZoom, type CoverZoomProps } from "./CoverZoom";
 
 // Markdown rendered as React elements (no dangerouslySetInnerHTML; raw HTML in the source is
 // not interpreted). GitHub-flavored: tables, task lists, strikethrough, autolinks; highlighted code.
@@ -14,16 +16,28 @@ import remarkGfm from "remark-gfm";
 // auto-detection, no error: rehype-highlight only records a vfile message).
 const HIGHLIGHT_OPTIONS: HighlightOptions = { languages: { ...common, stylus }, detect: false };
 
-const components: Components = {
+// Images open in the cover's modal: rehypeBodyImages wraps them in a link marked `dataZoomAlt`, or
+// marks the author's link to a larger file (docs/articles.md → Images in the body).
+const componentsWith = (imageLabels: CoverZoomProps["labels"]): Components => ({
     // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `node` (hast) must not reach the DOM
     h1: ({ node, ...props }) => <h2 {...props} />,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    a: ({ node, href, ...props }) =>
-        href && /^https?:\/\//.test(href) ? (
+    a: ({ node, href, ...props }) => {
+        const zoomAlt = node?.properties.dataZoomAlt;
+        if (typeof zoomAlt === "string") {
+            // An address react-markdown refused (e.g. `data:`) arrives empty: nothing to open.
+            if (!href) return <>{props.children}</>;
+            return (
+                <CoverZoom variant="body" href={href} alt={zoomAlt} labels={imageLabels}>
+                    {props.children}
+                </CoverZoom>
+            );
+        }
+        return href && /^https?:\/\//.test(href) ? (
             <a href={href} target="_blank" rel="noopener noreferrer" {...props} />
         ) : (
             <a href={href} {...props} />
-        ),
+        );
+    },
     // eslint-disable-next-line @next/next/no-img-element, @typescript-eslint/no-unused-vars -- Markdown images: unknown intrinsic size
     img: ({ node, alt, ...props }) => <img alt={alt ?? ""} loading="lazy" {...props} />,
     // Code blocks and wide tables scroll horizontally (styles/articles.css): tabIndex=0 lets a
@@ -32,15 +46,21 @@ const components: Components = {
     pre: ({ node, ...props }) => <pre tabIndex={0} {...props} />,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     table: ({ node, ...props }) => <table tabIndex={0} {...props} />,
-};
+});
 
-export function ArticleBody({ markdown }: { markdown: string }) {
+export interface ArticleBodyProps {
+    markdown: string;
+    /** Labels of the image modal, already translated by the server (`entryCover` messages). */
+    imageLabels: CoverZoomProps["labels"];
+}
+
+export function ArticleBody({ markdown, imageLabels }: ArticleBodyProps) {
     return (
         <div className="article-body prose">
             <Markdown
                 remarkPlugins={[remarkGfm]}
-                rehypePlugins={[[rehypeHighlight, HIGHLIGHT_OPTIONS]]}
-                components={components}
+                rehypePlugins={[[rehypeHighlight, HIGHLIGHT_OPTIONS], rehypeBodyImages]}
+                components={componentsWith(imageLabels)}
             >
                 {markdown}
             </Markdown>

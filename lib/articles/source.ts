@@ -3,8 +3,10 @@ import { routing } from "@/i18n/routing";
 import { dayIn } from "@/lib/day";
 import { getNow, getTimeZone } from "next-intl/server";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
+import { imageSize, type ImageSize } from "./image-size";
 import { buildCatalog, findArticle, listArticles, type ArticleEntry, type ArticleFile } from "./parse";
 
 // IO side of the Markdown collections (the pure logic is lib/articles/parse.ts, unit-tested).
@@ -54,6 +56,17 @@ export function getArticles(locale: string, limit?: number) {
 
 export function getArticle(locale: string, slug: string) {
     return getEntry("articles", locale, slug);
+}
+
+// Same literal root as lib/og/render.tsx, which already ships public/ with the server function.
+const PUBLIC_ROOT = path.join(process.cwd(), "public");
+
+/** Pixel size of a front-matter image; undefined (no size in the page) if it cannot be read. */
+export async function coverSize(image: string): Promise<ImageSize | undefined> {
+    const file = path.join(PUBLIC_ROOT, image);
+    if (!file.startsWith(PUBLIC_ROOT + path.sep)) return undefined;
+    const bytes = await readFile(file).catch(() => undefined);
+    return bytes && imageSize(bytes);
 }
 
 // "Today" for the New badge: the calendar day of the request in next-intl's `timeZone`
