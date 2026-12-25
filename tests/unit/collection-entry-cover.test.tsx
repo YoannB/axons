@@ -7,7 +7,10 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-const source = vi.hoisted(() => ({ entry: undefined as ArticleEntry | undefined }));
+const source = vi.hoisted(() => ({
+    entry: undefined as ArticleEntry | undefined,
+    size: undefined as { width: number; height: number } | undefined,
+}));
 
 vi.mock("server-only", () => ({}));
 // next-intl's navigation factory imports "next/navigation", which does not resolve under Vitest.
@@ -34,6 +37,7 @@ vi.mock("next-intl/server", () => ({
 vi.mock("@/lib/articles/source", () => ({
     getEntry: () => source.entry,
     getEntries: () => [],
+    coverSize: async () => source.size,
     collectionToday: async () => "2026-11-18",
 }));
 // No comments, whatever the build env says (CI sets a Disqus shortname): not under test.
@@ -92,6 +96,13 @@ describe("the cover of an entry page", () => {
             expect(img?.outerHTML).toBe(`<img src="${image}" alt="" class="article__cover">`);
             expect(link).toBeNull();
         }
+    });
+
+    it("sends the size of the file, so the browser reserves its place", async () => {
+        source.size = { width: 520, height: 398 };
+        const { img } = await renderCover({ image });
+        source.size = undefined;
+        expect([img?.getAttribute("width"), img?.getAttribute("height")]).toEqual(["520", "398"]);
     });
 
     it("imageFrame: false drops the frame", async () => {

@@ -193,13 +193,11 @@
     color: var(--text-2);
     font-size: 0.9rem;
 }
-/* Centred: the text may be wider than the cover (PAGE_WIDTH). */
+/* Whole, centred, never enlarged: its width/height attributes (its own size) reserve its place. */
 .article__cover {
     display: block;
-    width: 100%;
-    max-width: 720px;
-    aspect-ratio: 1200 / 630;
-    object-fit: cover;
+    max-width: min(720px, 100%);
+    height: auto;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-1);
     margin: 0 auto 18px;
@@ -213,9 +211,14 @@
 .article__cover-link {
     position: relative;
     display: block;
-    max-width: 720px;
+    width: fit-content;
+    max-width: min(720px, 100%);
     margin: 0 auto 18px;
     cursor: zoom-in;
+}
+/* An SVG whose size could not be read would collapse to 0 in a link fitted to it. */
+.article__cover-link:has(img[src*=".svg" i]:not([width])) {
+    width: auto;
 }
 .article__cover-link .article__cover {
     margin-bottom: 0;

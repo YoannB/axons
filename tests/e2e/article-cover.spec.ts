@@ -112,6 +112,32 @@ test.describe("Article cover", () => {
             expect(box.x + box.width / 2).toBeCloseTo(text.x + text.width / 2, 0);
         });
 
+        test("the cover's place is reserved before it loads, and it is shown whole at its own size", async ({
+            page,
+        }) => {
+            await page.setViewportSize({ width: 1280, height: 800 });
+            const image = cover(page).locator("img");
+            const loaded = (await image.boundingBox())!;
+            expect(loaded.width).toBeCloseTo(720, 0);
+            // Same page, cover never received: nothing moves when it arrives.
+            await page.route("**/writing-articles/cover.svg", () => undefined);
+            await page.goto(ARTICLE, { waitUntil: "commit" });
+            await expect
+                .poll(async () => Math.abs(((await image.boundingBox())?.height ?? 0) - loaded.height))
+                .toBeLessThanOrEqual(2);
+            // A small, almost square cover: neither enlarged nor cropped.
+            await image.evaluate((img: HTMLImageElement) => {
+                img.width = 300;
+                img.height = 310;
+            });
+            const small = (await image.boundingBox())!;
+            expect(small.width).toBeCloseTo(300, 0);
+            expect(small.height).toBeGreaterThan(305);
+            const hint = (await cover(page).locator(".article__cover-hint").boundingBox())!;
+            expect(small.x + small.width - (hint.x + hint.width)).toBeCloseTo(10, 0);
+            await page.unrouteAll({ behavior: "ignoreErrors" });
+        });
+
         // The demo image is an SVG without a size of its own: the case that could collapse or fill the text.
         for (const viewport of [
             { width: 1280, height: 800 },

@@ -4,7 +4,7 @@ import { CoverZoom } from "./CoverZoom";
 
 const cover = (className: string) => (
     // eslint-disable-next-line @next/next/no-img-element -- static Storybook asset
-    <img src="/storybook-assets/story-cover.svg" alt="" className={className} />
+    <img src="/storybook-assets/story-cover.svg" alt="" width={1200} height={630} className={className} />
 );
 
 const meta = {

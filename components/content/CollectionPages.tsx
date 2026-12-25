@@ -15,7 +15,7 @@ import {
 } from "@/constants/site";
 import { getPathname } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
-import { collectionToday, getEntries, getEntry } from "@/lib/articles/source";
+import { collectionToday, coverSize, getEntries, getEntry } from "@/lib/articles/source";
 import type { CollectionConfig } from "@/lib/articles/collections";
 import { paginate, parsePageParam } from "@/lib/articles/pagination";
 import { entryStatus } from "@/lib/articles/status";
@@ -227,10 +227,11 @@ export function collectionEntry(id: string) {
                 : null;
 
         const cover = article.image ? (
-            // eslint-disable-next-line @next/next/no-img-element -- static public asset of unknown size
+            // eslint-disable-next-line @next/next/no-img-element -- static public asset, any format
             <img
                 src={article.image}
                 alt=""
+                {...await coverSize(article.image)}
                 className={cn("article__cover", article.imageFrame === false && "article__cover--bare")}
             />
         ) : null;

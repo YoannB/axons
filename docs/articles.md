@@ -167,7 +167,10 @@ redirected from `/1`), and `app/[locale]/<route>/page/[n]/page.tsx` delegating t
 
 ## Cover image (entry page)
 
-The entry page shows `image` cropped to 1200x630 (`.article__cover`). Two optional fields change that
+The entry page shows `image` whole and centred (`.article__cover`): at most 720px wide, never enlarged
+nor cropped. The server reads its size in the file (`coverSize`, `lib/articles/image-size.ts`: PNG,
+JPEG, GIF, WebP, SVG) and sends it as `width`/`height`, so the text does not jump when it loads. Another
+format, such as AVIF, shows the same way without that reservation. Cards still crop it. Two optional fields change that
 cover only; listing cards, teasers, social images and JSON-LD keep using `image` alone.
 
 - **`imageFrame: false`** drops the border and the rounded corners (`.article__cover--bare`).
@@ -235,8 +238,10 @@ Tests: `tests/unit/body-images.test.ts`, `tests/unit/article-body.test.tsx`, `te
 
 1. Body images open in the modal by themselves, and show centred, at most as wide as the cover
    (720px), instead of filling a wider text. No message to add. To change that width, set
-   `--body-image-max` on `.article-body`. The cover is now centred too, and the images that open
-   the modal take its frame (none with `imageFrame: false`).
+   `--body-image-max` on `.article-body`. The images that open the modal take the cover's frame
+   (none with `imageFrame: false`). **The cover** is now centred and shown whole at its own size (720px
+   at most): it is no longer cropped to 1200x630 nor enlarged. Look at the covers that are small or
+   close to a square; a tall one takes more height.
 2. **Review every article of every collection, in every language**: opening an image must no longer
    leave the page. List the candidates, then fix each case:
 
