@@ -117,6 +117,11 @@ describe("the cover of an entry page", () => {
         expect(img?.className).toBe("article__cover article__cover--bare");
     });
 
+    it("imageCard changes nothing on the entry page", async () => {
+        const { img } = await renderCover({ image, imageCard: "/articles/demo/card.png" });
+        expect(img?.getAttribute("src")).toBe(image);
+    });
+
     it("imageFull: the cover sits in a link to it, with translated labels", async () => {
         const { img, link } = await renderCover({ image, imageFull: "/articles/demo/full.png", imageFrame: false });
         expect(link?.getAttribute("href")).toBe("/articles/demo/full.png");

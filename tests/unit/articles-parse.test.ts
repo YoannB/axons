@@ -61,6 +61,15 @@ describe("parseArticleFile — success", () => {
         expect(plain).not.toHaveProperty("imageFrame");
     });
 
+    it("reads imageCard, and omits it when absent", () => {
+        const image = "/articles/demo/c.png";
+        const article = parseArticleFile(file("demo", "en", { image, imageCard: "/articles/demo/card.png" }));
+        expect(article.imageCard).toBe("/articles/demo/card.png");
+        expect(article.image).toBe(image);
+        expect(article).not.toHaveProperty("extra");
+        expect(parseArticleFile(file("demo", "en", { image }))).not.toHaveProperty("imageCard");
+    });
+
     it("keeps unknown front-matter fields, unvalidated, in `extra`", () => {
         const article = parseArticleFile(
             file("demo", "en", { status: "draft", link: "https://example.com", tags: "[a, b]", count: "3" }),
@@ -150,6 +159,17 @@ describe("parseArticleFile — errors", () => {
     it("rejects an imageFull without an image", () => {
         expect(() => parseArticleFile(file("demo", "en", { imageFull: "/articles/demo/full.png" }))).toThrow(
             /"imageFull" requires "image"/,
+        );
+    });
+
+    it("rejects a relative or empty imageCard, and an imageCard without an image", () => {
+        const image = "/articles/demo/c.png";
+        expect(() => parseArticleFile(file("demo", "en", { image, imageCard: "card.png" }))).toThrow(
+            'imageCard "card.png" must be an absolute site path (/...)',
+        );
+        expect(() => parseArticleFile(file("demo", "en", { image, imageCard: '""' }))).toThrow(/"imageCard" required/);
+        expect(() => parseArticleFile(file("demo", "en", { imageCard: "/articles/demo/card.png" }))).toThrow(
+            /"imageCard" requires "image"/,
         );
     });
 

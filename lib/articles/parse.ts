@@ -16,6 +16,9 @@ export interface Article {
     // Site-absolute path of the image the entry page's cover opens in a modal (any ratio, unlike the
     // cropped cover), optional. Only with `image`.
     imageFull?: string;
+    // Site-absolute path of the image shown on the entry's cards (listings, home block) instead of
+    // `image`, optional. Only with `image`.
+    imageCard?: string;
     // Front-matter `imageFrame` (only when set): false drops the border and rounded corners of the
     // entry page's cover. Absent = framed.
     imageFrame?: boolean;
@@ -59,6 +62,7 @@ const RESERVED_FIELDS: readonly string[] = [
     "description",
     "image",
     "imageFull",
+    "imageCard",
     "imageFrame",
     "archived",
 ];
@@ -107,6 +111,8 @@ export function parseArticleFile({ id, locale, raw, collection }: ArticleFile): 
     const image = optionalPath(fields, "image", file);
     const imageFull = optionalPath(fields, "imageFull", file);
     if (imageFull && !image) fail(file, 'field "imageFull" requires "image" (the cover that opens it).');
+    const imageCard = optionalPath(fields, "imageCard", file);
+    if (imageCard && !image) fail(file, 'field "imageCard" requires "image" (the cover it replaces on the cards).');
     const imageFrame = optionalBoolean(fields, "imageFrame", file);
     const archived = optionalBoolean(fields, "archived", file);
     if (!body) fail(file, "empty Markdown body.");
@@ -121,6 +127,7 @@ export function parseArticleFile({ id, locale, raw, collection }: ArticleFile): 
         date,
         ...(image ? { image } : {}),
         ...(imageFull ? { imageFull } : {}),
+        ...(imageCard ? { imageCard } : {}),
         ...(imageFrame === undefined ? {} : { imageFrame }),
         ...(archived === undefined ? {} : { archived }),
         ...(extraEntries.length ? { extra: Object.fromEntries(extraEntries) } : {}),
