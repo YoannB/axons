@@ -168,7 +168,7 @@ redirected from `/1`), and `app/[locale]/<route>/page/[n]/page.tsx` delegating t
 ## Cover image (entry page)
 
 The entry page shows `image` whole and centred (`.article__cover`): at most 720px wide, never enlarged
-nor cropped. The server reads its size in the file (`coverSize`, `lib/articles/image-size.ts`: PNG,
+nor cropped. The server reads its size in the file (`publicImageSize`, `lib/articles/image-size.ts`: PNG,
 JPEG, GIF, WebP, SVG) and sends it as `width`/`height`, so the text does not jump when it loads. Another
 format, such as AVIF, shows the same way without that reservation. Cards still crop it. Two optional fields change that
 cover only; listing cards, teasers, social images and JSON-LD keep using `image` alone.
@@ -226,6 +226,9 @@ every collection, with nothing to change in the Markdown:
   `--body-image-max` in `styles/articles.css`. A smaller image keeps its size, it is never
   stretched. Only an SVG without `width` and `height` takes the full width allowed: give it both to
   set its size. Images linked to a page follow the same rule.
+- **No jump**: like the cover, an image of `public/` gets its file's size as `width`/`height`
+  (`imageSize` prop of `ArticleBody`), so its place is reserved before it loads. An image of another
+  site or an AVIF file has no reservation.
 - **Frame**: the images that open the modal have the cover's border and rounded corners, or none when
   the entry sets `imageFrame: false`.
 - Without JS or with a modified click, the browser opens the file.
@@ -265,6 +268,12 @@ Tests: `tests/unit/body-images.test.ts`, `tests/unit/article-body.test.tsx`, `te
 3. `ArticleBody` has a new required prop, `imageLabels` (the `entryCover` messages): only a site that
    renders it outside `CollectionPages.tsx` passes it.
 4. The demo article `writing-articles` has a new "Images" section, read by `article-cover.spec.ts`.
+
+### Derived-site upgrade (v0.33.1)
+
+Body images reserve their place before loading. Nothing to do, unless the site renders `ArticleBody`
+outside `CollectionPages.tsx`: pass it `imageSize={publicImageSize}` (`lib/articles/source.ts`, server
+only). `coverSize` (v0.33.0) is now `publicImageSize`, without `await`.
 
 ## Cards without an image
 

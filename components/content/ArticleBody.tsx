@@ -1,4 +1,5 @@
 import { rehypeBodyImages } from "@/lib/articles/body-images";
+import type { ImageSize } from "@/lib/articles/image-size";
 import stylus from "highlight.js/lib/languages/stylus";
 import { common } from "lowlight";
 import Markdown, { type Components } from "react-markdown";
@@ -18,7 +19,7 @@ const HIGHLIGHT_OPTIONS: HighlightOptions = { languages: { ...common, stylus }, 
 
 // Images open in the cover's modal: rehypeBodyImages wraps them in a link marked `dataZoomAlt`, or
 // marks the author's link to a larger file (docs/articles.md → Images in the body).
-const componentsWith = (imageLabels: CoverZoomProps["labels"]): Components => ({
+const componentsWith = ({ imageLabels, imageSize }: Omit<ArticleBodyProps, "markdown">): Components => ({
     // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `node` (hast) must not reach the DOM
     h1: ({ node, ...props }) => <h2 {...props} />,
     a: ({ node, href, ...props }) => {
@@ -38,8 +39,17 @@ const componentsWith = (imageLabels: CoverZoomProps["labels"]): Components => ({
             <a href={href} {...props} />
         );
     },
-    // eslint-disable-next-line @next/next/no-img-element, @typescript-eslint/no-unused-vars -- Markdown images: unknown intrinsic size
-    img: ({ node, alt, ...props }) => <img alt={alt ?? ""} loading="lazy" {...props} />,
+    // The size of the file reserves the image's place: the text does not move when it loads.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    img: ({ node, alt, ...props }) => (
+        // eslint-disable-next-line @next/next/no-img-element -- Markdown images: any format, any host
+        <img
+            alt={alt ?? ""}
+            loading="lazy"
+            {...(typeof props.src === "string" ? imageSize?.(props.src) : undefined)}
+            {...props}
+        />
+    ),
     // Code blocks and wide tables scroll horizontally (styles/articles.css): tabIndex=0 lets a
     // keyboard user focus and scroll them (WCAG 2.1.1, axe scrollable-region-focusable).
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -52,15 +62,17 @@ export interface ArticleBodyProps {
     markdown: string;
     /** Labels of the image modal, already translated by the server (`entryCover` messages). */
     imageLabels: CoverZoomProps["labels"];
+    /** Size of an image from its address (`publicImageSize`); without it, no place is reserved. */
+    imageSize?: (src: string) => ImageSize | undefined;
 }
 
-export function ArticleBody({ markdown, imageLabels }: ArticleBodyProps) {
+export function ArticleBody({ markdown, imageLabels, imageSize }: ArticleBodyProps) {
     return (
         <div className="article-body prose">
             <Markdown
                 remarkPlugins={[remarkGfm]}
                 rehypePlugins={[[rehypeHighlight, HIGHLIGHT_OPTIONS], rehypeBodyImages]}
-                components={componentsWith(imageLabels)}
+                components={componentsWith({ imageLabels, imageSize })}
             >
                 {markdown}
             </Markdown>

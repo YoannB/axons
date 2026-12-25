@@ -36,6 +36,7 @@ vi.mock("next-intl/server", () => ({
 vi.mock("@/lib/articles/source", () => ({
     getEntry: () => source.entry,
     getEntries: () => [],
+    publicImageSize: () => undefined,
     collectionToday: async () => "2026-11-18",
 }));
 // Comments switched on for the collection whatever the build env says, so their absence under an

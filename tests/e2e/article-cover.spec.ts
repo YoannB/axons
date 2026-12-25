@@ -91,6 +91,9 @@ test.describe("Article cover", () => {
                 const image = bodyImage(page).locator("img");
                 await image.scrollIntoViewIfNeeded();
                 await image.evaluate(async (img: HTMLImageElement, svg) => {
+                    // Without the size sent by the server (an image of another site).
+                    img.removeAttribute("width");
+                    img.removeAttribute("height");
                     const canvas = Object.assign(document.createElement("canvas"), { width: 300, height: 200 });
                     img.src = svg ? "/small.svg" : canvas.toDataURL("image/png");
                     await img.decode();
@@ -112,19 +115,25 @@ test.describe("Article cover", () => {
             expect(box.x + box.width / 2).toBeCloseTo(text.x + text.width / 2, 0);
         });
 
-        test("the cover's place is reserved before it loads, and it is shown whole at its own size", async ({
+        test("the images' place is reserved before they load, and the cover is shown whole at its own size", async ({
             page,
         }) => {
             await page.setViewportSize({ width: 1280, height: 800 });
             const image = cover(page).locator("img");
             const loaded = (await image.boundingBox())!;
             expect(loaded.width).toBeCloseTo(720, 0);
-            // Same page, cover never received: nothing moves when it arrives.
+            const body = bodyImage(page).locator("img");
+            await body.scrollIntoViewIfNeeded();
+            const bodyLoaded = (await body.boundingBox())!;
+            expect(bodyLoaded.height).toBeGreaterThan(300);
+            // Same page, cover (also the body image) never received: nothing moves when it arrives.
             await page.route("**/writing-articles/cover.svg", () => undefined);
             await page.goto(ARTICLE, { waitUntil: "commit" });
             await expect
                 .poll(async () => Math.abs(((await image.boundingBox())?.height ?? 0) - loaded.height))
                 .toBeLessThanOrEqual(2);
+            const bodyHeight = (await body.boundingBox())!.height;
+            expect(Math.abs(bodyHeight - bodyLoaded.height)).toBeLessThanOrEqual(2);
             // A small, almost square cover: neither enlarged nor cropped.
             await image.evaluate((img: HTMLImageElement) => {
                 img.width = 300;

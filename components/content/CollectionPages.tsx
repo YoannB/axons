@@ -15,7 +15,7 @@ import {
 } from "@/constants/site";
 import { getPathname } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
-import { collectionToday, coverSize, getEntries, getEntry } from "@/lib/articles/source";
+import { collectionToday, getEntries, getEntry, publicImageSize } from "@/lib/articles/source";
 import type { CollectionConfig } from "@/lib/articles/collections";
 import { paginate, parsePageParam } from "@/lib/articles/pagination";
 import { entryStatus } from "@/lib/articles/status";
@@ -231,7 +231,7 @@ export function collectionEntry(id: string) {
             <img
                 src={article.image}
                 alt=""
-                {...await coverSize(article.image)}
+                {...publicImageSize(article.image)}
                 className={cn("article__cover", article.imageFrame === false && "article__cover--bare")}
             />
         ) : null;
@@ -265,7 +265,11 @@ export function collectionEntry(id: string) {
                                 ) : (
                                     cover
                                 )}
-                                <ArticleBody markdown={article.body} imageLabels={imageLabels} />
+                                <ArticleBody
+                                    markdown={article.body}
+                                    imageLabels={imageLabels}
+                                    imageSize={publicImageSize}
+                                />
                             </article>
                             {comments ? (
                                 <EntryComments shortname={comments.shortname} config={comments.config} />

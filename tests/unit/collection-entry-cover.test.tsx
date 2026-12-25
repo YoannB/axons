@@ -37,7 +37,7 @@ vi.mock("next-intl/server", () => ({
 vi.mock("@/lib/articles/source", () => ({
     getEntry: () => source.entry,
     getEntries: () => [],
-    coverSize: async () => source.size,
+    publicImageSize: () => source.size,
     collectionToday: async () => "2026-11-18",
 }));
 // No comments, whatever the build env says (CI sets a Disqus shortname): not under test.
@@ -103,6 +103,13 @@ describe("the cover of an entry page", () => {
         const { img } = await renderCover({ image });
         source.size = undefined;
         expect([img?.getAttribute("width"), img?.getAttribute("height")]).toEqual(["520", "398"]);
+    });
+
+    it("sends the size of a body image too", async () => {
+        source.size = { width: 400, height: 480 };
+        const { img } = await renderCover({ body: "![Schema](/articles/demo/schema.png)" });
+        source.size = undefined;
+        expect([img?.getAttribute("width"), img?.getAttribute("height")]).toEqual(["400", "480"]);
     });
 
     it("imageFrame: false drops the frame", async () => {
