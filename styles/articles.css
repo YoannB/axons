@@ -193,14 +193,16 @@
     color: var(--text-2);
     font-size: 0.9rem;
 }
+/* Centred: the text may be wider than the cover (PAGE_WIDTH). */
 .article__cover {
+    display: block;
     width: 100%;
     max-width: 720px;
     aspect-ratio: 1200 / 630;
     object-fit: cover;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-1);
-    margin-bottom: 18px;
+    margin: 0 auto 18px;
 }
 /* Front matter `imageFrame: false`. */
 .article__cover--bare {
@@ -212,7 +214,7 @@
     position: relative;
     display: block;
     max-width: 720px;
-    margin-bottom: 18px;
+    margin: 0 auto 18px;
     cursor: zoom-in;
 }
 .article__cover-link .article__cover {

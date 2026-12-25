@@ -79,6 +79,14 @@ test.describe("Article cover", () => {
             expect(await page.evaluate(() => window.scrollY)).toBe(before);
         });
 
+        test("the cover is centred over a wider text", async ({ page }) => {
+            await page.setViewportSize({ width: 1280, height: 800 });
+            const text = (await page.locator(".article-body").boundingBox())!;
+            const box = (await cover(page).locator("img").boundingBox())!;
+            expect(text.width).toBeGreaterThan(box.width);
+            expect(box.x + box.width / 2).toBeCloseTo(text.x + text.width / 2, 0);
+        });
+
         // The demo image is an SVG without a size of its own: the case that could collapse or fill the text.
         for (const viewport of [
             { width: 1280, height: 800 },

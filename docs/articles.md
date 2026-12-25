@@ -231,11 +231,31 @@ Tests: `tests/unit/body-images.test.ts`, `tests/unit/article-body.test.tsx`, `te
 ### Derived-site upgrade (v0.33.0)
 
 1. Body images open in the modal by themselves, and show as centred previews (350px at most) instead
-   of filling the text. No message to add, no Markdown to change. To keep them larger, set
-   `--body-image-max` on `.article-body`.
-2. `ArticleBody` has a new required prop, `imageLabels` (the `entryCover` messages): only a site that
+   of filling the text. No message to add. To keep them larger, set `--body-image-max` on
+   `.article-body`. The cover (720px at most) is now centred too.
+2. **Review every article of every collection, in every language**: opening an image must no longer
+   leave the page. List the candidates, then fix each case:
+
+    ```powershell
+    git grep -nE '!\[|\]\([^)]*\.(avif|gif|jpe?g|png|svg|webp)' -- 'content/**/*.md'
+    ```
+
+    | Found in the Markdown                                               | Replace with                                                              |
+    | ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+    | `[![alt](/small.webp)](https://this-site.com/large.png)`            | the path alone: `[![alt](/small.webp)](/large.png)`                       |
+    | an image linked to an image file on another host                    | the file copied to `public/` (if its rights allow it), linked by its path |
+    | an image linked to a page that only shows it larger                 | a link to the large file, by its path                                     |
+    | `[see the image](/large.png)`: a text link to an image              | the image itself: `![alt](/large.png)`                                    |
+    | a reduced image whose large version is in `public/`, without a link | `[![alt](/small.webp)](/large.png)`                                       |
+    | an image without an alt text                                        | the same image with an alt text                                           |
+
+    Already right, leave as is: `![alt](/image.png)`, and an image that really leads to a page or
+    another site (a product, a source). Then click each changed image: the modal opens and the
+    address of the page does not change.
+
+3. `ArticleBody` has a new required prop, `imageLabels` (the `entryCover` messages): only a site that
    renders it outside `CollectionPages.tsx` passes it.
-3. The demo article `writing-articles` has a new "Images" section, read by `article-cover.spec.ts`.
+4. The demo article `writing-articles` has a new "Images" section, read by `article-cover.spec.ts`.
 
 ## Cards without an image
 
