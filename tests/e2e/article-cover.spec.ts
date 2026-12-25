@@ -79,12 +79,27 @@ test.describe("Article cover", () => {
             expect(await page.evaluate(() => window.scrollY)).toBe(before);
         });
 
-        test("an SVG of the body without a size of its own fills the text's width", async ({ page }) => {
-            const image = bodyImage(page).locator("img");
-            await image.scrollIntoViewIfNeeded();
-            const text = (await page.locator(".article-body > p").first().boundingBox())!;
-            await expect.poll(async () => (await image.boundingBox())?.width).toBeCloseTo(text.width, 0);
-        });
+        // The demo image is an SVG without a size of its own: the case that could collapse or fill the text.
+        for (const viewport of [
+            { width: 1280, height: 800 },
+            { width: 375, height: 700 },
+        ]) {
+            test(`${viewport.width}px: a body image is a centred preview, its hint in the bottom right corner`, async ({
+                page,
+            }) => {
+                await page.setViewportSize(viewport);
+                const image = bodyImage(page).locator("img");
+                await image.scrollIntoViewIfNeeded();
+                const text = (await page.locator(".article-body > p").first().boundingBox())!;
+                const expected = Math.min(350, text.width * 0.7);
+                await expect.poll(async () => (await image.boundingBox())?.width).toBeCloseTo(expected, 0);
+                const box = (await image.boundingBox())!;
+                expect(box.x + box.width / 2).toBeCloseTo(text.x + text.width / 2, 0);
+                const hint = (await bodyImage(page).locator(".article__cover-hint").boundingBox())!;
+                expect(box.x + box.width - (hint.x + hint.width)).toBeCloseTo(10, 0);
+                expect(box.y + box.height - (hint.y + hint.height)).toBeCloseTo(10, 0);
+            });
+        }
 
         test("keyboard: Enter opens, Tab stays inside", async ({ page }) => {
             await cover(page).focus();

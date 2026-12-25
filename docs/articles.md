@@ -219,6 +219,9 @@ every collection, with nothing to change in the Markdown:
   host, ending in avif, gif, jpg, jpeg, png, svg or webp). It never puts a link inside a link.
   `ArticleBody` renders those links with `CoverZoom`; the modal is a portal, so a paragraph only
   ever holds the link and its image.
+- **Size on the page**: a centred preview, at most 350px wide and 70% of the text (so narrower on a
+  phone): `--body-image-max` in `styles/articles.css`. A smaller image keeps its size; an SVG always
+  takes the preview width. Images linked to a page follow the same rule.
 - Without JS or with a modified click, the browser opens the file.
 - **Write an alt text for each image**: it names the link (followed by `entryCover.open`) and the
   image in the modal. Without it, two images have the same name.
@@ -227,7 +230,9 @@ Tests: `tests/unit/body-images.test.ts`, `tests/unit/article-body.test.tsx`, `te
 
 ### Derived-site upgrade (v0.33.0)
 
-1. Body images open in the modal by themselves. No message to add, no Markdown to change.
+1. Body images open in the modal by themselves, and show as centred previews (350px at most) instead
+   of filling the text. No message to add, no Markdown to change. To keep them larger, set
+   `--body-image-max` on `.article-body`.
 2. `ArticleBody` has a new required prop, `imageLabels` (the `entryCover` messages): only a site that
    renders it outside `CollectionPages.tsx` passes it.
 3. The demo article `writing-articles` has a new "Images" section, read by `article-cover.spec.ts`.

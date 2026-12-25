@@ -309,23 +309,33 @@
     color: var(--accent-2);
     text-decoration: underline;
 }
-/* An image of the body, opened by the same modal as the cover: as wide as the image. */
+/* Images of the body are centred previews, never as wide as the text: the modal shows them large.
+   350px at most, narrower on a phone (70% of the text). */
+.article-body {
+    --body-image-max: min(350px, 70%);
+}
+.article-body img {
+    max-width: var(--body-image-max);
+    margin-inline: auto;
+}
+/* The link that opens the modal hugs its image, so the hint sits in the image's corner. */
 .article-body .article-body__zoom {
     position: relative;
     display: block;
     width: fit-content;
-    max-width: 100%;
+    max-width: var(--body-image-max);
+    margin-inline: auto;
     text-decoration: none;
     cursor: zoom-in;
 }
-/* An SVG with only a viewBox has no width of its own: it takes the text's width, and a link fitted to
-   it would collapse to 0. The hint moves left, always over the image whatever its width. */
-.article-body .article-body__zoom:has(img[src*=".svg" i]) {
-    width: auto;
+.article-body .article-body__zoom img {
+    max-width: 100%;
 }
-.article-body__zoom:has(img[src*=".svg" i]) .article__cover-hint {
-    right: auto;
-    left: 10px;
+/* An SVG with only a viewBox has no width of its own (a link fitted to it collapses to 0): every SVG
+   takes the full preview width. */
+.article-body .article-body__zoom:has(img[src*=".svg" i]),
+.article-body .article-body__zoom img[src*=".svg" i] {
+    width: 100%;
 }
 .article-body ul,
 .article-body ol {
